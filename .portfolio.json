@@ -6,7 +6,7 @@
   "category": "tools",
   "visibility": "public",
   "interactiveStage": true,
-  "priority": 95,
+  "priority": 100,
   "tags": [
     "Electron",
     "TypeScript",
