@@ -1,0 +1,25 @@
+{
+  "$schema": "https://megaluke.de/portfolio.schema.json",
+  "title": "MCED",
+  "tagline": "Desktop GUI config editor, launcher, and crash analyzer for Minecraft modpacks.",
+  "description": "Cross-platform Electron + React + TypeScript app that scans CurseForge, Modrinth, Prism, and MultiMC instances to edit TOML, JSON5, and YAML configs visually with auto-backups, JAR inspection, and crash diagnostics.",
+  "category": "tools",
+  "visibility": "public",
+  "interactiveStage": true,
+  "priority": 95,
+  "tags": [
+    "Electron",
+    "TypeScript",
+    "Minecraft"
+  ],
+  "highlights": [
+    "Visual config editor for TOML, JSON5, and YAML with automatic save backups",
+    "Built-in Crash Analyzer, Startup Log inspector, and Mod Dependency Graph",
+    "Cross-platform builds for Windows, macOS, and Linux"
+  ],
+  "preview": {
+    "type": "widget",
+    "widgetId": "mced",
+    "label": "Interactive Config & Diagnostics"
+  }
+}
