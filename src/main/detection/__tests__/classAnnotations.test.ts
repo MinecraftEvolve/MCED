@@ -18,3 +18,22 @@ describe("parseClassAnnotations", () => {
     expect(parseClassAnnotations(Buffer.from("not a class"))).toEqual([]);
   });
 });
+
+// Compiled from a class calling builder.comment("..").defineInRange("name", default, min, max) incl. a switch.
+const BUILDER_B64 = "yv66vgAAAEEARwoAAgADBwAEDAAFAAYBABBqYXZhL2xhbmcvT2JqZWN0AQAGPGluaXQ+AQADKClWCAAIAQAHZ2VuZXJhbAoACgALBwAMDAANAA4BABduZXQvc3BlYy9Db21tb25Db25maWckQgEABHB1c2gBAC0oTGphdmEvbGFuZy9TdHJpbmc7KUxuZXQvc3BlYy9Db21tb25Db25maWckQjsIABABABJIb3cgbWFueSBpdGVtcyBmaXQKAAoAEgwAEwAOAQAHY29tbWVudAgAFQEACG1heEl0ZW1zCgAKABcMABgAGQEADWRlZmluZUluUmFuZ2UBABgoTGphdmEvbGFuZy9TdHJpbmc7SUlJKUkIABsBAARmbGFnCgAKAB0MAB4AHwEABmRlZmluZQEAFihMamF2YS9sYW5nL1N0cmluZztaKVoIACEBAAVTcGVlZAgAIwEADHNwZWVkLmZhY3RvcgY/+AAAAAAAAAY/0AAAAAAAAAZA+GoAAAAAAAoACgArDAAYACwBABgoTGphdmEvbGFuZy9TdHJpbmc7REREKUQIAC4BAANiaWcFAAAAAAAAAAUF//////////0FAAAAF0h26AAKAAoANgwAGAA3AQAYKExqYXZhL2xhbmcvU3RyaW5nO0pKSilKCAA5AQABYQgAOwEAAWIIAD0BAAthZnRlclN3aXRjaAcAPwEAFW5ldC9zcGVjL0NvbW1vbkNvbmZpZwEABENvZGUBAAVidWlsZAEAHChMbmV0L3NwZWMvQ29tbW9uQ29uZmlnJEI7KVYBAA1TdGFja01hcFRhYmxlAQALTmVzdE1lbWJlcnMBAAxJbm5lckNsYXNzZXMBAAFCACEAPgACAAAAAAACAAEABQAGAAEAQAAAABEAAQABAAAABSq3AAGxAAAAAAAIAEEAQgABAEAAAACsAAgAAgAAAJEqEge2AAlXKhIPtgAREhQQCAQQQLYAFlcqEhoEtgAcVyoSILYAERIiFAAkFAAmFAAotgAqWCoSLRQALxQAMRQAM7YANVgGPBurAAAAAAAAPQAAAAMAAAABAAAAJAAAAAIAAAAvAAAAZAAAADoqEjgEtgAcV6cAESoSOgO2ABxXpwAGpwADKhI8BQMQCrYAFlexAAAAAQBDAAAACQAE/ABsAQoKAgACAEQAAAAEAAEACgBFAAAACgABAAoAPgBGAAg=";
+
+describe("builder call scanning (ModConfigSpec style)", () => {
+  const info = parseClassAnnotations(Buffer.from(BUILDER_B64, "base64"));
+  const by = (n: string) => info.find((f) => f.field === n);
+  it("reads int ranges with their comment", () => {
+    expect(by("maxItems")).toEqual({ field: "maxItems", min: 1, max: 64, comment: "How many items fit" });
+  });
+  it("reads double and long ranges and uses the last path segment", () => {
+    expect(by("factor")).toEqual({ field: "factor", min: 0.25, max: 100000, comment: "Speed" });
+    expect(by("big")).toMatchObject({ min: -3, max: 100000000000 });
+  });
+  it("keeps decoding after a switch and ignores plain define()", () => {
+    expect(by("afterSwitch")).toMatchObject({ min: 0, max: 10 });
+    expect(by("flag")).toBeUndefined();
+  });
+});
