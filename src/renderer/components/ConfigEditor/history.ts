@@ -17,7 +17,8 @@ export class EditHistory {
   push(e: Omit<Edit, "at"> & { at?: number }): void {
     const edit: Edit = { ...e, at: e.at ?? Date.now() };
     const last = this.past[this.past.length - 1];
-    if (last && last.path === edit.path && last.key === edit.key && edit.at - last.at < MERGE_MS) {
+    // never merge into an older step while a redo branch exists (edit x, edit y, undo y, edit x must stay two steps)
+    if (this.future.length === 0 && last && last.path === edit.path && last.key === edit.key && edit.at - last.at < MERGE_MS) {
       last.after = edit.after;
       last.at = edit.at;
     } else {

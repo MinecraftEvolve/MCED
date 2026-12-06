@@ -68,7 +68,7 @@ export function ConfigPatch({ onClose }: { onClose: () => void }) {
       <div className="w-full max-w-lg rounded-lg border border-primary/30 bg-card p-5 shadow-lg" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-2">
           <h2 className="text-sm font-semibold">Config patch</h2>
-          <button onClick={onClose} className="text-muted-foreground hover:text-foreground"><X size={16} /></button>
+          <button onClick={onClose} className="text-muted-foreground hover:text-foreground" aria-label="Close"><X size={16} /></button>
         </div>
         <p className="text-xs text-muted-foreground mb-4">
           A patch is everything you changed from the defaults, as one small file. Export it to share your tweaks or to

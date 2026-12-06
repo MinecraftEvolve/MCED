@@ -32,7 +32,7 @@ export function ShortcutsHelp({ onClose }: { onClose: () => void }) {
       <div className="w-full max-w-md rounded-lg border border-primary/30 bg-card p-5 shadow-lg" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-sm font-semibold">Keyboard shortcuts</h2>
-          <button onClick={onClose} className="text-muted-foreground hover:text-foreground"><X size={16} /></button>
+          <button onClick={onClose} className="text-muted-foreground hover:text-foreground" aria-label="Close"><X size={16} /></button>
         </div>
         {SECTIONS.map((sec) => (
           <div key={sec.title} className="mb-3">

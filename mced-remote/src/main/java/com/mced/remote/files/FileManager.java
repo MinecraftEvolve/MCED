@@ -51,12 +51,16 @@ public class FileManager {
     }
 
     public void writeFile(String filePath, String content) throws IOException {
-        Path path = sanitizer.sanitize(filePath);
-        Files.createDirectories(path.getParent());
+        Path requested = sanitizer.sanitize(filePath);
+        Files.createDirectories(requested.getParent());
+        // A symlink inside the root (already checked by the sanitizer) is written through, as a plain write would:
+        // replacing the link itself would silently break the sharing.
+        Path path = Files.isSymbolicLink(requested) && Files.exists(requested) ? requested.toRealPath() : requested;
         // Atomic write: a crash mid-write must never leave a truncated config behind.
         Path tmp = Files.createTempFile(path.getParent(), ".mced-", ".tmp");
         try {
             Files.writeString(tmp, content, StandardCharsets.UTF_8);
+            copyPermissions(path, tmp);
             try {
                 Files.move(tmp, path, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
             } catch (AtomicMoveNotSupportedException e) {
@@ -64,6 +68,16 @@ public class FileManager {
             }
         } finally {
             Files.deleteIfExists(tmp);
+        }
+    }
+
+    /** The temp file is created private (0600); give it the mode the config already had so the server can still read it. */
+    private static void copyPermissions(Path from, Path to) {
+        if (!Files.exists(from)) return; // new file: keep the private default
+        try {
+            Files.setPosixFilePermissions(to, Files.getPosixFilePermissions(from));
+        } catch (UnsupportedOperationException | IOException e) {
+            // not a POSIX file system (Windows): ACLs are inherited from the folder
         }
     }
 

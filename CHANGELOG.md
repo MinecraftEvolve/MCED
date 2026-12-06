@@ -81,6 +81,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Launcher/loader/version detection rewritten; NeoForge is no longer detected as Forge.
 
 ### Security
+- Review fixes: Windows builds no longer configure a publisher name while unsigned (the updater would have rejected unsigned updates); MCED-Remote writes keep the file's permissions and write through symlinks; the MCP server caps request bodies by bytes, not characters; Markdown tables escape backslashes and pipes; the leftover-config archive path is rebuilt from safe segments.
 - IPC file access is scoped to the opened instance; writes limited to config-like file types
 - Fixed command injection in "open in editor" (no shell is used any more)
 - `openExternal` only allows http(s) links; sandboxed window, navigation and new-window blocking
@@ -90,6 +91,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated `adm-zip` to 0.6.x and other dependencies via `npm audit fix`
 
 ### Fixed
+- Undo: a new edit after an undo is its own step instead of merging into an older one; note-only edits now appear in Review & save; Windows reserved names (`CON`, `NUL`, ...) can't be used as profile names; Pack problems also scans Other Configs / Server Files; HOCON `.conf` files open in the text editor because the Forge `.cfg` writer could corrupt them; close buttons have accessible names.
 - Ctrl+S in the raw editor could write the current text into the file that was selected when the editor first mounted
 
 ### Changed

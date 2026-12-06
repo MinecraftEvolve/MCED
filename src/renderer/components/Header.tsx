@@ -461,7 +461,7 @@ export function Header({
           </div>
 
           {/* Tools dropdown */}
-          {currentInstance && <ProblemsBadge />}
+          <ProblemsBadge />
           <ToolsMenu
             hasInstance={!!currentInstance}
             onTool={openTool}

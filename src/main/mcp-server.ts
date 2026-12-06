@@ -294,9 +294,11 @@ export class MCEDMcpServer {
         const sessionId = new URL(req.url, `http://localhost`).searchParams.get("sessionId");
         const sseRes = sessionId ? this.sseSessions.get(sessionId) : null;
         let body = "";
-        req.on("data", (d) => {
+        let received = 0;
+        req.on("data", (d: Buffer) => {
+          received += d.length; // bytes on the wire, not decoded characters
           body += d.toString();
-          if (body.length > MAX_BODY_BYTES) {
+          if (received > MAX_BODY_BYTES) {
             res.writeHead(413, { "Content-Type": "text/plain" });
             res.end("Payload too large");
             req.destroy();
@@ -320,9 +322,11 @@ export class MCEDMcpServer {
       // Streamable HTTP: POST /mcp (for direct JSON exchange)
       if (req.url === "/mcp" && req.method === "POST") {
         let body = "";
-        req.on("data", (d) => {
+        let received = 0;
+        req.on("data", (d: Buffer) => {
+          received += d.length; // bytes on the wire, not decoded characters
           body += d.toString();
-          if (body.length > MAX_BODY_BYTES) {
+          if (received > MAX_BODY_BYTES) {
             res.writeHead(413, { "Content-Type": "text/plain" });
             res.end("Payload too large");
             req.destroy();

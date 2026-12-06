@@ -6,6 +6,10 @@ describe("profiles", () => {
     expect(sanitizeProfileName('  Low/End: "pack"?  ')).toBe("LowEnd pack");
     expect(sanitizeProfileName("../../etc")).toBe("etc");
     expect(sanitizeProfileName("...")).toBe("");
+    expect(sanitizeProfileName("CON")).toBe("");
+    expect(sanitizeProfileName("com1")).toBe("");
+    expect(sanitizeProfileName("console")).toBe("console");
+    expect(sanitizeProfileName("name. ")).toBe("name");
     expect(sanitizeProfileName("a".repeat(100))).toHaveLength(60);
   });
   it("builds paths inside .mced/profiles and lists names", () => {

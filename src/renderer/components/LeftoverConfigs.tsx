@@ -72,7 +72,7 @@ export function LeftoverConfigs({ onClose }: { onClose: () => void }) {
       <div className="mx-4 flex max-h-[80vh] w-full max-w-xl flex-col rounded-lg border border-border bg-card shadow-lg" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center border-b border-border px-5 py-3.5">
           <span className="text-sm font-semibold">Leftover configs</span>
-          <button onClick={onClose} className="ml-auto rounded p-1.5 text-muted-foreground hover:bg-muted"><X size={16} /></button>
+          <button onClick={onClose} className="ml-auto rounded p-1.5 text-muted-foreground hover:bg-muted" aria-label="Close"><X size={16} /></button>
         </div>
         <p className="px-5 pt-3 text-xs text-muted-foreground">
           Config files that no installed mod claims, often left behind by removed mods. Some belong to the game, a

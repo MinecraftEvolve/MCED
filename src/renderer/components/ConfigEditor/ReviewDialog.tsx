@@ -25,7 +25,7 @@ export function ReviewDialog({ changes, onSave, onClose }: Props) {
           <h2 className="text-sm font-semibold">
             Review {changes.length} change{changes.length === 1 ? "" : "s"} in {files.length} file{files.length === 1 ? "" : "s"}
           </h2>
-          <button onClick={onClose} className="text-muted-foreground hover:text-foreground" title="Close">
+          <button onClick={onClose} className="text-muted-foreground hover:text-foreground" title="Close" aria-label="Close">
             <X size={16} />
           </button>
         </div>
@@ -38,8 +38,8 @@ export function ReviewDialog({ changes, onSave, onClose }: Props) {
                 {changes
                   .filter((c) => c.file === file)
                   .map((c) => (
-                    <li key={c.key} className="grid grid-cols-[1fr_auto] gap-2 text-xs font-mono rounded bg-muted/40 px-2 py-1">
-                      <span className="truncate">{c.key}</span>
+                    <li key={`${c.kind}:${c.key}:${String(c.after)}`} className="grid grid-cols-[1fr_auto] gap-2 text-xs font-mono rounded bg-muted/40 px-2 py-1">
+                      <span className="truncate">{c.kind === "note" ? `${c.key} (note)` : c.key}</span>
                       <span>
                         <span className="text-red-400/90 line-through">{fmt(c.before)}</span>
                         <span className="mx-1 text-muted-foreground">→</span>

@@ -139,12 +139,7 @@
           ]
         }
       ],
-      "requestedExecutionLevel": "asInvoker",
-      "signtoolOptions": {
-        "publisherName": [
-          "MCED Team"
-        ]
-      }
+      "requestedExecutionLevel": "asInvoker"
     },
     "nsis": {
       "oneClick": false,

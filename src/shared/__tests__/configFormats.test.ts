@@ -5,7 +5,7 @@ describe("configFormats", () => {
   it("maps known extensions case-insensitively", () => {
     expect(formatForFile("a.TOML")).toBe("toml");
     expect(formatForFile("a.jsonc")).toBe("json5");
-    expect(formatForFile("a.conf")).toBe("cfg");
+    expect(formatForFile("a.conf")).toBe("raw"); // HOCON is edited as text
     expect(formatForFile("server.ini")).toBe("properties");
   });
   it("returns undefined for unknown files", () => {

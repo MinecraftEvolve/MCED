@@ -67,7 +67,7 @@ export function RecentChanges({ onClose }: { onClose: () => void }) {
         <div className="flex items-center border-b border-border px-5 py-3.5">
           <span className="text-sm font-semibold">Recently changed configs</span>
           <span className="ml-2 text-xs text-muted-foreground">newest first</span>
-          <button onClick={onClose} className="ml-auto rounded p-1.5 text-muted-foreground hover:bg-muted"><X size={16} /></button>
+          <button onClick={onClose} className="ml-auto rounded p-1.5 text-muted-foreground hover:bg-muted" aria-label="Close"><X size={16} /></button>
         </div>
         <div className="flex-1 overflow-y-auto py-1">
           {rows === null ? (

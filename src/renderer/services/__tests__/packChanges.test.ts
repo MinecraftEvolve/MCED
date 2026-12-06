@@ -17,7 +17,7 @@ describe("pack changes", () => {
   it("renders Markdown with escaped pipes and a table per file", () => {
     const md = changesMarkdown(collectChanges(mods));
     expect(md).toContain("## Alpha");
-    expect(md).toContain("| `p|q` | old | new |");
+    expect(md).toContain("| `p\\|q` | old | new |");
     expect(md).toContain("| `x` | 1 | 2 |");
     expect(changesMarkdown([])).toContain("Nothing differs");
   });

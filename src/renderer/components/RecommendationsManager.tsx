@@ -74,7 +74,7 @@ export function RecommendationsManager({ onClose }: { onClose: () => void }) {
           <button onClick={applyAll} disabled={busy || entries.length === 0} className="ml-auto rounded bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground disabled:opacity-40" title="Set every recommended value in all mods at once">
             Apply all to pack
           </button>
-          <button onClick={onClose} className="ml-2 rounded p-1.5 text-muted-foreground hover:bg-muted"><X size={16} /></button>
+          <button onClick={onClose} className="ml-2 rounded p-1.5 text-muted-foreground hover:bg-muted" aria-label="Close"><X size={16} /></button>
         </div>
         {error && <p className="px-5 pt-3 text-xs text-amber-400">{error}</p>}
         <div className="flex-1 overflow-y-auto py-2">

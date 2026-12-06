@@ -63,7 +63,7 @@ export function changesMarkdown(changes: PackChange[], title = "Configuration ch
       file = c.file;
       lines.push(`**${file}**`, "", `| Setting | Default | Now |${withNotes ? " Why |" : ""}`, `| --- | --- | --- |${withNotes ? " --- |" : ""}`);
     }
-    lines.push(`| \`${c.key}\` | ${cell(c.defaultValue)} | ${cell(c.value)} |${withNotes ? ` ${cell((c.notes ?? []).join(" / "))} |` : ""}`);
+    lines.push(`| \`${cell(c.key)}\` | ${cell(c.defaultValue)} | ${cell(c.value)} |${withNotes ? ` ${cell((c.notes ?? []).join(" / "))} |` : ""}`);
     // blank line after the last row of a file
     const next = changes[changes.indexOf(c) + 1];
     if (!next || next.modName !== c.modName || next.file !== c.file) lines.push("");

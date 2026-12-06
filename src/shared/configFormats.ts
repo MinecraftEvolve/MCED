@@ -13,7 +13,7 @@ const FORMAT_BY_EXTENSION: Record<string, ParsedFormat> = {
   ".yaml": "yaml",
   ".yml": "yaml",
   ".cfg": "cfg",
-  ".conf": "cfg", // HOCON / Forge-style
+  ".conf": "raw", // HOCON: the Forge .cfg writer would emit unquoted strings, so edit as text until there is a HOCON-aware writer
   ".properties": "properties",
   ".ini": "properties",
   ".txt": "properties",

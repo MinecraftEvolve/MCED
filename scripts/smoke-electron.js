@@ -10,7 +10,8 @@ const inst = fs.mkdtempSync(path.join(os.tmpdir(), 'mced-smoke-'));
 fs.mkdirSync(path.join(inst, 'config'));
 fs.writeFileSync(path.join(inst, 'config', 'test-common.toml'), 'a = 1\n');
 (async () => {
-  const pw = require('playwright');
+  let pw;
+  try { pw = require('playwright'); } catch { console.error('This script needs Playwright, which is not a project dependency. Install it separately first: npm i --no-save playwright'); process.exit(2); }
   const app = await pw._electron.launch({ executablePath: require('electron'), args: [ROOT, '--no-sandbox'], cwd: ROOT, env: { ...process.env, NODE_ENV: 'production' } });
   await app.firstWindow(); await new Promise(r=>setTimeout(r,3000)); const page = app.windows().find(w=>w.url().includes('localhost:5173')); if(!page) throw new Error('no app window: '+app.windows().map(w=>w.url()));
   await page.waitForLoadState('domcontentloaded');

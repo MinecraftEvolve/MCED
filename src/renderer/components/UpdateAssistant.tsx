@@ -99,7 +99,7 @@ export function UpdateAssistant({ onClose }: { onClose: () => void }) {
       >
         <div className="flex items-center border-b border-border px-5 py-3.5">
           <span className="text-sm font-semibold">Modpack update assistant</span>
-          <button onClick={onClose} className="ml-auto rounded p-1.5 text-muted-foreground hover:bg-muted">
+          <button onClick={onClose} aria-label="Close" className="ml-auto rounded p-1.5 text-muted-foreground hover:bg-muted">
             <X size={16} />
           </button>
         </div>

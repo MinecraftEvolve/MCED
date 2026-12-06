@@ -92,10 +92,10 @@ export function PackValidator({ onClose }: { onClose: () => void }) {
         <div className="flex items-center gap-3 border-b border-border px-5 py-3.5">
           <span className="text-sm font-semibold">Pack problems</span>
           <span className="text-xs text-muted-foreground">values outside known ranges or option lists, unreadable files</span>
-          <button onClick={() => setRun((n) => n + 1)} title="Scan again" className="ml-auto rounded p-1.5 text-muted-foreground hover:bg-muted">
+          <button onClick={() => setRun((n) => n + 1)} title="Scan again" aria-label="Scan again" className="ml-auto rounded p-1.5 text-muted-foreground hover:bg-muted">
             <RefreshCw size={14} />
           </button>
-          <button onClick={onClose} className="rounded p-1.5 text-muted-foreground hover:bg-muted">
+          <button onClick={onClose} aria-label="Close" className="rounded p-1.5 text-muted-foreground hover:bg-muted">
             <X size={16} />
           </button>
         </div>

@@ -9,13 +9,14 @@ interface ModWithJar {
 
 /**
  * Fill ranges, labels and bundled defaults from the mod jars into (copies of) every mod's config files.
- * The mods passed in are deep-copied, so the live store is never touched.
+ * The mods passed in are deep-copied, so the live store is never touched. Entries without a jar (Other Configs,
+ * Server Files) are kept as they are.
  */
 export async function enrichWithJarInfo<T extends ModWithJar>(
   mods: T[],
   onProgress?: (done: number, total: number) => void
 ): Promise<T[]> {
-  const copies = JSON.parse(JSON.stringify(mods.filter((m) => !m.modId.startsWith("__")))) as T[];
+  const copies = JSON.parse(JSON.stringify(mods)) as T[]; // keeps Other Configs / Server Files; they simply have no jar
   let next = 0;
   let done = 0;
   const worker = async () => {

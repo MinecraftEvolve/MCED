@@ -82,7 +82,7 @@ export function PackChanges({ onClose }: { onClose: () => void }) {
         <div className="flex items-center gap-3 border-b border-border px-5 py-3.5">
           <span className="text-sm font-semibold">Pack changes</span>
           <span className="text-xs text-muted-foreground">everything that differs from the defaults</span>
-          <button onClick={onClose} className="ml-auto rounded p-1.5 text-muted-foreground hover:bg-muted"><X size={16} /></button>
+          <button onClick={onClose} className="ml-auto rounded p-1.5 text-muted-foreground hover:bg-muted" aria-label="Close"><X size={16} /></button>
         </div>
         {changes === null ? (
           <div className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground">

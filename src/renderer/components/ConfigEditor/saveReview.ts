@@ -7,6 +7,8 @@ export interface PendingChange {
   key: string;
   before: unknown;
   after: unknown;
+  /** A value edit, or a note added / removed on the setting. */
+  kind?: "value" | "note";
 }
 
 /** Everything that differs between the saved state and the edited state, across all open files. */
@@ -19,7 +21,16 @@ export function pendingChanges(original: ConfigFile[], current: ConfigFile[]): P
     const before = new Map(base.settings.map((s) => [s.key, s.value] as const));
     for (const s of cfg.settings) {
       if (before.has(s.key) && !sameValue(before.get(s.key), s.value)) {
-        out.push({ file: cfg.name, path: cfg.path, key: s.key, before: before.get(s.key), after: s.value });
+        out.push({ file: cfg.name, path: cfg.path, key: s.key, before: before.get(s.key), after: s.value, kind: "value" });
+      }
+      // notes added or removed since the saved state
+      const baseNotes = new Map((base.settings.find((b) => b.key === s.key)?.userComments ?? []).map((c) => [c.id, c.text] as const));
+      const nowNotes = new Map((s.userComments ?? []).map((c) => [c.id, c.text] as const));
+      for (const [id, text] of nowNotes) {
+        if (!baseNotes.has(id)) out.push({ file: cfg.name, path: cfg.path, key: s.key, before: "(no note)", after: text, kind: "note" });
+      }
+      for (const [id, text] of baseNotes) {
+        if (!nowNotes.has(id)) out.push({ file: cfg.name, path: cfg.path, key: s.key, before: text, after: "(note removed)", kind: "note" });
       }
     }
   }
