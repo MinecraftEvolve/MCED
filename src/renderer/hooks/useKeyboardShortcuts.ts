@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { useAppStore } from "@/store";
-import { useHistoryStore } from "@/store/historyStore";
 
 export function useKeyboardShortcuts(callbacks?: {
   onOpenSettings?: () => void;
@@ -19,7 +18,6 @@ export function useKeyboardShortcuts(callbacks?: {
     currentInstance,
   } = useAppStore();
 
-  const { undo, redo, canUndo, canRedo } = useHistoryStore();
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -52,9 +50,7 @@ export function useKeyboardShortcuts(callbacks?: {
       // Ctrl+Z - Undo
       if ((e.ctrlKey || e.metaKey) && e.key === "z" && !e.shiftKey) {
         e.preventDefault();
-        if (canUndo) {
-          undo();
-        }
+        window.dispatchEvent(new CustomEvent("mced:undo"));
       }
 
       // Ctrl+Y or Ctrl+Shift+Z - Redo
@@ -63,9 +59,7 @@ export function useKeyboardShortcuts(callbacks?: {
         ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === "z")
       ) {
         e.preventDefault();
-        if (canRedo) {
-          redo();
-        }
+        window.dispatchEvent(new CustomEvent("mced:redo"));
       }
 
       // Ctrl+F - Open Smart Search
@@ -145,9 +139,5 @@ export function useKeyboardShortcuts(callbacks?: {
     selectedMod,
     setSelectedMod,
     currentInstance,
-    canUndo,
-    canRedo,
-    undo,
-    redo,
   ]);
 }

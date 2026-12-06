@@ -1,7 +1,7 @@
 import { checkSyntax } from "../../../shared/syntaxCheck";
 import { monacoLanguageFor } from "../../../shared/configFormats";
 import { useEffect,useRef,useState } from "react";
-import { Settings,FileText,RotateCcw,BookmarkPlus,BookOpen,Search,ChevronRight,ChevronDown,X } from "lucide-react";
+import { Settings,FileText,RotateCcw,BookmarkPlus,BookOpen,Search,ChevronRight,ChevronDown,X,Undo2,Redo2,ClipboardCheck,Keyboard } from "lucide-react";
 import Editor from "@monaco-editor/react";
 import { ConfigFile,ConfigSetting } from "@/types/config.types";
 import { configService } from "@/services/ConfigService";
@@ -11,6 +11,12 @@ import { useChangelogStore } from "@/store/changelogStore";
 import { useChangeTrackingStore } from "@/store/changeTrackingStore";
 import { useSettingsStore } from "@/store/settingsStore";
 import { SettingWrapper } from "./SettingWrapper";
+import { ReviewDialog } from "./ReviewDialog";
+import { ShortcutsHelp } from "../ShortcutsHelp";
+import { EditHistory } from "./history";
+import { dirtyPaths, pendingChanges } from "./saveReview";
+import { getPins, togglePin } from "@/services/pins";
+import { validateSetting } from "@/services/validate";
 import { consumeGoto } from "@/services/gotoSetting";
 import { notifySuccess, notifyWarning } from "@/utils/notify";
 import { changesReport, filterSettings, isModified, SettingFilter } from "./settingFilter";
@@ -145,24 +151,39 @@ export function ConfigEditor({
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const searchRef = useRef<HTMLInputElement>(null);
   const gotoQueryRef = useRef<string | null>(null);
+  const configsRef = useRef<ConfigFile[]>([]);
+  const historyRef = useRef(new EditHistory());
+  const [, bumpHistory] = useState(0); // re-render so the undo/redo buttons update
+  const [showReview, setShowReview] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
+  const [pins, setPins] = useState<Set<string>>(new Set());
+  configsRef.current = configs;
 
-  // new file => fresh search; Ctrl/Cmd+F focuses the search box
+  // new file => fresh search; "/" focuses the search box (Ctrl+F is the global search)
   useEffect(() => {
     setQuery(gotoQueryRef.current ?? "");
     gotoQueryRef.current = null;
     setFilter("all");
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, [selectedConfig?.path]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f" && searchRef.current) {
+      const t = e.target as HTMLElement;
+      const typing = t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable;
+      if (e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && searchRef.current) {
         e.preventDefault();
         searchRef.current.focus();
         searchRef.current.select();
+      } else if (e.key === "?" && !typing) {
+        setShowHelp(true);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+  useEffect(() => {
+    setPins(getPins(modId));
+  }, [modId]);
   selectedConfigRef.current = selectedConfig;
 
   /** Warn (not block) when raw text has a syntax error, so a broken config never gets saved by accident. */
@@ -230,6 +251,8 @@ export function ConfigEditor({
           /* hints are optional */
         }
       }
+      historyRef.current.clear();
+      bumpHistory((n) => n + 1);
       setConfigs(loadedConfigs);
       setOriginalConfigs(JSON.parse(JSON.stringify(loadedConfigs)));
       if (loadedConfigs.length > 0) {
@@ -273,17 +296,11 @@ export function ConfigEditor({
       logChange(modId, modName, settingKey, configFile, oldValue, newValue, valueType);
     }
 
-    const updatedSettings = selectedConfig.settings.map((s) =>
-      s.key === settingKey ? { ...s, value: newValue } : s
-    );
-
-    const updatedConfig = {
-      ...selectedConfig,
-      settings: updatedSettings,
-    };
-
-    setSelectedConfig(updatedConfig);
-    setConfigs(configs.map((c) => (c.path === updatedConfig.path ? updatedConfig : c)));
+    if (oldValue !== undefined) {
+      historyRef.current.push({ path: selectedConfig.path, key: settingKey, before: oldValue, after: newValue });
+      bumpHistory((n) => n + 1);
+    }
+    applyValue(selectedConfig.path, settingKey, newValue);
     setHasUnsavedChanges(true);
 
     const autoSave = useAppStore.getState().settings.autoSave;
@@ -291,6 +308,43 @@ export function ConfigEditor({
       setTimeout(() => handleSave(), 500);
     }
   };
+
+  /** Set one value in state (no history entry); also selects the file it belongs to. */
+  const applyValue = (path: string, key: string, value: unknown) => {
+    const withValue = (c: ConfigFile): ConfigFile => ({
+      ...c,
+      settings: c.settings.map((s) => (s.key === key ? { ...s, value: value as ConfigSetting["value"] } : s)),
+    });
+    const next = configsRef.current.map((c) => (c.path === path ? withValue(c) : c));
+    configsRef.current = next;
+    setConfigs(next);
+    const target = next.find((c) => c.path === path);
+    if (target) setSelectedConfig(target);
+  };
+
+  const doUndo = () => {
+    const e = historyRef.current.undo();
+    if (!e) return;
+    applyValue(e.path, e.key, e.before);
+    setHasUnsavedChanges(true);
+    bumpHistory((n) => n + 1);
+  };
+  const doRedo = () => {
+    const e = historyRef.current.redo();
+    if (!e) return;
+    applyValue(e.path, e.key, e.after);
+    setHasUnsavedChanges(true);
+    bumpHistory((n) => n + 1);
+  };
+  useEffect(() => {
+    // Ctrl+Z / Ctrl+Y arrive as events from the global shortcut hook (it ignores text fields on purpose)
+    window.addEventListener("mced:undo", doUndo);
+    window.addEventListener("mced:redo", doRedo);
+    return () => {
+      window.removeEventListener("mced:undo", doUndo);
+      window.removeEventListener("mced:redo", doRedo);
+    };
+  });
 
   const handleAddComment = (settingKey: string, text: string) => {
     if (!selectedConfig) return;
@@ -340,10 +394,20 @@ export function ConfigEditor({
 
     setIsSaving(true);
     try {
-      const success = await configService.saveConfig(selectedConfig);
-      if (success) {
-        setOriginalConfigs(JSON.parse(JSON.stringify(configs)));
+      const current = configsRef.current;
+      const dirty = dirtyPaths(originalConfigs, current);
+      // the selected file is always written (raw edits / notes may not show up in the diff)
+      dirty.add(selectedConfig.path);
+      let allOk = true;
+      for (const cfg of current) {
+        if (!dirty.has(cfg.path)) continue;
+        if (!(await configService.saveConfig(cfg))) allOk = false;
+      }
+      if (allOk) {
+        setOriginalConfigs(JSON.parse(JSON.stringify(current)));
         setHasUnsavedChanges(false);
+      } else {
+        notifyWarning("Save incomplete", "Some files could not be written. Your edits are still open.");
       }
     } catch (error) {
       console.error("Failed to save config:", error);
@@ -388,13 +452,16 @@ export function ConfigEditor({
 
   const originalSettings = originalConfigs.find((c) => c.path === selectedConfig?.path)?.settings;
   const visibleSettings = selectedConfig
-    ? filterSettings(selectedConfig.settings, query, filter, originalSettings)
+    ? filterSettings(selectedConfig.settings, query, filter, originalSettings, pins)
     : [];
   const groupedSettings = groupSettingsByCategory(visibleSettings);
   const modifiedCount = selectedConfig ? selectedConfig.settings.filter(isModified).length : 0;
   const unsavedCount = selectedConfig
     ? filterSettings(selectedConfig.settings, "", "unsaved", originalSettings).length
     : 0;
+  const pinnedCount = selectedConfig ? selectedConfig.settings.filter((s) => pins.has(s.key)).length : 0;
+  const problemCount = selectedConfig ? selectedConfig.settings.filter((s) => validateSetting(s).length > 0).length : 0;
+  const pending = pendingChanges(originalConfigs, configs);
   const toggleCategory = (c: string) =>
     setCollapsed((prev) => {
       const next = new Set(prev);
@@ -535,6 +602,8 @@ export function ConfigEditor({
               ["all", "All", selectedConfig.settings.length],
               ["modified", "Changed from default", modifiedCount],
               ["unsaved", "Unsaved", unsavedCount],
+              ["pinned", "Pinned", pinnedCount],
+              ["problems", "Problems", problemCount],
             ] as [SettingFilter, string, number][]).map(([id, label, count]) => (
               <button
                 key={id}
@@ -548,6 +617,37 @@ export function ConfigEditor({
                 {label} <span className="opacity-70">{count}</span>
               </button>
             ))}
+            <button
+              onClick={doUndo}
+              disabled={!historyRef.current.canUndo}
+              className="p-1.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:pointer-events-none"
+              title="Undo (Ctrl+Z)"
+            >
+              <Undo2 size={14} />
+            </button>
+            <button
+              onClick={doRedo}
+              disabled={!historyRef.current.canRedo}
+              className="p-1.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:pointer-events-none"
+              title="Redo (Ctrl+Shift+Z)"
+            >
+              <Redo2 size={14} />
+            </button>
+            <button
+              onClick={() => setShowReview(true)}
+              disabled={pending.length === 0}
+              className="px-2.5 py-1 text-xs rounded-full border border-primary/40 text-primary hover:bg-primary/10 disabled:opacity-40 disabled:pointer-events-none inline-flex items-center gap-1"
+              title="See exactly what will be written, then save"
+            >
+              <ClipboardCheck size={13} /> Review & save
+            </button>
+            <button
+              onClick={() => setShowHelp(true)}
+              className="p-1.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted"
+              title="Keyboard shortcuts (?)"
+            >
+              <Keyboard size={14} />
+            </button>
             <button
               onClick={async () => {
                 const md = changesReport(selectedConfig.name, selectedConfig.settings, selectedMod?.name);
@@ -597,6 +697,11 @@ export function ConfigEditor({
                           onChange={(value) => handleSettingChange(setting.key, value)}
                           onAddComment={handleAddComment}
                           onDeleteComment={handleDeleteComment}
+                          pinned={pins.has(setting.key)}
+                          onTogglePin={(k) => {
+                            togglePin(modId, k);
+                            setPins(getPins(modId));
+                          }}
                         />
                       </div>
                     ))}
@@ -606,6 +711,18 @@ export function ConfigEditor({
           </div>
         </div>
       )}
+
+      {showReview && (
+        <ReviewDialog
+          changes={pending}
+          onClose={() => setShowReview(false)}
+          onSave={async () => {
+            setShowReview(false);
+            await handleSave();
+          }}
+        />
+      )}
+      {showHelp && <ShortcutsHelp onClose={() => setShowHelp(false)} />}
 
       {/* Raw Editor View */}
       {selectedConfig && currentViewMode === "raw" && (

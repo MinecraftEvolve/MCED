@@ -1,7 +1,8 @@
 import { ConfigSetting } from "@/types/config.types";
 import { sameValue } from "@/services/formats/common";
+import { validateSetting } from "@/services/validate";
 
-export type SettingFilter = "all" | "modified" | "unsaved";
+export type SettingFilter = "all" | "modified" | "unsaved" | "pinned" | "problems";
 
 /** True when the value differs from the setting's known default. */
 export function isModified(s: ConfigSetting): boolean {
@@ -25,12 +26,15 @@ export function filterSettings(
   settings: ConfigSetting[],
   query: string,
   filter: SettingFilter,
-  original?: ConfigSetting[]
+  original?: ConfigSetting[],
+  pins?: Set<string>
 ): ConfigSetting[] {
   const orig = new Map((original ?? []).map((o) => [o.key, o.value] as const));
   return settings.filter((s) => {
     if (!matchesQuery(s, query)) return false;
     if (filter === "modified") return isModified(s);
+    if (filter === "pinned") return !!pins?.has(s.key);
+    if (filter === "problems") return validateSetting(s).length > 0;
     if (filter === "unsaved") return orig.has(s.key) && !sameValue(orig.get(s.key), s.value);
     return true;
   });

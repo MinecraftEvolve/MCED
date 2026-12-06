@@ -698,10 +698,27 @@ export class ConfigService {
         );
       }
 
+      await this.backupOnce(config.path);
       const result = await window.api.writeFile(config.path, content);
       return result.success;
     } catch (error) {
       return false;
+    }
+  }
+
+  /** Files already backed up in this session (we keep the pre-session version as `<file>.bak`). */
+  private backedUp = new Set<string>();
+
+  private async backupOnce(filePath: string): Promise<void> {
+    if (this.backedUp.has(filePath) || filePath.endsWith(".bak")) return;
+    this.backedUp.add(filePath);
+    try {
+      const current = await window.api.readFile(filePath);
+      if (current.success && typeof current.content === "string") {
+        await window.api.writeFile(`${filePath}.bak`, current.content);
+      }
+    } catch {
+      /* a failed backup must never block saving */
     }
   }
 
