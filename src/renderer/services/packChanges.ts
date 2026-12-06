@@ -44,7 +44,7 @@ export function collectChanges(mods: ModLike[]): PackChange[] {
 }
 
 const show = (v: unknown) => (typeof v === "string" ? v : JSON.stringify(v));
-const cell = (v: unknown) => show(v).replace(/\|/g, "\\|").replace(/\n/g, " ");
+const cell = (v: unknown) => show(v).replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\n/g, " ");
 
 /** Markdown changelog of the pack's configuration, grouped by mod and file. */
 export function changesMarkdown(changes: PackChange[], title = "Configuration changes"): string {

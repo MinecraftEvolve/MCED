@@ -32,4 +32,10 @@ describe("pack changes", () => {
     expect(md).toContain("| Setting | Default | Now | Why |");
     expect(md).toContain("| `x` | 1 | 2 | balance \\| pass |");
   });
+
+  it("escapes backslashes before pipes so a value cannot break out of its table cell", () => {
+    const value = String.raw`C:\x\|y`; // C:\x\|y
+    const md = changesMarkdown(collectChanges([{ modId: "a", name: "A", configFiles: [file("a.toml", [["p", value, "d"]])] }]));
+    expect(md).toContain("| d | " + String.raw`C:\\x\\\|y` + " |");
+  });
 });

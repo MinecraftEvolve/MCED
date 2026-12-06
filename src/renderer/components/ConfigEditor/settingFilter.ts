@@ -48,7 +48,7 @@ export function changesReport(fileName: string, settings: ConfigSetting[], modNa
   const changed = settings.filter(isModified);
   const title = `### ${modName ? `${modName} – ` : ""}${fileName}`;
   if (changed.length === 0) return `${title}\n\nNo settings differ from their defaults.\n`;
-  const esc = (t: string) => t.replace(/\|/g, "\\|").replace(/\n/g, " ");
+  const esc = (t: string) => t.replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\n/g, " ");
   const rows = changed.map(
     (s) => `| \`${esc(s.key)}\` | \`${esc(show(s.defaultValue))}\` | \`${esc(show(s.value))}\` |`
   );

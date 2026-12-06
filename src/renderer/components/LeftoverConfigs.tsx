@@ -48,7 +48,8 @@ export function LeftoverConfigs({ onClose }: { onClose: () => void }) {
     try {
       for (const f of files.filter((x) => picked.has(x.path))) {
         const read = await window.api.readFile(f.path);
-        const rel = f.name.replace(/\\/g, "/").replace(/^\/+/, "").replace(/\.\.+\//g, "");
+        // keep only real path segments: no empty, "." or ".." parts can survive, however they are spelled
+        const rel = f.name.split(/[\\/]+/).filter((seg) => seg && seg !== "." && seg !== "..").join("/");
         const written =
           read.success && typeof read.content === "string"
             ? await window.api.writeFile(`${instancePath}/.mced/archive/${rel}`, read.content)
