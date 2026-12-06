@@ -31,6 +31,7 @@ import { ConfigPatch } from "./ConfigPatch";
 import { PackValidator } from "./PackValidator";
 import { PackChanges } from "./PackChanges";
 import { Profiles } from "./Profiles";
+import { ProblemsBadge } from "./ProblemsBadge";
 import { LeftoverConfigs } from "./LeftoverConfigs";
 import { PinnedOverview } from "./PinnedOverview";
 import { UpdateAssistant } from "./UpdateAssistant";
@@ -446,6 +447,7 @@ export function Header({
           </div>
 
           {/* Tools dropdown */}
+          {currentInstance && <ProblemsBadge />}
           <ToolsMenu
             hasInstance={!!currentInstance}
             onTool={openTool}

@@ -65,6 +65,8 @@ export interface PatchResult {
   applied: number;
   unchanged: number;
   skipped: { modId: string; file: string; key: string; reason: string }[];
+  /** Every value that would change (applying also returns these as edited copies in `changed`). */
+  changes: { modId: string; file: string; key: string; from: unknown; to: unknown }[];
 }
 
 const norm = (p: string) => p.replace(/\\/g, "/").toLowerCase();
@@ -77,7 +79,7 @@ const compatible = (s: ConfigSetting, v: unknown): boolean => {
 };
 
 export function applyPatch(mods: ModLike[], patch: ConfigPatch): PatchResult {
-  const res: PatchResult = { changed: [], applied: 0, unchanged: 0, skipped: [] };
+  const res: PatchResult = { changed: [], applied: 0, unchanged: 0, skipped: [], changes: [] };
   for (const [modId, files] of Object.entries(patch.mods)) {
     const mod = mods.find((m) => m.modId === modId);
     for (const [file, values] of Object.entries(files)) {
@@ -100,6 +102,7 @@ export function applyPatch(mods: ModLike[], patch: ConfigPatch): PatchResult {
         else if (!compatible(target, value)) res.skipped.push({ modId, file, key, reason: `expected a ${target.type}` });
         else if (sameValue(target.value, value)) res.unchanged++;
         else {
+          res.changes.push({ modId, file: cfg.name, key, from: target.value, to: value });
           target.value = value as ConfigSetting["value"];
           res.applied++;
           touched = true;

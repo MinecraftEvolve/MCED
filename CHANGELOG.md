@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Config profiles** (Tools menu): save the settings you changed as a named profile ("low-end", "server", ...) in `.mced/profiles/` and apply one later with a click. Applying only sets the values the profile contains.
 - **Pinned settings overview** (Tools menu): every starred setting of the pack in one list, click to open.
 - **Leftover configs** (Tools menu): finds config files that no installed mod claims (typically left by removed mods). Selected files are archived to `.mced/archive/` before being removed from the config folder; nothing is selected by default.
+- **Profile preview**: see exactly which values a profile would change before applying it.
+- **Problems badge** in the header: shows how many out-of-range values are already visible in the loaded configs and opens Pack problems.
 - **Command palette** now also opens the pack tools (update assistant, pack problems, pack changes, profiles, pinned, leftover configs, config patch).
 - **Auto-fix in Pack problems**: out-of-range numbers can be clamped to the nearest allowed value per setting or all at once (originals kept as `.bak`).
 - **Undo / redo** for setting edits (Ctrl+Z, Ctrl+Shift+Z or the toolbar); quick consecutive edits of one setting count as one step.

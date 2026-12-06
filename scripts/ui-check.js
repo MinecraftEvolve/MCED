@@ -60,6 +60,7 @@ makeInstance(INST);
   await page.waitForTimeout(4000);
   await page.screenshot({ path: OUT + '/2-after-open.png' });
   const mod = page.getByText('Test Mod').first();
+  console.log('problems badge:', await page.getByText(/\d+ problems?/).count());
   if (await mod.count()) { await mod.click(); await page.waitForTimeout(2500); }
   await page.getByText('Review & save').scrollIntoViewIfNeeded();
   await page.evaluate(() => { document.querySelector('main:last-of-type, main').scrollTo(0, 99999); document.querySelectorAll('main').forEach(m => m.scrollTo(0, 99999)); }); await page.waitForTimeout(500);
@@ -111,6 +112,9 @@ makeInstance(INST);
   await page.getByRole('button', { name: 'Save', exact: true }).click(); await page.waitForTimeout(4000);
   await page.screenshot({ path: OUT + '/14-profiles.png' });
   console.log('profile file:', fs.existsSync(INST + '/.mced/profiles/low-end.json'));
+  await page.getByRole('button', { name: 'Preview', exact: true }).click(); await page.waitForTimeout(600);
+  console.log('preview shown:', await page.getByText(/would change/).count());
+  await page.screenshot({ path: OUT + '/14b-preview.png' });
   await page.getByRole('button', { name: 'Apply', exact: true }).click(); await page.waitForTimeout(3000);
   await page.mouse.click(5, 450); await page.waitForTimeout(400);
   await page.locator('[title^="Pin this"]').first().click({ force: true }); await page.waitForTimeout(800);

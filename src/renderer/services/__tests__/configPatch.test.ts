@@ -28,6 +28,7 @@ describe("config patch", () => {
       mods: { create: { "create-common.toml": { speed: 64, fast: "yes", gone: 1 } }, sodium: { "x.json": { a: 1 } } },
     };
     const r = applyPatch(target, patch);
+    expect(r.changes).toEqual([{ modId: "create", file: "create-common.toml", key: "speed", from: 256, to: 64 }]);
     expect(r.applied).toBe(1);
     expect(r.changed[0].settings.find((s) => s.key === "speed")?.value).toBe(64);
     expect(target[0].configFiles[0].settings[0].value).toBe(256); // originals untouched

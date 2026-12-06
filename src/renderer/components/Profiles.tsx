@@ -18,6 +18,7 @@ export function Profiles({ onClose }: { onClose: () => void }) {
   const [name, setName] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [preview, setPreview] = useState<{ name: string; changes: ReturnType<typeof applyPatch>["changes"]; skipped: number } | null>(null);
 
   const refresh = useCallback(async () => {
     try {
@@ -49,6 +50,19 @@ export function Profiles({ onClose }: { onClose: () => void }) {
     }
   }
 
+  /** Show what applying would change, without writing anything. */
+  async function showPreview(profile: string) {
+    if (preview?.name === profile) return setPreview(null);
+    const res = await window.api.readFile(profilePath(instancePath, profile));
+    try {
+      if (!res.success || !res.content) throw new Error("unreadable");
+      const r = applyPatch(mods as unknown as Mods, parsePatch(res.content));
+      setPreview({ name: profile, changes: r.changes, skipped: r.skipped.length });
+    } catch {
+      setMessage(`“${profile}” could not be read.`);
+    }
+  }
+
   async function apply(profile: string) {
     setBusy("Applying…");
     try {
@@ -63,6 +77,7 @@ export function Profiles({ onClose }: { onClose: () => void }) {
           : `Applied “${profile}”: ${r.applied} changed, ${r.unchanged} already matched, ${r.skipped.length} skipped. Originals were backed up as .bak.`
       );
       if (r.changed.length) await useAppStore.getState().reloadMods?.();
+      setPreview(null);
     } catch (e) {
       setMessage(`Apply failed: ${e instanceof Error ? e.message : e}`);
     } finally {
@@ -106,6 +121,9 @@ export function Profiles({ onClose }: { onClose: () => void }) {
             {names.map((n) => (
               <li key={n} className="flex items-center gap-2 rounded border border-border/60 px-3 py-2">
                 <span className="min-w-0 flex-1 truncate text-foreground">{n}</span>
+                <button onClick={() => showPreview(n)} className="rounded border border-border px-2.5 py-1 text-foreground hover:bg-muted">
+                  Preview
+                </button>
                 <button onClick={() => apply(n)} disabled={!!busy} className="rounded border border-border px-2.5 py-1 text-foreground hover:bg-muted disabled:opacity-40">
                   Apply
                 </button>
@@ -115,6 +133,21 @@ export function Profiles({ onClose }: { onClose: () => void }) {
               </li>
             ))}
           </ul>
+          {preview && (
+            <div className="rounded border border-border/60 bg-background/50 p-2">
+              <p className="mb-1 text-foreground">
+                “{preview.name}” would change {preview.changes.length} setting{preview.changes.length === 1 ? "" : "s"}
+                {preview.skipped ? `; ${preview.skipped} can't be applied here` : ""}.
+              </p>
+              <ul className="max-h-32 space-y-0.5 overflow-y-auto font-mono">
+                {preview.changes.map((c, i) => (
+                  <li key={i}>
+                    {c.modId} · {c.key}: {JSON.stringify(c.from)} → <span className="text-foreground">{JSON.stringify(c.to)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {busy && (
             <p className="flex items-center gap-2"><Loader2 size={13} className="animate-spin" />{busy}</p>
           )}
