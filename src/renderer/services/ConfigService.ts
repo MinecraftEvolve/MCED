@@ -1,10 +1,12 @@
 import { CONFIG_EXTENSIONS, formatForFile } from "../../shared/configFormats";
 import { ConfigFile, ConfigSetting, UserComment } from "../types/config.types";
 import { TomlParser } from "./parsers/TomlParser";
+import { SnbtParser } from "./parsers/SnbtParser";
 import JSON5 from "json5";
 
 export class ConfigService {
   private tomlParser = new TomlParser();
+  private snbtParser = new SnbtParser();
   /**
    * Load config files for a specific mod
    */
@@ -279,8 +281,11 @@ export class ConfigService {
       return this.parseCfg(content);
     } else if (format === "yaml") {
       return this.parseYaml(content);
+    } else if (format === "snbt") {
+      return this.snbtParser.parse(content);
     }
 
+    // "raw" formats (xml, mcmeta, zs, ...) have no form controls; they open in the text editor.
     return settings;
   }
 
@@ -689,6 +694,11 @@ export class ConfigService {
    */
   private updateConfigContent(config: ConfigFile): string {
     let content = config.rawContent || config.content;
+
+    if (config.format === "snbt") {
+      return this.snbtParser.update(content, config.settings);
+    }
+    if (config.format === "raw") return content;
 
     // For each setting, update its value and comments
     for (const setting of config.settings) {

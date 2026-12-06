@@ -1,3 +1,4 @@
+import { monacoLanguageFor } from "../../../shared/configFormats";
 import React, { useEffect, useState } from "react";
 import { Settings, FileText, RotateCcw, BookmarkPlus, BookOpen } from "lucide-react";
 import Editor from "@monaco-editor/react";
@@ -79,7 +80,9 @@ export function ConfigEditor({
     setHasUnsavedChanges(true);
   };
 
-  const currentViewMode = viewMode ?? internalViewMode;
+  const requestedViewMode = viewMode ?? internalViewMode;
+  // Files without form controls (xml, mcmeta, zs, ...) always open in the text editor.
+  const currentViewMode = selectedConfig?.format === "raw" ? "raw" : requestedViewMode;
 
   const handleViewModeToggle = (mode: "visual" | "raw") => {
     if (onViewModeChange) {
@@ -103,7 +106,7 @@ export function ConfigEditor({
     setSelectedConfig(config);
 
     // Load raw content when switching configs in raw mode
-    if (currentViewMode === "raw") {
+    if (currentViewMode === "raw" || config.format === "raw") {
       await loadRawContent(config.path);
     }
 
@@ -477,7 +480,7 @@ export function ConfigEditor({
           <div className="h-[calc(100vh-200px)] border border-primary/20 rounded-lg overflow-hidden">
             <Editor
               height="100%"
-              defaultLanguage="properties"
+              language={monacoLanguageFor(selectedConfig.name)}
               value={rawContent}
               onChange={handleRawContentChange}
               theme="vs-dark"

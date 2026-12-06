@@ -2,7 +2,8 @@
  * Single source of truth for the config file types MCED can discover and edit.
  * (Previously duplicated in ConfigService, four dialogs and the main process.)
  */
-export type ParsedFormat = "toml" | "json" | "json5" | "yaml" | "cfg" | "properties";
+/** "raw" = discovered and editable in the text editor, but not parsed into form controls. */
+export type ParsedFormat = "toml" | "json" | "json5" | "yaml" | "cfg" | "properties" | "snbt" | "raw";
 
 const FORMAT_BY_EXTENSION: Record<string, ParsedFormat> = {
   ".toml": "toml",
@@ -16,7 +17,44 @@ const FORMAT_BY_EXTENSION: Record<string, ParsedFormat> = {
   ".properties": "properties",
   ".ini": "properties",
   ".txt": "properties",
+  ".snbt": "snbt", // FTB Quests / Chunks / Essentials
+  // Text formats shown in the raw editor only:
+  ".xml": "raw",
+  ".mcmeta": "raw",
+  ".lang": "raw",
+  ".mcfunction": "raw",
+  ".zs": "raw", // CraftTweaker
+  ".hjson": "raw",
 };
+
+/** Monaco language id for the raw editor. */
+export function monacoLanguageFor(fileName: string): string {
+  const ext = fileName.slice(fileName.lastIndexOf(".")).toLowerCase();
+  switch (ext) {
+    case ".json":
+    case ".mcmeta":
+      return "json";
+    case ".jsonc":
+    case ".json5":
+    case ".hjson":
+      return "jsonc";
+    case ".yaml":
+    case ".yml":
+      return "yaml";
+    case ".xml":
+      return "xml";
+    case ".toml":
+    case ".ini":
+    case ".conf":
+    case ".cfg":
+      return "ini";
+    case ".js":
+    case ".zs":
+      return "javascript";
+    default:
+      return "plaintext";
+  }
+}
 
 /** Extensions (with leading dot) scanned by default. ".txt" is only parsed in the main config folder. */
 export const CONFIG_EXTENSIONS: string[] = Object.keys(FORMAT_BY_EXTENSION).filter((e) => e !== ".txt");

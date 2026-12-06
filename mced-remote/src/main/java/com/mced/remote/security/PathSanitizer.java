@@ -7,7 +7,8 @@ import java.util.Set;
 public class PathSanitizer {
     private static final Set<String> ALLOWED_EXTENSIONS = Set.of(
         "toml", "json", "yaml", "yml", "properties", "cfg", "conf", "ini",
-        "txt", "xml", "js", "ts", "snbt"
+        "txt", "xml", "js", "ts", "snbt", "json5", "jsonc", "hjson", "mcmeta",
+        "zs", "mcfunction", "lang"
     );
 
     private final Path rootPath;

@@ -12,6 +12,11 @@ describe("configFormats", () => {
     expect(formatForFile("a.exe")).toBeUndefined();
     expect(formatForFile("README")).toBeUndefined();
   });
+  it("supports snbt and raw-only formats", () => {
+    expect(formatForFile("quests.snbt")).toBe("snbt");
+    expect(formatForFile("x.mcmeta")).toBe("raw");
+    expect(formatForFile("a.zs")).toBe("raw");
+  });
   it("does not scan .txt by default", () => {
     expect(CONFIG_EXTENSIONS).not.toContain(".txt");
     expect(CONFIG_EXTENSIONS).toContain(".json5");

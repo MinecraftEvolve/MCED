@@ -2,7 +2,7 @@ export interface ConfigFile {
   name: string;
   path: string;
   filename: string;
-  format: "toml" | "json" | "json5" | "yaml" | "cfg" | "properties";
+  format: "toml" | "json" | "json5" | "yaml" | "cfg" | "properties" | "snbt" | "raw";
   content: string;
   rawContent?: string;
   settings: ConfigSetting[];

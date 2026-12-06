@@ -16,7 +16,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Warn when connecting to a public host over plain HTTP; MCP request bodies are size-capped
 - Updated `adm-zip` to 0.6.x and other dependencies via `npm audit fix`
 
+### Changed
+- Split `src/main/index.ts` into `ipc/content.ts` and `ipc/remote.ts`; removed the unused `GameLauncher` / `GameLauncherSimple`
+
 ### Added
+- SNBT (`.snbt`, FTB mods) is parsed into editable settings (comments, type suffixes and lists preserved); XML, `.mcmeta`, `.lang`, `.mcfunction`, `.zs` (CraftTweaker) and `.hjson` open in the text editor with syntax highlighting
+- Remote agent allows the new extensions as well
+- All instance-based IPC channels (KubeJS, registries, recipes, export, launch) are now scoped to opened instances
 - `.jsonc` and `.ini` config support; `.json` files with comments/trailing commas now parse
 - Shared list of config file types; unit tests (vitest) and a CI workflow
 
