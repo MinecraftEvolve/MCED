@@ -12,7 +12,7 @@ Ever spent 20 minutes hunting through nested TOML files just to disable one anno
 
 MCED (Minecraft Config Editor) is a desktop app that turns your messy pile of config files into an organized, searchable interface. Think of it as a control panel for your modpack - toggle switches for booleans, sliders for numbers, and a search bar that actually understands "that weird spawn setting from Create."
 
-Works with pretty much any launcher (CurseForge, Modrinth, MultiMC, Prism, you name it) and handles TOML, JSON, JSON5, and YAML configs without breaking a sweat.
+Works with pretty much any launcher (CurseForge, Modrinth, MultiMC, Prism, you name it) and handles TOML, JSON, JSON5, YAML, Forge `.cfg`, `.properties`, `.ini`, `.conf` and FTB `.snbt` configs without breaking a sweat (XML, `.hjson`, `.mcmeta` and friends open in a highlighted text editor).
 
 ## ✨ Features
 
@@ -22,7 +22,12 @@ Works with pretty much any launcher (CurseForge, Modrinth, MultiMC, Prism, you n
 - **Config comments** - Leave notes for your future self about why you changed that spawn rate
 - **Safety first** - Auto-backups before every save, because we've all accidentally nuked a config at 2 AM
 - **Pretty mod info** - Pulls descriptions and icons from Modrinth so you remember what that cryptically-named mod actually does
-- **Easy on the eyes** - Dark mode that doesn't feel like staring into the sun (or the void)
+- **Names, defaults and ranges from the mod jars** - Reads each mod's language file, bundled default configs and declared ranges, so settings look like they do in-game
+- **Review before you save** - Undo/redo, a before/after list of every change, and a `.bak` of the original you can restore
+- **Pack tools** - Pack-wide problem scan with auto-fix, a "what differs from the defaults" report, named config profiles, a modpack update assistant, recommended settings and leftover-config cleanup
+- **Built for teams** - Pins, recommendations and profiles live in a `.mced/` folder inside the instance, so everyone sharing the pack sees the same thing
+- **Power search** - `Ctrl+F` searches every setting of every mod, with operators like `mod:create is:changed`; `Ctrl+K` is the command palette
+- **Easy on the eyes** - A calm dark theme that doesn't feel like staring into the sun (or the void)
 
 ## 🚀 Getting Started
 

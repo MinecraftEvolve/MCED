@@ -1,4 +1,5 @@
 import { createServer, IncomingMessage, ServerResponse } from "http";
+import { app } from "electron";
 import { randomUUID, randomBytes } from "crypto";
 
 type JsonRpc = {
@@ -187,7 +188,7 @@ export class MCEDMcpServer {
         result: {
           protocolVersion: "2024-11-05",
           capabilities: { tools: {} },
-          serverInfo: { name: "mced", version: "1.3.0" },
+          serverInfo: { name: "mced", version: app.getVersion() },
         },
         id,
       };
@@ -353,7 +354,7 @@ export class MCEDMcpServer {
         res.end(
           JSON.stringify({
             name: "MCED MCP Server",
-            version: "1.3.0",
+            version: app.getVersion(),
             status: "running",
             port: this.port,
             configExample: {

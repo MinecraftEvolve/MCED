@@ -1,6 +1,9 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
+import { readFileSync } from 'fs';
+
+const pkg = JSON.parse(readFileSync(path.resolve(__dirname, 'package.json'), 'utf-8'));
 
 // Strict CSP for production builds only (dev needs inline scripts for React Fast Refresh and HMR).
 const PROD_CSP = [
@@ -33,6 +36,7 @@ export default defineConfig({
   base: process.env.NODE_ENV === 'production' ? './' : '/',
   define: {
     global: 'globalThis',
+    __APP_VERSION__: JSON.stringify(pkg.version),
   },
   resolve: {
     alias: {

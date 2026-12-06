@@ -42,7 +42,7 @@
     "@radix-ui/react-tooltip": "^1.0.7",
     "adm-zip": "^0.6.1",
     "axios": "^1.6.5",
-    "better-sqlite3": "^12.6.0",
+    "better-sqlite3": "^13.2.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "discord-rpc": "^4.0.1",
@@ -78,9 +78,8 @@
     "autoprefixer": "^10.4.16",
     "concurrently": "^8.2.2",
     "electron": "^45.6.1",
-    "electron-builder": "^24.9.1",
+    "electron-builder": "^26.0.0",
     "electron-icon-builder": "^2.0.1",
-    "electron-rebuild": "^3.2.9",
     "eslint": "^8.56.0",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^4.6.2",
@@ -140,9 +139,12 @@
           ]
         }
       ],
-      "publisherName": "MCED Team",
-      "verifyUpdateCodeSignature": false,
-      "requestedExecutionLevel": "asInvoker"
+      "requestedExecutionLevel": "asInvoker",
+      "signtoolOptions": {
+        "publisherName": [
+          "MCED Team"
+        ]
+      }
     },
     "nsis": {
       "oneClick": false,
@@ -201,9 +203,11 @@
       "synopsis": "Modern Minecraft Config Editor",
       "description": "A beautiful desktop application for editing Minecraft modpack configuration files with intelligent mod detection and modern UI",
       "desktop": {
-        "Name": "Minecraft Config Editor",
-        "Comment": "Modern Minecraft Config Editor",
-        "Categories": "Utility;"
+        "entry": {
+          "Name": "Minecraft Config Editor",
+          "Comment": "Modern Minecraft Config Editor",
+          "Categories": "Utility;"
+        }
       }
     },
     "appImage": {
@@ -222,6 +226,7 @@
     }
   },
   "overrides": {
-    "dompurify": "^3.5.1"
+    "dompurify": "^3.5.1",
+    "node-abi": "^4.43.0"
   }
 }

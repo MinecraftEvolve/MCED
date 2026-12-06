@@ -27,23 +27,21 @@ ranges straight out of the mod jars. It also brings a much newer Electron and a 
 ### A calmer interface
 The purple stays, but muted: gradients, glows and hover-zoom effects are gone in favour of flat graphite surfaces, tighter corners and quieter animations.
 
-### Built for packs and teams
-- **Recommended settings** per mod, applied with one click (`.mced/recommendations.json`).
-- **Pack problems**: one overview of every out-of-range or unreadable config in the pack.
-- **Modpack update assistant**: snapshot before updating, see what changed upstream afterwards, re-apply your changes.
-- **Compare with mod default** side-by-side in the raw editor.
-- **Config profiles**: save and switch between named sets of settings ("low-end", "server"), stored with the instance.
-- **Editor extras**: diff against the `.bak` or the mod default, reset a whole section, collapse all, show in folder, a problem dot in the mod list, and a warning before closing with unsaved edits.
-- **Search operators** (`mod:`, `file:`, `type:`, `value:`, `is:changed`, `is:problem`), **Export Configs as .zip** and notes in the Markdown changelog.
-- **Recently changed configs** list, **Apply all to pack** for recommendations, setting counts in the mod list and a **Format JSON** button.
-- **Recommendations manager**, **Save .md** for pack changes and `Ctrl+Shift+P/G/L` shortcuts.
-- **Profile preview** and a header **problems badge** that opens Pack problems.
-- **Leftover configs**: archive config files left behind by removed mods (copy kept in `.mced/archive/`).
-- The command palette opens all the pack tools.
-- **Pinned settings overview** across all mods.
-- **Pack changes**: all non-default settings in one list, copyable as a Markdown changelog.
-- **Auto-fix** for out-of-range values in Pack problems.
-- **Shared pins** in `.mced/pins.json`, so the whole team sees the same starred settings.
+### Tools for packs and teams
+Everything below lives in the **Tools** menu and the command palette (`Ctrl/Cmd+K`). Shared data is stored in a
+`.mced/` folder inside the instance, so a team that shares the pack folder shares it too.
+- **Pack problems** (`Ctrl+Shift+P`): every out-of-range or unreadable config in one overview, with one-click
+  auto-fix for numbers. A badge in the header and a dot in the mod list point you there.
+- **Pack changes** (`Ctrl+Shift+G`): everything that differs from the defaults; copy or save it as a Markdown
+  changelog (with a "Why" column from your notes) or turn it into recommendations.
+- **Config profiles** (`Ctrl+Shift+L`): save and switch between named sets of settings ("low-end", "server"),
+  with a preview of what applying one changes.
+- **Modpack update assistant**: snapshot before updating, see what changed upstream afterwards (mods, new and
+  removed settings, moved defaults), then re-apply your changes.
+- **Recommended settings**: a pack ships its preferred values; each mod shows them as a one-click suggestion,
+  and a manager can apply them to the whole pack.
+- **Shared pins** and a **pinned settings** overview, **recently changed configs**, **leftover configs**
+  (archived, never deleted) and **Export Configs as .zip**.
 
 ### Editor improvements
 - **Search** (Ctrl/Cmd+F) across names, descriptions and values, with filters for *Changed from default* and *Unsaved*.
@@ -55,6 +53,10 @@ The purple stays, but muted: gradients, glows and hover-zoom effects are gone in
   or after a modpack update.
 - MCED notices when a file is changed outside the app and reloads it (or warns you if you have unsaved edits).
 - Press `?` for keyboard shortcuts; `/` jumps to the in-file search.
+- Raw editor: side-by-side diff against the mod's default or your `.bak`, **Use mod default**, **Format JSON**.
+- **Reset section**, expand / collapse all, show in folder, setting counts in the mod list, and a warning before
+  closing with unsaved edits.
+- **Search operators** in global search: `mod:`, `file:`, `type:`, `value:`, `is:changed`, `is:problem`.
 - Collapsible sections and a "changed from default" marker with one-click reset.
 - **Notes on every setting, in every format.** Formats with comments keep notes inline (`#@MCED:`);
   strict `.json` and `.snbt` keep them in a local store so the game's files are never touched.
@@ -70,7 +72,7 @@ The purple stays, but muted: gradients, glows and hover-zoom effects are gone in
 - Connecting to a public host over plain HTTP shows a warning.
 
 ## Under the hood
-- Electron 28 → 45; dompurify patched; `npm audit` reports no vulnerabilities.
+- Electron 28 → 45, electron-builder 26 and better-sqlite3 13; dompurify patched; `npm audit` reports no vulnerabilities.
 - Test suite (vitest, 100+ tests), CI workflow, and a smoke test that drives the real Electron app.
 - `src/main/index.ts` split into focused IPC modules; lint is warning-free and enforced in CI.
 

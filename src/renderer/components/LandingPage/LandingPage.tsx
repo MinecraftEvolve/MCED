@@ -163,7 +163,7 @@ export function LandingPage({ onSelectInstance, onLaunchInstance, recentInstance
           Made with <Heart className="heart-icon" size={16} fill="currentColor" /> for the Minecraft
           community
         </p>
-        <p className="version">Version 1.3.0</p>
+        <p className="version">Version {__APP_VERSION__}</p>
       </div>
     </div>
   );
