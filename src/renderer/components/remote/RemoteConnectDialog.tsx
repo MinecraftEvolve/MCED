@@ -13,6 +13,19 @@ function generateId(): string {
   return `conn_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
 }
 
+/** True when the host is a public address (not loopback / LAN), where plain HTTP is unsafe. */
+function isPublicHost(raw: string): boolean {
+  const h = raw.trim().replace(/^https?:\/\//, "").split(/[:/]/)[0].toLowerCase();
+  if (!h) return false;
+  if (h === "localhost" || h.endsWith(".local") || h === "::1") return false;
+  const m = h.match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)$/);
+  if (m) {
+    const [a, b] = [Number(m[1]), Number(m[2])];
+    return !(a === 10 || a === 127 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31) || (a === 169 && b === 254));
+  }
+  return true;
+}
+
 export function RemoteConnectDialog({ existing, onSave, onClose }: Props) {
   const [name, setName] = useState(existing?.name ?? "");
   const [host, setHost] = useState(existing?.host ?? "");
@@ -137,6 +150,12 @@ export function RemoteConnectDialog({ existing, onSave, onClose }: Props) {
           <p className="text-[10px] text-muted-foreground opacity-60 pl-1">
             Default port: 25580
           </p>
+          {isPublicHost(host) && (
+            <p className="text-[11px] text-yellow-500 pl-1">
+              Warning: this connection is plain HTTP, so your API key and configs travel unencrypted
+              over the internet. Use an SSH tunnel or VPN and connect to localhost instead.
+            </p>
+          )}
         </div>
 
         {/* API Key */}

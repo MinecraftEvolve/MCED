@@ -2,8 +2,34 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 
+// Strict CSP for production builds only (dev needs inline scripts for React Fast Refresh and HMR).
+const PROD_CSP = [
+  "default-src 'self'",
+  "script-src 'self' https://cdn.jsdelivr.net",
+  "style-src 'self' 'unsafe-inline' https:",
+  "img-src 'self' data: https:",
+  "connect-src 'self' https://api.modrinth.com https://api.curseforge.com https://api.github.com https://raw.githubusercontent.com https://github.com https://cdn.jsdelivr.net",
+  "worker-src 'self' blob:",
+  "child-src 'self' blob:",
+  "font-src 'self' data: https:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'none'",
+].join('; ') + ';';
+
+const strictCspPlugin = () => ({
+  name: 'mced-strict-csp',
+  apply: 'build' as const,
+  transformIndexHtml(html: string) {
+    return html.replace(
+      /(<meta http-equiv="Content-Security-Policy" content=")[^"]*(")/,
+      `$1${PROD_CSP}$2`
+    );
+  },
+});
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), strictCspPlugin()],
   base: process.env.NODE_ENV === 'production' ? './' : '/',
   define: {
     global: 'globalThis',

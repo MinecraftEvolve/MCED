@@ -8,6 +8,8 @@ type JsonRpc = {
   id: string | number | null;
 };
 
+const MAX_BODY_BYTES = 4 * 1024 * 1024;
+
 interface McpTool {
   name: string;
   description: string;
@@ -291,7 +293,14 @@ export class MCEDMcpServer {
         const sessionId = new URL(req.url, `http://localhost`).searchParams.get("sessionId");
         const sseRes = sessionId ? this.sseSessions.get(sessionId) : null;
         let body = "";
-        req.on("data", (d) => { body += d.toString(); });
+        req.on("data", (d) => {
+          body += d.toString();
+          if (body.length > MAX_BODY_BYTES) {
+            res.writeHead(413, { "Content-Type": "text/plain" });
+            res.end("Payload too large");
+            req.destroy();
+          }
+        });
         req.on("end", async () => {
           try {
             const msg = JSON.parse(body);
@@ -310,7 +319,14 @@ export class MCEDMcpServer {
       // Streamable HTTP: POST /mcp (for direct JSON exchange)
       if (req.url === "/mcp" && req.method === "POST") {
         let body = "";
-        req.on("data", (d) => { body += d.toString(); });
+        req.on("data", (d) => {
+          body += d.toString();
+          if (body.length > MAX_BODY_BYTES) {
+            res.writeHead(413, { "Content-Type": "text/plain" });
+            res.end("Payload too large");
+            req.destroy();
+          }
+        });
         req.on("end", async () => {
           try {
             const msg = JSON.parse(body);
