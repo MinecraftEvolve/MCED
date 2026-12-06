@@ -200,7 +200,9 @@
       "desktop": {
         "entry": {
           "Name": "Minecraft Config Editor",
-          "Comment": "Modern Minecraft Config Editor",
+          "GenericName": "Minecraft Config Editor Desktop",
+          "Comment": "MCED - Minecraft Config Editor Desktop",
+          "Keywords": "MCED;Minecraft;Config;Editor;Minecraft Config Editor;Minecraft Config Editor Desktop;Mods;Modpack;",
           "Categories": "Utility;"
         }
       }
