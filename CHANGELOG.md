@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Compare with mod default**: the raw editor can show the config bundled in the mod's jar next to your file (Monaco side-by-side diff, still editable).
 - **Shared pins**: pins are stored in `.mced/pins.json` inside the instance, so a team sharing the folder shares the list (sorted JSON, git-friendly). Existing local pins are used until an instance has its own file.
 - **Pack changes** (Tools menu): every setting in the pack that differs from its default, filterable, one click to open; copy as a Markdown changelog or save all of them as recommendations.
+- **Config profiles** (Tools menu): save the settings you changed as a named profile ("low-end", "server", ...) in `.mced/profiles/` and apply one later with a click. Applying only sets the values the profile contains.
+- **Pinned settings overview** (Tools menu): every starred setting of the pack in one list, click to open.
 - **Auto-fix in Pack problems**: out-of-range numbers can be clamped to the nearest allowed value per setting or all at once (originals kept as `.bak`).
 - **Undo / redo** for setting edits (Ctrl+Z, Ctrl+Shift+Z or the toolbar); quick consecutive edits of one setting count as one step.
 - **Review & save**: a before/after list of every pending change, shown before anything is written. Saving now writes every edited file (not only the open one) and keeps the pre-session version as `file.bak`, restorable from the toolbar.

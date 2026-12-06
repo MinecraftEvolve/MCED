@@ -4,7 +4,7 @@ import {
   Wand2, Replace, RotateCcw, ShieldCheck, ArrowLeftRight, FileDiff,
   Cpu, StickyNote, Zap, AlertTriangle, Activity, GitCompare, GitBranch, Database,
   PackagePlus, Rss, RefreshCw,
-  Download, GitPullRequestArrow, PackageCheck, ListChecks, Diff,
+  Download, GitPullRequestArrow, PackageCheck, ListChecks, Diff, Layers, Star,
 } from "lucide-react";
 
 interface ToolItem {
@@ -23,6 +23,8 @@ const SECTIONS: { label: string; items: ToolItem[] }[] = [
       { id: "bulkReplace", label: "Bulk Find & Replace", icon: Replace, needsInstance: true },
       { id: "configPatch", label: "Config Patch (export / apply)", icon: GitPullRequestArrow, needsInstance: true, color: "text-primary" },
       { id: "updateAssistant", label: "Modpack Update Assistant", icon: PackageCheck, needsInstance: true, color: "text-primary" },
+      { id: "profiles", label: "Config Profiles", icon: Layers, needsInstance: true, color: "text-primary" },
+      { id: "pinned", label: "Pinned Settings", icon: Star, needsInstance: true, color: "text-yellow-400" },
       { id: "packChanges", label: "Pack Changes (vs defaults)", icon: Diff, needsInstance: true, color: "text-primary" },
       { id: "packValidator", label: "Pack Problems (all mods)", icon: ListChecks, needsInstance: true, color: "text-orange-400" },
       { id: "configReset", label: "Reset to Defaults", icon: RotateCcw, needsInstance: true, color: "text-orange-400" },

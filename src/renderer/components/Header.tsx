@@ -30,6 +30,8 @@ import { ConfigReset } from "./ConfigReset";
 import { ConfigPatch } from "./ConfigPatch";
 import { PackValidator } from "./PackValidator";
 import { PackChanges } from "./PackChanges";
+import { Profiles } from "./Profiles";
+import { PinnedOverview } from "./PinnedOverview";
 import { UpdateAssistant } from "./UpdateAssistant";
 import { JvmOptimizer } from "./JvmOptimizer";
 import { ConfigSync } from "./ConfigSync";
@@ -79,6 +81,8 @@ export function Header({
   const [showConfigPatch, setShowConfigPatch] = useState(false);
   const [showPackValidator, setShowPackValidator] = useState(false);
   const [showPackChanges, setShowPackChanges] = useState(false);
+  const [showProfiles, setShowProfiles] = useState(false);
+  const [showPinned, setShowPinned] = useState(false);
   const [showUpdateAssistant, setShowUpdateAssistant] = useState(false);
   const [showJvmOptimizer, setShowJvmOptimizer] = useState(false);
   const [showConfigSync, setShowConfigSync] = useState(false);
@@ -410,6 +414,8 @@ export function Header({
                 case "bulkReplace": setShowBulkReplace(true); break;
                 case "configReset": setShowConfigReset(true); break;
                 case "configPatch": setShowConfigPatch(true); break;
+                case "profiles": setShowProfiles(true); break;
+                case "pinned": setShowPinned(true); break;
                 case "packChanges": setShowPackChanges(true); break;
                 case "packValidator": setShowPackValidator(true); break;
                 case "updateAssistant": setShowUpdateAssistant(true); break;
@@ -447,6 +453,8 @@ export function Header({
       {showBulkReplace && <BulkConfigReplace onClose={() => setShowBulkReplace(false)} />}
       {showConfigReset && <ConfigReset onClose={() => setShowConfigReset(false)} />}
       {showConfigPatch && <ConfigPatch onClose={() => setShowConfigPatch(false)} />}
+      {showProfiles && <Profiles onClose={() => setShowProfiles(false)} />}
+      {showPinned && <PinnedOverview onClose={() => setShowPinned(false)} />}
       {showPackChanges && <PackChanges onClose={() => setShowPackChanges(false)} />}
       {showPackValidator && <PackValidator onClose={() => setShowPackValidator(false)} />}
       {showUpdateAssistant && <UpdateAssistant onClose={() => setShowUpdateAssistant(false)} />}
