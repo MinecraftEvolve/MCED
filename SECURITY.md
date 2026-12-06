@@ -14,7 +14,7 @@ Please report vulnerabilities privately via GitHub Security Advisories on this r
 - The MCP server listens on loopback only and requires a per-launch bearer token.
 
 ## Known gaps
-- Server root files (`server.properties`, `ops.json`, ...) are not surfaced in the UI yet.
+- Server root files: only `server.properties`, `bukkit.yml`, `spigot.yml`, `paper.yml` and JVM-args files are surfaced (under "Server Files"); `ops.json` and friends are not.
 - Electron is on an older major (28); upgrading needs a full manual regression pass.
 - Auto-update signature verification (`verifyUpdateCodeSignature`) is off until release builds are code-signed.
 - `dompurify` (via `monaco-editor`) has an open advisory with no non-breaking fix.

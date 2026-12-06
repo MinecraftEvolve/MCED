@@ -26,6 +26,13 @@ import curseForgeAPI from "./services/api/CurseForgeAPI";
 import { ModInfo } from "../shared/types/mod.types";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
 
+const SERVER_FILES_MOD_ID = "__server_files__";
+const SERVER_ICON =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.8"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><circle cx="7" cy="7.5" r=".6"/><circle cx="7" cy="16.5" r=".6"/></svg>'
+  );
+
 async function associateConfigsWithMods(
   mods: ModInfo[],
   instancePath: string,
@@ -48,6 +55,20 @@ async function associateConfigsWithMods(
         }
       })
     );
+    // Synthetic entry for root-level server files (server.properties, bukkit.yml, ...)
+    const serverFiles = await configService.loadServerFiles(instancePath);
+    if (serverFiles.length > 0) {
+      modsWithConfigs.push({
+        modId: SERVER_FILES_MOD_ID,
+        name: "Server Files",
+        version: "",
+        description: "server.properties and other files from the server root",
+        jarPath: "",
+        loader: "forge",
+        icon: SERVER_ICON,
+        configFiles: serverFiles,
+      } as ModInfo);
+    }
     return modsWithConfigs;
   } catch (error) {
     return mods;

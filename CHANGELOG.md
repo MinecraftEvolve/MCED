@@ -17,9 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated `adm-zip` to 0.6.x and other dependencies via `npm audit fix`
 
 ### Changed
-- Split `src/main/index.ts` into `ipc/content.ts` and `ipc/remote.ts`; removed the unused `GameLauncher` / `GameLauncherSimple`
+- Split `src/main/index.ts` into `ipc/content.ts`, `ipc/remote.ts`, `ipc/backup.ts` and `ipc/misc.ts`; removed the unused `GameLauncher` / `GameLauncherSimple`
 
 ### Added
+- "Server Files" entry in the mod list for `server.properties`, `bukkit.yml`, `spigot.yml`, `paper.yml`, `user_jvm_args.txt`
 - SNBT (`.snbt`, FTB mods) is parsed into editable settings (comments, type suffixes and lists preserved); XML, `.mcmeta`, `.lang`, `.mcfunction`, `.zs` (CraftTweaker) and `.hjson` open in the text editor with syntax highlighting
 - Remote agent allows the new extensions as well
 - All instance-based IPC channels (KubeJS, registries, recipes, export, launch) are now scoped to opened instances

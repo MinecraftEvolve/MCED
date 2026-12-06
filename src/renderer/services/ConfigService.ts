@@ -8,6 +8,36 @@ export class ConfigService {
   private tomlParser = new TomlParser();
   private snbtParser = new SnbtParser();
   /**
+   * Well-known files that live in the instance/server root instead of config/.
+   * Shown under the synthetic "Server Files" entry.
+   */
+  static readonly SERVER_FILES = [
+    "server.properties",
+    "bukkit.yml",
+    "spigot.yml",
+    "paper.yml",
+    "user_jvm_args.txt",
+    "jvm.args",
+  ];
+
+  async loadServerFiles(instancePath: string): Promise<ConfigFile[]> {
+    const configs: ConfigFile[] = [];
+    for (const name of ConfigService.SERVER_FILES) {
+      try {
+        const filePath = `${instancePath}/${name}`;
+        if (!(await window.api.fileExists(filePath))) continue;
+        const res = await window.api.readFile(filePath);
+        if (!res.success || typeof res.content !== "string") continue;
+        const config = await this.parseConfig(name, res.content, filePath, "server");
+        if (config) configs.push(config);
+      } catch {
+        /* skip unreadable file */
+      }
+    }
+    return configs;
+  }
+
+  /**
    * Load config files for a specific mod
    */
   async loadModConfigs(
@@ -257,6 +287,8 @@ export class ConfigService {
    * Detect config file format
    */
   private detectFormat(fileName: string): ConfigFile["format"] {
+    // JVM argument files are plain text, not key=value pairs.
+    if (/^(user_jvm_args\.txt|jvm\.args)$/i.test(fileName.split("/").pop() || "")) return "raw";
     return formatForFile(fileName) ?? "toml";
   }
 
