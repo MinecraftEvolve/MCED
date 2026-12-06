@@ -125,10 +125,10 @@ ipcMain.handle("jar:configHints", async (_event, jarPath: string, modId: string)
   try {
     assertPathAllowed(jarPath);
     if (typeof modId !== "string" || modId.length > 128) throw new Error("Invalid mod id");
-    const hints = await new JarScanner().extractConfigHints(jarPath, modId);
-    return { success: true, hints };
+    const info = await new JarScanner().extractConfigInfo(jarPath, modId);
+    return { success: true, ...info };
   } catch (error) {
-    return { success: false, hints: {}, error: error instanceof Error ? error.message : String(error) };
+    return { success: false, hints: {}, bundled: [], fields: {}, error: error instanceof Error ? error.message : String(error) };
   }
 });
 

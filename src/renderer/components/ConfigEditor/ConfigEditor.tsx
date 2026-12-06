@@ -197,7 +197,7 @@ export function ConfigEditor({
       if (selectedMod?.jarPath && !modId.startsWith("__")) {
         try {
           const res = await window.api.getConfigHints(selectedMod.jarPath, selectedMod.modId);
-          if (res?.success) configService.applyHints(loadedConfigs, res.hints);
+          if (res?.success) await configService.applyJarInfo(loadedConfigs, res);
         } catch {
           /* hints are optional */
         }

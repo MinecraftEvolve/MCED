@@ -17,7 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Unmatched files appear under a new "Other Configs" entry; the detected `configFolder` is honored.
 - Per-format parsers/editors (cfg, properties, yaml, json/json5, toml, snbt) with in-place saves; fixes saves that silently did nothing.
 - Setting names and tooltips are read from each mod's own language file (NeoForge `configuration.*`, Cloth AutoConfig, YACL), so the editor shows the same labels and help texts as the in-game screen; the config's own comments still take priority.
-- User notes (`@MCED:` comments) now work for yaml and json5/jsonc files too.
+- User notes now work for every editable format: inline `@MCED:` lines for toml, yaml, cfg, properties and json5/jsonc; a local sidecar store for strict `.json` and `.snbt`, so those files are never touched.
+- Mod jars are mined for settings info: default config files they bundle become "Reset to default" values, and ranges/comments declared by config annotations (Forge `@Config.RangeInt`, Cloth `@BoundedDiscrete`, MidnightConfig `@Entry` and similar) become sliders and descriptions.
 - `ops.json`, `whitelist.json` and the banned lists are shape-checked before saving.
 - Launcher/loader/version detection rewritten; NeoForge is no longer detected as Forge.
 

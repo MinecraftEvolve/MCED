@@ -261,7 +261,13 @@ declare global {
       getConfigHints: (
         jarPath: string,
         modId: string
-      ) => Promise<{ success: boolean; hints: Record<string, { label?: string; tooltip?: string }>; error?: string }>;
+      ) => Promise<{
+        success: boolean;
+        hints: Record<string, { label?: string; tooltip?: string }>;
+        bundled: { relativePath: string; content: string }[];
+        fields: Record<string, { min?: number; max?: number; comment?: string }>;
+        error?: string;
+      }>;
       getAppPath: (name: string) => Promise<{ success: boolean; path?: string; error?: string }>;
       modrinthSearch: (query: string) => Promise<{ success: boolean; mod?: any; error?: string }>;
       modrinthGetProject: (

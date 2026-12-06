@@ -71,6 +71,63 @@ export class ConfigService {
   }
 
   /**
+   * Apply everything a mod jar knows about its settings: labels/tooltips, bundled default values
+   * and annotation-declared ranges. Anything the config file itself states (comments, ranges) wins.
+   */
+  async applyJarInfo(
+    configs: ConfigFile[],
+    info: {
+      hints?: HintMap;
+      bundled?: { relativePath: string; content: string }[];
+      fields?: Record<string, { min?: number; max?: number; comment?: string }>;
+    }
+  ): Promise<ConfigFile[]> {
+    this.applyHints(configs, info.hints ?? {});
+
+    const bundled = info.bundled ?? [];
+    for (const cfg of configs) {
+      const rel = cfg.name.replace(/\\/g, "/").toLowerCase();
+      const base = rel.split("/").pop();
+      const match =
+        bundled.find((b) => b.relativePath.toLowerCase() === rel) ??
+        bundled.find((b) => b.relativePath.toLowerCase().split("/").pop() === base);
+      if (match) {
+        try {
+          const defaults = new Map(
+            (await this.parseSettingsCore(match.content, cfg.format)).map((d) => [d.key, d.value] as const)
+          );
+          for (const st of cfg.settings) {
+            const d = defaults.get(st.key);
+            // only when the file itself didn't declare a default (parsers fall back to the current value)
+            if (d !== undefined && sameValue(st.defaultValue, st.value)) st.defaultValue = d as ConfigSetting["value"];
+          }
+        } catch {
+          /* bundled file unparsable: skip */
+        }
+      }
+    }
+
+    const fields = info.fields ?? {};
+    if (Object.keys(fields).length > 0) {
+      for (const cfg of configs) {
+        for (const st of cfg.settings) {
+          if (st.range || (st.type !== "integer" && st.type !== "float" && st.type !== "number")) continue;
+          const f = fields[normalizeKey(st.key.split(/[./]/).pop() ?? st.key)];
+          if (!f) continue;
+          if (f.min !== undefined && f.max !== undefined && f.min < f.max) {
+            st.min = f.min;
+            st.max = f.max;
+            st.range = [f.min, f.max];
+            st.type = "range";
+          }
+          if (f.comment && !st.description && !st.comment) st.description = f.comment;
+        }
+      }
+    }
+    return configs;
+  }
+
+  /**
    * Scan config/, defaultconfigs/ and serverconfig/ ONCE and assign every file to its best-matching mod.
    * Files nobody claims are returned in `other`. Earlier sources win on identical relative paths
    * (config > defaultconfigs > serverconfig).

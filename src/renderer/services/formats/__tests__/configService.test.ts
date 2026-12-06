@@ -45,3 +45,19 @@ describe("ConfigService save path (diff + in-place edit)", () => {
     expect(r.content).toBe(`[t]\ninline = { a = 1 }\n`);
   });
 });
+
+describe("applyJarInfo", () => {
+  it("fills defaults from a bundled file and ranges from annotations, without overriding file-declared data", async () => {
+    const content = "stackSize = 20\nother = 5\n";
+    const settings = await svc.parseSettings(content, "toml");
+    const cfg: any = { name: "m-common.toml", format: "toml", settings };
+    await svc.applyJarInfo([cfg], {
+      bundled: [{ relativePath: "m-common.toml", content: "stackSize = 8\nother = 1\n" }],
+      fields: { stacksize: { min: 1, max: 64, comment: "How big" } },
+      hints: { stacksize: { label: "Max Items per Stack" } },
+    });
+    const st = cfg.settings.find((s: any) => s.key === "stackSize");
+    expect(st).toMatchObject({ defaultValue: 8, range: [1, 64], type: "range", description: "How big", label: "Max Items per Stack" });
+    expect(cfg.settings.find((s: any) => s.key === "other").defaultValue).toBe(1);
+  });
+});

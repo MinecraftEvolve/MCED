@@ -3,7 +3,9 @@ import path from "path";
 import { promises as fs } from "fs";
 import { ModMetadata, ModInfo } from "../shared/types/mod.types";
 import { loaderFromJarEntries } from "./detection";
-import { buildHints, pickLangEntry, parseLangFile, HintMap } from "../shared/langHints";
+import { parseClassAnnotations } from "./detection/classAnnotations";
+import { formatForFile } from "../shared/configFormats";
+import { normalizeKey, buildHints, pickLangEntry, parseLangFile, HintMap } from "../shared/langHints";
 import { parseModsToml, parseFabricModJson, parseQuiltModJson, parseMcmodInfo } from "./detection/modMetadata";
 
 const SCAN_CONCURRENCY = 12;
@@ -133,4 +135,48 @@ export class JarScanner {
       return {};
     }
   }
+
+  /**
+   * Everything a jar can tell us about its settings: language-file labels, default config files it
+   * bundles, and ranges/comments declared by config annotations in its classes.
+   */
+  async extractConfigInfo(jarPath: string, modId: string): Promise<JarConfigInfo> {
+    const info: JarConfigInfo = { hints: {}, bundled: [], fields: {} };
+    try {
+      const zip = new AdmZip(jarPath);
+      const entries = zip.getEntries();
+      info.hints = await this.extractConfigHints(jarPath, modId);
+
+      // Default config files shipped inside the jar
+      for (const e of entries) {
+        if (info.bundled.length >= 30) break;
+        if (e.isDirectory || e.header.size > 512 * 1024) continue;
+        const m = /^(?:config|defaultconfigs)\/(.+)$/.exec(e.entryName);
+        if (!m || !formatForFile(m[1])) continue;
+        info.bundled.push({ relativePath: m[1], content: e.getData().toString("utf-8") });
+      }
+
+      // Annotation-declared ranges / comments (only classes that look config-related)
+      let scanned = 0;
+      for (const e of entries) {
+        if (scanned >= 300) break;
+        if (e.isDirectory || !e.entryName.endsWith(".class") || e.header.size > 256 * 1024) continue;
+        if (!/config|setting|option/i.test(e.entryName)) continue;
+        scanned++;
+        for (const f of parseClassAnnotations(e.getData())) {
+          const key = normalizeKey(f.name ?? f.field);
+          info.fields[key] ??= { min: f.min, max: f.max, comment: f.comment };
+        }
+      }
+    } catch {
+      /* unreadable jar: return what we have */
+    }
+    return info;
+  }
+}
+
+export interface JarConfigInfo {
+  hints: HintMap;
+  bundled: { relativePath: string; content: string }[];
+  fields: Record<string, { min?: number; max?: number; comment?: string }>;
 }
