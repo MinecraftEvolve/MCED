@@ -1,7 +1,7 @@
 import { checkSyntax } from "../../../shared/syntaxCheck";
 import { monacoLanguageFor } from "../../../shared/configFormats";
 import { useEffect,useRef,useState } from "react";
-import { Settings,FileText,RotateCcw,BookmarkPlus,BookOpen,Search,ChevronRight,ChevronDown,X,Undo2,Redo2,ClipboardCheck,Keyboard,History } from "lucide-react";
+import { Settings,FileText,RotateCcw,BookmarkPlus,BookOpen,Search,ChevronRight,ChevronDown,X,Undo2,Redo2,ClipboardCheck,Keyboard,History,Copy } from "lucide-react";
 import Editor from "@monaco-editor/react";
 import { ConfigFile,ConfigSetting } from "@/types/config.types";
 import { configService } from "@/services/ConfigService";
@@ -459,6 +459,12 @@ export function ConfigEditor({
         setOriginalConfigs(JSON.parse(JSON.stringify(current)));
         setHasUnsavedChanges(false);
         setHasBak(true);
+        // keep the mod list (and with it the global search index) in step with what is on disk now
+        useAppStore.setState((st) => ({
+          mods: st.mods.map((m) =>
+            m.modId === modId ? ({ ...m, configFiles: JSON.parse(JSON.stringify(current)) } as typeof m) : m
+          ),
+        }));
       } else {
         notifyWarning("Save incomplete", "Some files could not be written. Your edits are still open.");
       }
@@ -653,7 +659,7 @@ export function ConfigEditor({
             </div>
             {([
               ["all", "All", selectedConfig.settings.length],
-              ["modified", "Changed from default", modifiedCount],
+              ["modified", "Changed", modifiedCount],
               ["unsaved", "Unsaved", unsavedCount],
               ["pinned", "Pinned", pinnedCount],
               ["problems", "Problems", problemCount],
@@ -721,10 +727,10 @@ export function ConfigEditor({
                 }
               }}
               disabled={modifiedCount === 0}
-              className="px-2.5 py-1 text-xs rounded-full border border-primary/20 text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-40 disabled:pointer-events-none"
-              title="Copy the settings that differ from their defaults as a Markdown table"
+              className="p-1.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:pointer-events-none"
+              title="Copy changes: puts every setting that differs from its default on the clipboard as a Markdown table"
             >
-              Copy changes
+              <Copy size={14} />
             </button>
             <span className="text-xs text-muted-foreground ml-auto">
               {visibleSettings.length} of {selectedConfig.settings.length} shown

@@ -10,7 +10,7 @@ ranges straight out of the mod jars. It also brings a much newer Electron and a 
 - **Setting names and descriptions from the mod itself.** MCED reads each mod's language file
   (NeoForge, Cloth Config, YACL) and shows the same names and tooltips as the in-game screen.
 - **Defaults and ranges from the jar.** Default config files bundled in a jar become "reset to default"
-  values; ranges declared with config annotations or `defineInRange(...)` builder calls become sliders.
+  values; ranges declared with config annotations, `defineInRange(...)` and Cloth Config builder calls become sliders.
 - **Better config → mod matching.** Files are scored against every mod, so `create_enchantment_industry-common.toml`
   no longer lands under `create`. Files nobody owns appear under **Other Configs**.
 - **Correct detection** for Prism/MultiMC, CurseForge, Modrinth, ATLauncher, GDLauncher, FTB, vanilla and
@@ -28,6 +28,12 @@ ranges straight out of the mod jars. It also brings a much newer Electron and a 
 - **Search** (Ctrl/Cmd+F) across names, descriptions and values, with filters for *Changed from default* and *Unsaved*.
 - **Global search** across every setting of every mod (names, descriptions, values), opening the match directly in the editor. It silently returned nothing in earlier versions; that is fixed.
 - **Copy changes** copies everything that differs from the defaults as a Markdown table.
+- **Undo / redo**, **Review & save** (before/after list; the original is kept as `.bak` and can be restored),
+  **pinned settings** and a **Problems** filter that flags out-of-range or invalid values.
+- **Config patch** (Tools menu): export just your changes as a small JSON file and apply it to another instance
+  or after a modpack update.
+- MCED notices when a file is changed outside the app and reloads it (or warns you if you have unsaved edits).
+- Press `?` for keyboard shortcuts; `/` jumps to the in-file search.
 - Collapsible sections and a "changed from default" marker with one-click reset.
 - **Notes on every setting, in every format.** Formats with comments keep notes inline (`#@MCED:`);
   strict `.json` and `.snbt` keep them in a local store so the game's files are never touched.

@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.4.0] - 2026-12-06
 
 ### UI
+- **Undo / redo** for setting edits (Ctrl+Z, Ctrl+Shift+Z or the toolbar); quick consecutive edits of one setting count as one step.
+- **Review & save**: a before/after list of every pending change, shown before anything is written. Saving now writes every edited file (not only the open one) and keeps the pre-session version as `file.bak`, restorable from the toolbar.
+- **Pinned settings** (star on hover) with a Pinned filter, and a **Problems** filter that flags values outside a mod's range, non-integers in integer settings and values not in an enum's options.
+- **Config patch** (Tools menu): export everything you changed from the defaults as one JSON file, and apply such a patch to another instance or after a modpack update; unmatched or incompatible entries are reported, never guessed.
+- Edits made outside MCED (game, launcher, other tools) are noticed when the window regains focus: the file reloads, or you are warned if you have unsaved edits.
+- Global search with "Changed from default" and an empty query lists everything customised in the whole pack; the index follows your saves.
+- Ranges are also read from Cloth Config builder chains (`startIntField(..).setMin(..).setMax(..)`, `.range(..)`) in mod classes.
+- Keyboard help (`?`), `/` to search within the open file; Ctrl+Z/Ctrl+Y now work (the old history store was never connected and was removed).
+- `scripts/ui-check.js` drives the real app end to end (open instance, edit, review, save, global search).
 - **Global search works again.** The search dialog (Ctrl/Cmd+K area) called a function that never existed, so it never returned anything. It now searches every setting of every mod (names, descriptions, values; `mod:`, `type:`, `value:` prefixes), can filter to "Changed from default", is keyboard-driven, and opens the chosen setting directly in the editor.
 - "Copy changes" puts every setting that differs from its default on the clipboard as a Markdown table (for modpack changelogs and bug reports).
 - Config editor: search box (Ctrl/Cmd+F) over setting names, labels, descriptions and values; filter chips for "All", "Changed from default" and "Unsaved"; collapsible sections; a "changed from default" marker with one-click reset for toggles and lists; a clear empty-state message.
