@@ -18,3 +18,6 @@ Please report vulnerabilities privately via GitHub Security Advisories on this r
 - Electron is on an older major (28); upgrading needs a full manual regression pass.
 - Auto-update signature verification (`verifyUpdateCodeSignature`) is off until release builds are code-signed.
 - `dompurify` (via `monaco-editor`) has an open advisory with no non-breaking fix.
+
+## Verifying
+`xvfb-run -a node scripts/smoke-electron.js` (with `npx vite` running and `npm run build:main` done) launches the real app and checks the IPC guards end to end.
