@@ -5,7 +5,7 @@
   right: 0;
   bottom: 0;
   background: rgba(0, 0, 0, 0.95);
-  backdrop-filter: blur(20px);
+  
   display: flex;
   align-items: center;
   justify-content: center;
@@ -87,11 +87,11 @@
 
 .stat-card:hover {
   background: var(--bg-hover);
-  border-color: #9333ea;
+  border-color: #7c5cd6;
 }
 
 .stat-icon {
-  color: #9333ea;
+  color: #7c5cd6;
 }
 
 .stat-value {
@@ -135,13 +135,13 @@
 
 .stats-item:hover {
   background: var(--bg-hover);
-  border-color: #9333ea;
+  border-color: #7c5cd6;
 }
 
 .stats-rank {
   font-size: 14px;
   font-weight: 700;
-  color: #9333ea;
+  color: #7c5cd6;
   min-width: 30px;
 }
 
@@ -172,7 +172,7 @@
 .stats-count {
   font-size: 14px;
   font-weight: 600;
-  color: #9333ea;
+  color: #7c5cd6;
 }
 
 .stats-empty {

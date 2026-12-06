@@ -142,7 +142,7 @@ const ThermalPulverizerEditor: React.FC<ThermalPulverizerEditorProps> = ({
       {/* Item Selectors */}
       {showInputSelector && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-card rounded-lg shadow-xl w-full max-w-4xl max-h-[80vh] flex flex-col">
+          <div className="bg-card rounded-lg shadow-lg w-full max-w-4xl max-h-[80vh] flex flex-col">
             <div className="p-4 border-b border-border">
               <h3 className="text-lg font-semibold text-foreground">Select Input Item</h3>
             </div>
@@ -170,7 +170,7 @@ const ThermalPulverizerEditor: React.FC<ThermalPulverizerEditorProps> = ({
 
       {showPrimarySelector && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-card rounded-lg shadow-xl w-full max-w-4xl max-h-[80vh] flex flex-col">
+          <div className="bg-card rounded-lg shadow-lg w-full max-w-4xl max-h-[80vh] flex flex-col">
             <div className="p-4 border-b border-border">
               <h3 className="text-lg font-semibold text-foreground">Select Primary Output</h3>
             </div>
@@ -198,7 +198,7 @@ const ThermalPulverizerEditor: React.FC<ThermalPulverizerEditorProps> = ({
 
       {showSecondarySelector && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-card rounded-lg shadow-xl w-full max-w-4xl max-h-[80vh] flex flex-col">
+          <div className="bg-card rounded-lg shadow-lg w-full max-w-4xl max-h-[80vh] flex flex-col">
             <div className="p-4 border-b border-border">
               <h3 className="text-lg font-semibold text-foreground">Select Secondary Output</h3>
             </div>

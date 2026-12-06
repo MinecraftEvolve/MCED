@@ -8,7 +8,7 @@ export class HoconParser {
   parse(content: string): ConfigSetting[] {
     const settings: ConfigSetting[] = [];
     const lines = content.split("\n");
-    let currentPath: string[] = [];
+    const currentPath: string[] = [];
     let currentComments: string[] = [];
 
     for (let i = 0; i < lines.length; i++) {

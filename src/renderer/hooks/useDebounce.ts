@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState,useEffect,useCallback } from "react";
 
 export function useDebounce<T>(value: T, delay: number): T {
   const [debouncedValue, setDebouncedValue] = useState<T>(value);
@@ -33,7 +33,7 @@ export function useDebouncedCallback<T extends (...args: any[]) => any>(
   }, [callback, delay]);
 
   return useCallback(
-    (...args: any[]) => {
+    (..._args: any[]) => {
       if (debouncedCallback) {
         debouncedCallback();
       }

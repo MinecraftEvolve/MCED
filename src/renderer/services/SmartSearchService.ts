@@ -1,6 +1,7 @@
 import Fuse from "fuse.js";
 import { ConfigFile, ConfigSetting } from "@/types/config.types";
 import { ModInfo } from "../../shared/types/mod.types";
+import { hasOperators, matchesParsed, parseQuery } from "./searchQuery";
 
 interface SearchableItem {
   modId: string;
@@ -65,17 +66,12 @@ export class SmartSearchService {
 
     const trimmedQuery = query.trim().toLowerCase();
 
-    // Check for special queries
-    if (trimmedQuery.startsWith("mod:")) {
-      return this.searchByMod(trimmedQuery.substring(4).trim());
-    }
-
-    if (trimmedQuery.startsWith("type:")) {
-      return this.searchByType(trimmedQuery.substring(5).trim());
-    }
-
-    if (trimmedQuery.startsWith("value:")) {
-      return this.searchByValue(trimmedQuery.substring(6).trim());
+    // Operators (mod:, file:, type:, value:, is:changed, is:problem) combine with each other and with free text
+    const parsed = parseQuery(query);
+    if (hasOperators(parsed)) {
+      return this.searchableItems
+        .filter((item) => matchesParsed(item, parsed))
+        .map((item) => ({ item, score: 0, matches: [] }));
     }
 
     // Natural language processing
@@ -90,51 +86,6 @@ export class SmartSearchService {
       score: r.score || 0,
       matches: Array.from(r.matches || []),
     }));
-  }
-
-  /**
-   * Search by mod name
-   */
-  private searchByMod(modName: string): SearchResult[] {
-    return this.searchableItems
-      .filter(
-        (item) =>
-          item.modName.toLowerCase().includes(modName) || item.modId.toLowerCase().includes(modName)
-      )
-      .map((item) => ({
-        item,
-        score: 0,
-        matches: [],
-      }));
-  }
-
-  /**
-   * Search by setting type
-   */
-  private searchByType(type: string): SearchResult[] {
-    return this.searchableItems
-      .filter((item) => item.setting.type === type)
-      .map((item) => ({
-        item,
-        score: 0,
-        matches: [],
-      }));
-  }
-
-  /**
-   * Search by value
-   */
-  private searchByValue(value: string): SearchResult[] {
-    return this.searchableItems
-      .filter((item) => {
-        const itemValue = String(item.setting.value).toLowerCase();
-        return itemValue === value || itemValue.includes(value);
-      })
-      .map((item) => ({
-        item,
-        score: 0,
-        matches: [],
-      }));
   }
 
   /**
@@ -254,6 +205,11 @@ export class SmartSearchService {
   /**
    * Get total indexed items count
    */
+  /** Every indexed setting (used to list e.g. everything changed from its default). */
+  all(): SearchResult[] {
+    return this.searchableItems.map((item) => ({ item, score: 0, matches: [] }));
+  }
+
   getIndexedCount(): number {
     return this.searchableItems.length;
   }

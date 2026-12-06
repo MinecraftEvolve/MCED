@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from "react";
+import { useState,useEffect } from "react";
 import { useAppStore } from "@/store";
-import { FolderArchive, Download, Trash2, Clock, Edit2, AlertTriangle } from "lucide-react";
+import { FolderArchive,Download,Trash2,Clock,Edit2 } from "lucide-react";
 import { Toast } from "../ConfirmDialog";
 import "./BackupManager.css";
 
@@ -24,7 +24,6 @@ export function BackupManager() {
   const [backupToDelete, setBackupToDelete] = useState<string | null>(null);
   const [showRestoreDialog, setShowRestoreDialog] = useState(false);
   const [backupToRestore, setBackupToRestore] = useState<string | null>(null);
-  const [renamingId, setRenamingId] = useState<string | null>(null);
   const [toast, setToast] = useState<{
     isOpen: boolean;
     message: string;
@@ -37,6 +36,7 @@ export function BackupManager() {
 
   useEffect(() => {
     loadBackups();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, [instancePath]);
 
   const loadBackups = async () => {
@@ -310,7 +310,7 @@ export function BackupManager() {
               className="delete-dialog-icon"
               style={{
                 background:
-                  "linear-gradient(135deg, hsl(var(--primary) / 0.1) 0%, hsl(var(--primary) / 0.05) 100%)",
+                  "hsl(var(--primary) / 0.1)",
                 borderColor: "hsl(var(--primary) / 0.2)",
               }}
             >
@@ -336,7 +336,7 @@ export function BackupManager() {
                 className="btn-delete-confirm"
                 style={{
                   background:
-                    "linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--primary) / 0.85) 100%)",
+                    "hsl(var(--primary))",
                   boxShadow: "0 2px 8px hsl(var(--primary) / 0.3)",
                 }}
               >

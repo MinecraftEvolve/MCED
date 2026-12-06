@@ -1,3 +1,4 @@
+import { CONFIG_EXTENSIONS_NO_DOT } from "../../shared/configFormats";
 import { useState, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { FileDiff, X, Loader2, ArrowLeftRight, Upload, Download } from "lucide-react";
@@ -45,7 +46,7 @@ function computeDiff(a: string, b: string): DiffLine[] {
 
 interface Props { onClose: () => void; }
 
-const CONFIG_EXTS = ["toml", "json", "yaml", "yml", "properties", "cfg", "conf", "ini"];
+const CONFIG_EXTS = CONFIG_EXTENSIONS_NO_DOT;
 
 export function LocalRemoteDiff({ onClose }: Props) {
   const { currentInstance } = useAppStore();
@@ -119,11 +120,11 @@ export function LocalRemoteDiff({ onClose }: Props) {
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
-      <div className="w-full max-w-5xl mx-4 bg-card rounded-2xl border border-primary/30 shadow-2xl flex h-[85vh] max-h-[90vh]" onClick={e => e.stopPropagation()}>
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 " onClick={onClose}>
+      <div className="w-full max-w-5xl mx-4 bg-card rounded-lg border border-primary/30 shadow-lg flex h-[85vh] max-h-[90vh]" onClick={e => e.stopPropagation()}>
         {/* File list */}
-        <div className="w-60 shrink-0 flex flex-col border-r border-primary/15">
-          <div className="flex items-center gap-2 px-3 py-3.5 border-b border-primary/15">
+        <div className="w-60 shrink-0 flex flex-col border-r border-border">
+          <div className="flex items-center gap-2 px-3 py-3.5 border-b border-border">
             <FileDiff className="w-4 h-4 text-primary shrink-0" />
             <span className="font-semibold text-sm flex-1">Local ↔ Remote Diff</span>
             <button onClick={onClose} className="p-1 rounded hover:bg-primary/10 text-muted-foreground"><X className="w-4 h-4" /></button>
@@ -133,7 +134,7 @@ export function LocalRemoteDiff({ onClose }: Props) {
             <div className="flex-1 flex items-center justify-center text-muted-foreground text-xs px-3 text-center opacity-60">Connect to a remote server first</div>
           ) : (
             <>
-              <div className="px-3 py-2 border-b border-primary/10 shrink-0">
+              <div className="px-3 py-2 border-b border-border shrink-0">
                 <button onClick={loadFileList} disabled={loadingFiles || !currentInstance} className="w-full flex items-center justify-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary font-medium disabled:opacity-40">
                   {loadingFiles ? <Loader2 className="w-3 h-3 animate-spin" /> : <ArrowLeftRight className="w-3 h-3" />}
                   {loadingFiles ? "Loading…" : "Load file list"}
@@ -156,7 +157,7 @@ export function LocalRemoteDiff({ onClose }: Props) {
         {/* Diff view */}
         <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
           {/* Header */}
-          <div className="flex items-center gap-3 px-4 py-3 border-b border-primary/15 shrink-0">
+          <div className="flex items-center gap-3 px-4 py-3 border-b border-border shrink-0">
             {selectedFile ? (
               <>
                 <span className="text-xs font-mono text-primary truncate flex-1">{selectedFile}</span>
@@ -166,10 +167,10 @@ export function LocalRemoteDiff({ onClose }: Props) {
                     <span className="text-[10px] text-red-400">-{removeCount}</span>
                   </>
                 )}
-                <button onClick={handlePush} disabled={!localContent || pushed} className={`flex items-center gap-1 text-[11px] px-2 py-1 rounded border ${pushed ? "border-green-500/30 text-green-400 bg-green-500/10" : "border-primary/20 hover:bg-primary/10"}`}>
+                <button onClick={handlePush} disabled={!localContent || pushed} className={`flex items-center gap-1 text-[11px] px-2 py-1 rounded border ${pushed ? "border-green-500/30 text-green-400 bg-green-500/10" : "border-border hover:bg-primary/10"}`}>
                   <Upload className="w-3 h-3" />{pushed ? "Pushed" : "Push local→remote"}
                 </button>
-                <button onClick={handlePull} disabled={!remoteContent || pulled} className={`flex items-center gap-1 text-[11px] px-2 py-1 rounded border ${pulled ? "border-green-500/30 text-green-400 bg-green-500/10" : "border-primary/20 hover:bg-primary/10"}`}>
+                <button onClick={handlePull} disabled={!remoteContent || pulled} className={`flex items-center gap-1 text-[11px] px-2 py-1 rounded border ${pulled ? "border-green-500/30 text-green-400 bg-green-500/10" : "border-border hover:bg-primary/10"}`}>
                   <Download className="w-3 h-3" />{pulled ? "Pulled" : "Pull remote→local"}
                 </button>
               </>
@@ -183,8 +184,8 @@ export function LocalRemoteDiff({ onClose }: Props) {
             {error && <div className="px-4 py-3 text-xs text-red-400">{error}</div>}
             {diff && !loading && (
               <>
-                <div className="flex text-[10px] text-muted-foreground font-mono border-b border-primary/10 shrink-0">
-                  <div className="w-1/2 px-3 py-1.5 border-r border-primary/10">Local</div>
+                <div className="flex text-[10px] text-muted-foreground font-mono border-b border-border shrink-0">
+                  <div className="w-1/2 px-3 py-1.5 border-r border-border">Local</div>
                   <div className="w-1/2 px-3 py-1.5">Remote (server)</div>
                 </div>
                 <div className="flex-1 overflow-y-auto font-mono text-[11px] leading-5">

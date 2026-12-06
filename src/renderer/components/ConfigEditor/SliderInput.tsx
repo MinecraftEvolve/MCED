@@ -41,10 +41,10 @@ export function SliderInput({ setting, onChange }: SliderInputProps) {
   };
 
   return (
-    <div className="py-3 border-b border-primary/20">
+    <div className="py-3 border-b border-border">
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
-          <label className="font-medium text-sm">{setting.key}</label>
+          <label className="font-medium text-sm" title={setting.label ? setting.key : undefined}>{setting.label ?? setting.key}</label>
           {setting.unit && (
             <span className="text-xs text-muted-foreground px-2 py-0.5 bg-secondary rounded">
               {setting.unit}
@@ -56,7 +56,7 @@ export function SliderInput({ setting, onChange }: SliderInputProps) {
           value={inputValue}
           onChange={handleInputChange}
           onBlur={handleInputBlur}
-          className="w-20 px-2 py-1 text-sm bg-secondary border border-primary/20 rounded text-right"
+          className="w-20 px-2 py-1 text-sm bg-secondary border border-border rounded text-right"
           step={step}
           min={min}
           max={max}

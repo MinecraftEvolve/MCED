@@ -46,6 +46,7 @@ export function ProfileManager({ onClose }: Props) {
     }
   }
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   useEffect(() => { load(); }, [instancePath]);
 
   async function handleCreate() {
@@ -81,17 +82,17 @@ export function ProfileManager({ onClose }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 backdrop-blur-sm"
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 "
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md mx-4 bg-card rounded-2xl border border-primary/30 shadow-2xl overflow-hidden"
+        className="w-full max-w-md mx-4 bg-card rounded-lg border border-primary/30 shadow-lg overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-primary/15">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-border">
           <div className="flex items-center gap-2.5">
-            <div className="p-1.5 rounded-lg bg-primary/10 border border-primary/20">
+            <div className="p-1.5 rounded-lg bg-primary/10 border border-border">
               <Bookmark className="w-4 h-4 text-primary" />
             </div>
             <div>
@@ -124,7 +125,7 @@ export function ProfileManager({ onClose }: Props) {
             profiles.map((p) => (
               <div
                 key={p.id}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-xl border border-primary/15 bg-card/60 hover:border-primary/30 transition-colors"
+                className="flex items-center gap-3 px-3 py-2.5 rounded-lg border border-border bg-card/60 hover:border-primary/30 transition-colors"
               >
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium truncate">{p.name}</p>
@@ -162,11 +163,11 @@ export function ProfileManager({ onClose }: Props) {
         </div>
 
         {/* Footer */}
-        <div className="px-4 pb-4 pt-2 border-t border-primary/10">
+        <div className="px-4 pb-4 pt-2 border-t border-border">
           {showInput ? (
             <div className="flex gap-2">
               <input
-                className="flex-1 px-3 py-2 rounded-xl bg-background/60 border border-primary/20 focus:border-primary outline-none text-sm transition-colors"
+                className="flex-1 px-3 py-2 rounded-lg bg-background/60 border border-border focus:border-primary outline-none text-sm transition-colors"
                 placeholder="Profile name (e.g. Performance, Survival)"
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
@@ -179,7 +180,7 @@ export function ProfileManager({ onClose }: Props) {
               <button
                 onClick={handleCreate}
                 disabled={creating || !newName.trim()}
-                className="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-semibold disabled:opacity-40 flex items-center gap-1.5 shadow-lg shadow-primary/20"
+                className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold disabled:opacity-40 flex items-center gap-1.5 shadow-lg "
               >
                 {creating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
                 Save
@@ -189,7 +190,7 @@ export function ProfileManager({ onClose }: Props) {
             <button
               onClick={() => setShowInput(true)}
               disabled={!instancePath}
-              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-primary/30 hover:bg-primary/10 text-sm font-medium transition-colors disabled:opacity-40"
+              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg border border-primary/30 hover:bg-primary/10 text-sm font-medium transition-colors disabled:opacity-40"
             >
               <Plus className="w-4 h-4" />
               Save Current as Profile

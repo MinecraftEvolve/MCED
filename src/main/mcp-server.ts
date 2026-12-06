@@ -1,4 +1,5 @@
 import { createServer, IncomingMessage, ServerResponse } from "http";
+import { app } from "electron";
 import { randomUUID, randomBytes } from "crypto";
 
 type JsonRpc = {
@@ -7,6 +8,8 @@ type JsonRpc = {
   error?: { code: number; message: string };
   id: string | number | null;
 };
+
+const MAX_BODY_BYTES = 4 * 1024 * 1024;
 
 interface McpTool {
   name: string;
@@ -185,7 +188,7 @@ export class MCEDMcpServer {
         result: {
           protocolVersion: "2024-11-05",
           capabilities: { tools: {} },
-          serverInfo: { name: "mced", version: "1.3.0" },
+          serverInfo: { name: "mced", version: app.getVersion() },
         },
         id,
       };
@@ -291,7 +294,16 @@ export class MCEDMcpServer {
         const sessionId = new URL(req.url, `http://localhost`).searchParams.get("sessionId");
         const sseRes = sessionId ? this.sseSessions.get(sessionId) : null;
         let body = "";
-        req.on("data", (d) => { body += d.toString(); });
+        let received = 0;
+        req.on("data", (d: Buffer) => {
+          received += d.length; // bytes on the wire, not decoded characters
+          body += d.toString();
+          if (received > MAX_BODY_BYTES) {
+            res.writeHead(413, { "Content-Type": "text/plain" });
+            res.end("Payload too large");
+            req.destroy();
+          }
+        });
         req.on("end", async () => {
           try {
             const msg = JSON.parse(body);
@@ -310,7 +322,16 @@ export class MCEDMcpServer {
       // Streamable HTTP: POST /mcp (for direct JSON exchange)
       if (req.url === "/mcp" && req.method === "POST") {
         let body = "";
-        req.on("data", (d) => { body += d.toString(); });
+        let received = 0;
+        req.on("data", (d: Buffer) => {
+          received += d.length; // bytes on the wire, not decoded characters
+          body += d.toString();
+          if (received > MAX_BODY_BYTES) {
+            res.writeHead(413, { "Content-Type": "text/plain" });
+            res.end("Payload too large");
+            req.destroy();
+          }
+        });
         req.on("end", async () => {
           try {
             const msg = JSON.parse(body);
@@ -337,7 +358,7 @@ export class MCEDMcpServer {
         res.end(
           JSON.stringify({
             name: "MCED MCP Server",
-            version: "1.3.0",
+            version: app.getVersion(),
             status: "running",
             port: this.port,
             configExample: {

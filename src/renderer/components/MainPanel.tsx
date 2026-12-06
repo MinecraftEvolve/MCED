@@ -15,11 +15,11 @@ export function MainPanel() {
   if (viewMode === "remote") {
     return (
       <main className="flex flex-1 overflow-hidden bg-background">
-        <div className="w-80 flex-shrink-0 border-r border-primary/20 bg-card/20">
+        <div className="w-80 flex-shrink-0 border-r border-border bg-card/20">
           <RemoteConnectionManager />
         </div>
         <div className="flex flex-1 flex-col overflow-hidden">
-          <div className="flex items-center gap-2 border-b border-primary/10 bg-card/30 px-3 py-1.5">
+          <div className="flex items-center gap-2 border-b border-border bg-card/30 px-3 py-1.5">
             <button
               onClick={() => setShowRemoteSearch(true)}
               className="mc-button-ghost"
@@ -49,13 +49,13 @@ export function MainPanel() {
   }
 
   return (
-    <main className="flex-1 overflow-auto bg-gradient-to-br from-background to-primary/5">
+    <main className="flex-1 overflow-auto bg-background">
       <div className="container mx-auto max-w-5xl space-y-8 p-8">
         {selectedMod ? (
           <>
             <ModCard mod={selectedMod} />
-            <div className="border-t border-primary/20 pt-8">
-              <h2 className="mb-6 bg-gradient-to-r from-foreground to-primary bg-clip-text text-3xl font-bold text-transparent">
+            <div className="border-t border-border pt-8">
+              <h2 className="mb-4 text-lg font-semibold text-foreground">
                 Configuration
               </h2>
               <ConfigEditor modId={selectedMod.modId} instancePath={currentInstance.path} />
@@ -64,7 +64,7 @@ export function MainPanel() {
         ) : (
           <div className="flex h-full items-center justify-center text-muted-foreground">
             <div className="space-y-4 text-center animate-fadeIn">
-              <div className="mx-auto mb-4 flex h-24 w-24 items-center justify-center rounded-3xl bg-primary/10">
+              <div className="mx-auto mb-4 flex h-24 w-24 items-center justify-center rounded-lg bg-primary/10">
                 <FolderOpen className="h-12 w-12 text-primary" />
               </div>
               <p className="text-2xl font-semibold text-foreground">Select a mod to view details</p>

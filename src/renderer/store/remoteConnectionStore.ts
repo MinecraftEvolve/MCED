@@ -1,8 +1,8 @@
 import { create } from "zustand";
 import {
-  RemoteConnection,
-  RemoteConnectionStatus,
-  RemoteServerInfo,
+RemoteConnection,
+RemoteConnectionStatus,
+RemoteServerInfo,
 } from "../../shared/types/remote.types";
 
 interface RemoteConnectionState {
@@ -29,7 +29,7 @@ function stopPolling() {
   }
 }
 
-function startPolling(activeId: string) {
+function startPolling(_activeId: string) {
   stopPolling();
   pollingInterval = setInterval(async () => {
     const state = useRemoteConnectionStore.getState();

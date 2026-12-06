@@ -164,8 +164,8 @@ export class RecipeService {
     const ingredients: RecipeIngredient[] = [];
     const results: RecipeResult[] = [];
     const properties: any = {};
-    let fluidIngredients: any[] = [];
-    let fluidResults: any[] = [];
+    const fluidIngredients: any[] = [];
+    const fluidResults: any[] = [];
 
     // Extract method chaining (e.g., .heated(), .withChance())
     const chainMethods = fullRecipe.match(/\.\w+\([^)]*\)/g) || [];

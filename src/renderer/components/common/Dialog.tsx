@@ -44,14 +44,14 @@ export const Dialog: React.FC<DialogProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/60 "
         onClick={closeOnBackdrop ? onClose : undefined}
       />
 
       <div
-        className={`relative flex w-full max-h-[90vh] flex-col overflow-hidden rounded-2xl border border-primary/20 bg-card shadow-2xl shadow-black/30 ${sizeClasses[size]}`}
+        className={`relative flex w-full max-h-[90vh] flex-col overflow-hidden rounded-lg border border-border bg-card shadow-lg shadow-black/30 ${sizeClasses[size]}`}
       >
-        <div className="flex flex-shrink-0 items-center justify-between border-b border-primary/20 bg-card/80 px-6 py-4">
+        <div className="flex flex-shrink-0 items-center justify-between border-b border-border bg-card/80 px-6 py-4">
           <h2 className="text-lg font-semibold text-foreground">{title}</h2>
           {showCloseButton && (
             <button
@@ -107,7 +107,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
         <div className="flex justify-end gap-3">
           <button
             onClick={onClose}
-            className="rounded-xl border border-primary/20 bg-secondary px-4 py-2 text-sm font-medium text-foreground transition-colors duration-200 hover:bg-secondary/80"
+            className="rounded-lg border border-border bg-secondary px-4 py-2 text-sm font-medium text-foreground transition-colors duration-200 hover:bg-secondary/80"
           >
             {cancelText}
           </button>
@@ -116,7 +116,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
               onConfirm();
               onClose();
             }}
-            className={`rounded-xl px-4 py-2 text-sm font-semibold shadow-lg shadow-black/10 transition-colors duration-200 ${variantClasses[variant]}`}
+            className={`rounded-lg px-4 py-2 text-sm font-semibold shadow-lg shadow-black/10 transition-colors duration-200 ${variantClasses[variant]}`}
           >
             {confirmText}
           </button>

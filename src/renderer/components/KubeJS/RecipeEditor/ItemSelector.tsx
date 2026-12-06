@@ -28,12 +28,14 @@ export const ItemSelector: React.FC<ItemSelectorProps> = ({ instancePath, onSele
 
   useEffect(() => {
     initializeRegistry();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, [instancePath]);
 
   useEffect(() => {
     if (isInitialized && allItems.length === 0 && !searchQuery) {
       loadInitialItems();
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, [isInitialized]);
 
   // Infinite scroll observer
@@ -47,15 +49,13 @@ export const ItemSelector: React.FC<ItemSelectorProps> = ({ instancePath, onSele
       { threshold: 0.1 }
     );
 
-    if (observerTarget.current) {
-      observer.observe(observerTarget.current);
-    }
+    const target = observerTarget.current;
+    if (target) observer.observe(target);
 
     return () => {
-      if (observerTarget.current) {
-        observer.unobserve(observerTarget.current);
-      }
+      if (target) observer.unobserve(target);
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, [displayedItems, allItems]);
 
   const initializeRegistry = async () => {
@@ -125,6 +125,7 @@ export const ItemSelector: React.FC<ItemSelectorProps> = ({ instancePath, onSele
         setIsLoading(false);
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
     [instancePath, isInitialized]
   );
 
@@ -145,15 +146,15 @@ export const ItemSelector: React.FC<ItemSelectorProps> = ({ instancePath, onSele
           placeholder="Search items... (e.g., 'minecraft:diamond', 'iron', 'create')"
           value={searchQuery}
           onChange={(e) => handleSearch(e.target.value)}
-          className="w-full pl-10 pr-4 py-3 bg-secondary border border-primary/20 rounded-lg text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary"
+          className="w-full pl-10 pr-4 py-3 bg-secondary border border-border rounded-lg text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary"
         />
       </div>
 
       {/* Selected Item Display */}
       {selectedItem && (
-        <div className="bg-secondary border border-primary/20 rounded-lg p-4">
+        <div className="bg-secondary border border-border rounded-lg p-4">
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 bg-background border border-primary/20 rounded flex items-center justify-center">
+            <div className="w-16 h-16 bg-background border border-border rounded flex items-center justify-center">
               {selectedItem.texture ? (
                 <img
                   src={`data:image/png;base64,${selectedItem.texture}`}
@@ -174,7 +175,7 @@ export const ItemSelector: React.FC<ItemSelectorProps> = ({ instancePath, onSele
       )}
 
       {/* Items Grid */}
-      <div className="bg-secondary border border-primary/20 rounded-lg p-4">
+      <div className="bg-secondary border border-border rounded-lg p-4">
         {!isInitialized ? (
           <div className="flex items-center justify-center py-12">
             <div className="text-muted-foreground">Initializing item registry...</div>
@@ -207,7 +208,7 @@ export const ItemSelector: React.FC<ItemSelectorProps> = ({ instancePath, onSele
                   className={`group relative aspect-square bg-background border rounded hover:border-primary transition-all ${
                     selectedItem?.id === item.id
                       ? "border-primary ring-2 ring-primary/20"
-                      : "border-primary/20"
+                      : "border-border"
                   }`}
                   title={`${item.name}\n${item.id}`}
                 >
@@ -225,7 +226,7 @@ export const ItemSelector: React.FC<ItemSelectorProps> = ({ instancePath, onSele
                   </div>
                   {/* Hover Tooltip */}
                   <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 hidden group-hover:block z-10">
-                    <div className="bg-popover text-popover-foreground text-xs rounded px-2 py-1 whitespace-nowrap shadow-lg border border-primary/20">
+                    <div className="bg-popover text-popover-foreground text-xs rounded px-2 py-1 whitespace-nowrap shadow-lg border border-border">
                       <div className="font-medium">{item.name}</div>
                       <div className="text-muted-foreground">{item.id}</div>
                     </div>

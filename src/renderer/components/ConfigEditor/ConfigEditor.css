@@ -90,7 +90,7 @@
 .config-setting:hover {
   background: hsl(var(--muted) / 0.5);
   border-color: hsl(var(--accent));
-  box-shadow: 0 4px 16px rgba(139, 92, 246, 0.15);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
   transform: translateY(-2px);
 }
 
@@ -239,7 +239,7 @@
 .config-action-btn.primary:hover {
   filter: brightness(1.1);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(147, 51, 234, 0.4);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
 .config-action-btn.secondary {
@@ -331,15 +331,15 @@ input[type="range"].slider-thumb::-webkit-slider-thumb {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #9333ea;
+  background: #7c5cd6;
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: 0 2px 8px rgba(147, 51, 234, 0.4);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
 input[type="range"].slider-thumb::-webkit-slider-thumb:hover {
-  background: #a855f7;
-  box-shadow: 0 4px 12px rgba(147, 51, 234, 0.6);
+  background: #a08be6;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
   transform: scale(1.1);
 }
 
@@ -347,15 +347,15 @@ input[type="range"].slider-thumb::-moz-range-thumb {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #9333ea;
+  background: #7c5cd6;
   cursor: pointer;
   border: none;
   transition: all 0.2s ease;
-  box-shadow: 0 2px 8px rgba(147, 51, 234, 0.4);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
 input[type="range"].slider-thumb::-moz-range-thumb:hover {
-  background: #a855f7;
-  box-shadow: 0 4px 12px rgba(147, 51, 234, 0.6);
+  background: #a08be6;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
   transform: scale(1.1);
 }

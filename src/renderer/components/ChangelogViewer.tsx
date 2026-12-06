@@ -1,6 +1,6 @@
 import { createPortal } from "react-dom";
-import { X, History, Download, RotateCcw } from "lucide-react";
-import { useChangelogStore, ChangeLogEntry } from "@/store/changelogStore";
+import { X,History,Download } from "lucide-react";
+import { useChangelogStore,ChangeLogEntry } from "@/store/changelogStore";
 import "./ChangelogViewer.css";
 
 interface ChangelogViewerProps {
@@ -8,11 +8,10 @@ interface ChangelogViewerProps {
 }
 
 export function ChangelogViewer({ onClose }: ChangelogViewerProps) {
-  const { getRecentChanges, getAllSessions, getSessionChanges, exportChangelog } =
+  const { getRecentChanges, exportChangelog } =
     useChangelogStore();
 
   const recentChanges = getRecentChanges(50);
-  const sessions = getAllSessions();
 
   const handleExport = () => {
     const data = exportChangelog();

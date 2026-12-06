@@ -1,10 +1,10 @@
-import React, { useState } from "react";
-import { Plus, ArrowRight } from "lucide-react";
+import React,{ useState } from "react";
+import { Plus,ArrowRight } from "lucide-react";
 import { ItemSlot } from "./ItemSlot";
 import { FluidSlot } from "./FluidSlot";
 import { ItemPicker } from "../ItemPicker/ItemPicker";
 import { FluidSelector } from "../ItemPicker/FluidSelector";
-import { notifySuccess, notifyError, notifyWarning, notifyInfo } from "../../../utils/notify";
+import { notifyWarning } from "../../../utils/notify";
 
 interface Item {
   id: string;
@@ -31,7 +31,7 @@ interface CreateEmptyingEditorProps {
 export const CreateEmptyingEditor: React.FC<CreateEmptyingEditorProps> = ({
   recipe,
   onSave,
-  onCancel,
+  onCancel: _onCancel,
   instancePath,
 }) => {
   const [inputItem, setInputItem] = useState<Item | null>(null);
@@ -100,6 +100,7 @@ export const CreateEmptyingEditor: React.FC<CreateEmptyingEditorProps> = ({
     };
 
     loadData();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, [recipe, instancePath]);
 
   const loadItemData = async (itemId: string): Promise<Item> => {
@@ -214,7 +215,7 @@ export const CreateEmptyingEditor: React.FC<CreateEmptyingEditorProps> = ({
               value={fluidAmount}
               onChange={(e) => setFluidAmount(parseInt(e.target.value) || 1000)}
               placeholder="1000"
-              className="w-20 px-2 py-1 bg-secondary border border-primary/20 rounded text-sm text-foreground text-center focus:outline-none focus:border-primary"
+              className="w-20 px-2 py-1 bg-secondary border border-border rounded text-sm text-foreground text-center focus:outline-none focus:border-primary"
               min={1}
             />
           </div>
@@ -231,12 +232,12 @@ export const CreateEmptyingEditor: React.FC<CreateEmptyingEditorProps> = ({
 
       {/* Code Preview */}
       {inputItem && fluid && (
-        <div className="bg-muted/30 border border-primary/20 rounded-lg p-4">
+        <div className="bg-muted/30 border border-border rounded-lg p-4">
           <h3 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-2">
             <span className="text-primary">{"</>"}</span>
             Generated Code
           </h3>
-          <pre className="text-xs font-mono text-foreground bg-background/50 p-3 rounded border border-primary/20 overflow-x-auto">
+          <pre className="text-xs font-mono text-foreground bg-background/50 p-3 rounded border border-border overflow-x-auto">
             {`event.recipes.create.emptying([
   Fluid.of('${fluid.id}', ${fluidAmount}),${containerItem ? `\n  '${containerItem.id}'` : ""}
 ], '${inputItem.id}')`}
@@ -245,7 +246,7 @@ export const CreateEmptyingEditor: React.FC<CreateEmptyingEditorProps> = ({
       )}
 
       {/* Action Buttons */}
-      <div className="flex items-center justify-end gap-3 pt-4 border-t border-primary/20">
+      <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
         <button
           onClick={() => {
             setInputItem(null);
@@ -253,7 +254,7 @@ export const CreateEmptyingEditor: React.FC<CreateEmptyingEditorProps> = ({
             setFluid(null);
             setFluidAmount(1000);
           }}
-          className="px-4 py-2 bg-secondary hover:bg-secondary/80 border border-primary/20 rounded text-sm text-foreground transition-colors"
+          className="px-4 py-2 bg-secondary hover:bg-secondary/80 border border-border rounded text-sm text-foreground transition-colors"
         >
           Clear
         </button>
@@ -279,7 +280,7 @@ export const CreateEmptyingEditor: React.FC<CreateEmptyingEditorProps> = ({
 
       {showFluidSelector && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-background border border-primary/20 rounded-lg w-full max-w-2xl max-h-[80vh] flex flex-col">
+          <div className="bg-background border border-border rounded-lg w-full max-w-2xl max-h-[80vh] flex flex-col">
             <FluidSelector
               onSelect={handleFluidSelect}
               onClose={() => setShowFluidSelector(false)}

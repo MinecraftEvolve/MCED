@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { HelpCircle, X, Book, Lightbulb, Keyboard, ChevronRight } from "lucide-react";
+import React,{ useState } from "react";
+import { HelpCircle,X,Book,Lightbulb,Keyboard,ChevronRight } from "lucide-react";
 
 interface HelpTopic {
   id: string;
@@ -189,10 +189,6 @@ const HelpSystem: React.FC = () => {
     { id: "shortcuts", name: "Shortcuts", icon: Keyboard },
   ];
 
-  const filteredTopics = selectedCategory
-    ? helpTopics.filter((t) => t.category === selectedCategory)
-    : helpTopics;
-
   return (
     <>
       {/* Help Button */}
@@ -207,7 +203,7 @@ const HelpSystem: React.FC = () => {
       {/* Help Dialog */}
       {isOpen && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-background rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] flex flex-col">
+          <div className="bg-background rounded-lg shadow-lg max-w-4xl w-full max-h-[90vh] flex flex-col">
             {/* Header */}
             <div className="flex items-center justify-between p-4 border-b border">
               <h2 className="text-xl font-bold text-white flex items-center gap-2">

@@ -165,7 +165,7 @@ const CreateSequencedAssemblyEditor: React.FC<Props> = ({
         <div className="space-y-4">
           <div>
             <h3 className="text-sm font-medium text-foreground mb-2">Starting Item</h3>
-            <div className="inline-block bg-muted/50 border border-primary/20 rounded-lg p-4">
+            <div className="inline-block bg-muted/50 border border-border rounded-lg p-4">
               <ItemSlot
                 instancePath={instancePath}
                 item={recipe.input}
@@ -181,7 +181,7 @@ const CreateSequencedAssemblyEditor: React.FC<Props> = ({
 
           <div>
             <h3 className="text-sm font-medium text-foreground mb-2">Transitional Item</h3>
-            <div className="inline-block bg-muted/50 border border-primary/20 rounded-lg p-4">
+            <div className="inline-block bg-muted/50 border border-border rounded-lg p-4">
               <ItemSlot
                 instancePath={instancePath}
                 item={recipe.transitionalItem}
@@ -204,7 +204,7 @@ const CreateSequencedAssemblyEditor: React.FC<Props> = ({
               max="100"
               value={recipe.loops}
               onChange={(e) => updateRecipe({ loops: parseInt(e.target.value) || 1 })}
-              className="w-24 bg-secondary border border-primary/20 text-foreground px-3 py-2 rounded focus:outline-none focus:border-primary"
+              className="w-24 bg-secondary border border-border text-foreground px-3 py-2 rounded focus:outline-none focus:border-primary"
             />
           </div>
         </div>
@@ -220,7 +220,7 @@ const CreateSequencedAssemblyEditor: React.FC<Props> = ({
               <Plus size={14} />
             </button>
           </div>
-          <div className="inline-block bg-muted/50 border border-primary/20 rounded-lg p-4 space-y-3">
+          <div className="inline-block bg-muted/50 border border-border rounded-lg p-4 space-y-3">
             {recipe.outputs.map((output, index) => (
               <div key={index} className="flex items-center gap-2">
                 <ItemSlot
@@ -238,7 +238,7 @@ const CreateSequencedAssemblyEditor: React.FC<Props> = ({
                   max="100"
                   value={output.chance}
                   onChange={(e) => updateOutput(index, "chance", e.target.value)}
-                  className="w-16 bg-secondary border border-primary/20 text-foreground px-2 py-1 rounded text-sm"
+                  className="w-16 bg-secondary border border-border text-foreground px-2 py-1 rounded text-sm"
                   placeholder="%"
                 />
                 <span className="text-xs text-muted-foreground">%</span>
@@ -272,7 +272,7 @@ const CreateSequencedAssemblyEditor: React.FC<Props> = ({
 
         <div className="space-y-3">
           {recipe.sequence.map((step, index) => (
-            <div key={index} className="bg-muted/50 p-4 rounded-lg border border-primary/20">
+            <div key={index} className="bg-muted/50 p-4 rounded-lg border border-border">
               <div className="flex items-start gap-4">
                 <div className="flex flex-col gap-1">
                   <button
@@ -298,7 +298,7 @@ const CreateSequencedAssemblyEditor: React.FC<Props> = ({
                     <select
                       value={step.type}
                       onChange={(e) => updateStep(index, "type", e.target.value)}
-                      className="w-full bg-secondary text-foreground px-3 py-2 rounded border border-primary/20 focus:outline-none focus:border-primary"
+                      className="w-full bg-secondary text-foreground px-3 py-2 rounded border border-border focus:outline-none focus:border-primary"
                     >
                       <option value="deploying">Deploying</option>
                       <option value="pressing">Pressing</option>
@@ -330,7 +330,7 @@ const CreateSequencedAssemblyEditor: React.FC<Props> = ({
                         value={step.input || ""}
                         onChange={(e) => updateStep(index, "input", e.target.value)}
                         placeholder="e.g., minecraft:water"
-                        className="w-full bg-secondary text-foreground px-3 py-2 rounded border border-primary/20 focus:outline-none focus:border-primary"
+                        className="w-full bg-secondary text-foreground px-3 py-2 rounded border border-border focus:outline-none focus:border-primary"
                       />
                     </div>
                   )}
@@ -357,7 +357,7 @@ const CreateSequencedAssemblyEditor: React.FC<Props> = ({
           ))}
 
           {recipe.sequence.length === 0 && (
-            <div className="text-center py-8 text-muted-foreground border-2 border-dashed border-primary/20 rounded-lg">
+            <div className="text-center py-8 text-muted-foreground border border-dashed border-border rounded-lg">
               No steps added. Click "Add Step" to begin.
             </div>
           )}
@@ -381,7 +381,7 @@ const CreateSequencedAssemblyEditor: React.FC<Props> = ({
           {recipe.outputs.map((output, index) => (
             <div
               key={index}
-              className="flex items-center gap-3 bg-muted/50 p-3 rounded-lg border border-primary/20"
+              className="flex items-center gap-3 bg-muted/50 p-3 rounded-lg border border-border"
             >
               <ItemSlot
                 instancePath={instancePath}
@@ -401,7 +401,7 @@ const CreateSequencedAssemblyEditor: React.FC<Props> = ({
                   step="0.1"
                   value={output.chance}
                   onChange={(e) => updateOutput(index, "chance", e.target.value)}
-                  className="w-24 bg-secondary text-foreground px-3 py-1.5 rounded border border-primary/20 focus:outline-none focus:border-primary"
+                  className="w-24 bg-secondary text-foreground px-3 py-1.5 rounded border border-border focus:outline-none focus:border-primary"
                 />
               </div>
               <button
@@ -416,7 +416,7 @@ const CreateSequencedAssemblyEditor: React.FC<Props> = ({
       </div>
 
       {/* Action Buttons */}
-      <div className="flex items-center justify-end gap-3 pt-4 border-t border-primary/20">
+      <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
         <button
           onClick={() => {
             setRecipe({
@@ -427,7 +427,7 @@ const CreateSequencedAssemblyEditor: React.FC<Props> = ({
               loops: 1,
             });
           }}
-          className="px-4 py-2 bg-secondary hover:bg-secondary/80 border border-primary/20 rounded text-sm text-foreground transition-colors"
+          className="px-4 py-2 bg-secondary hover:bg-secondary/80 border border-border rounded text-sm text-foreground transition-colors"
         >
           Clear
         </button>
@@ -450,12 +450,12 @@ const CreateSequencedAssemblyEditor: React.FC<Props> = ({
         recipe.transitionalItem &&
         recipe.outputs.some((o) => o.item) &&
         recipe.sequence.length > 0 && (
-          <div className="bg-muted/30 border border-primary/20 rounded-lg p-4">
+          <div className="bg-muted/30 border border-border rounded-lg p-4">
             <h3 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-2">
               <span className="text-primary">{"</>"}</span>
               Generated Code
             </h3>
-            <pre className="text-xs font-mono text-foreground bg-background/50 p-3 rounded border border-primary/20 overflow-x-auto">
+            <pre className="text-xs font-mono text-foreground bg-background/50 p-3 rounded border border-border overflow-x-auto">
               {`event.recipes.create.sequenced_assembly([
 ${recipe.outputs
   .filter((o) => o.item)

@@ -85,10 +85,10 @@ export function ModUpdateChecker({ onClose }: Props) {
   const notFoundCount = results.filter(r => !r.modrinthSlug && !r.hasUpdate).length;
 
   return createPortal(
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
-      <div className="w-full max-w-2xl mx-4 bg-card rounded-2xl border border-primary/30 shadow-2xl flex flex-col max-h-[85vh]" onClick={e => e.stopPropagation()}>
-        <div className="flex items-center gap-3 px-5 py-3.5 border-b border-primary/15 shrink-0">
-          <div className="p-1.5 rounded-lg bg-primary/10 border border-primary/20">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 " onClick={onClose}>
+      <div className="w-full max-w-2xl mx-4 bg-card rounded-lg border border-primary/30 shadow-lg flex flex-col max-h-[85vh]" onClick={e => e.stopPropagation()}>
+        <div className="flex items-center gap-3 px-5 py-3.5 border-b border-border shrink-0">
+          <div className="p-1.5 rounded-lg bg-primary/10 border border-border">
             <RefreshCw className="w-4 h-4 text-primary" />
           </div>
           <span className="font-semibold text-sm">Mod Update Checker</span>
@@ -105,7 +105,7 @@ export function ModUpdateChecker({ onClose }: Props) {
               <button
                 onClick={checkUpdates}
                 disabled={!currentInstance}
-                className="flex items-center gap-2 text-sm px-4 py-2 rounded-xl bg-primary text-primary-foreground font-medium disabled:opacity-40"
+                className="flex items-center gap-2 text-sm px-4 py-2 rounded-lg bg-primary text-primary-foreground font-medium disabled:opacity-40"
               >
                 <RefreshCw className="w-3.5 h-3.5" />Check for Updates
               </button>
@@ -124,7 +124,7 @@ export function ModUpdateChecker({ onClose }: Props) {
 
           {checked && !loading && (
             <>
-              <div className="flex items-center gap-3 px-5 py-2.5 border-b border-primary/10 text-xs text-muted-foreground bg-card/90 backdrop-blur-sm sticky top-0 shrink-0">
+              <div className="flex items-center gap-3 px-5 py-2.5 border-b border-border text-xs text-muted-foreground bg-card/90 sticky top-0 shrink-0">
                 {updateCount > 0
                   ? <span className="text-orange-400 font-medium">{updateCount} update{updateCount !== 1 ? "s" : ""} available</span>
                   : <span className="text-green-400 font-medium">All mods up to date</span>}
@@ -156,7 +156,7 @@ export function ModUpdateChecker({ onClose }: Props) {
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={e => e.stopPropagation()}
-                        className={`flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-lg border font-medium ${r.hasUpdate ? "border-orange-500/30 text-orange-400 bg-orange-500/10 hover:bg-orange-500/20" : "border-primary/20 hover:bg-primary/10 text-muted-foreground"}`}
+                        className={`flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-lg border font-medium ${r.hasUpdate ? "border-orange-500/30 text-orange-400 bg-orange-500/10 hover:bg-orange-500/20" : "border-border hover:bg-primary/10 text-muted-foreground"}`}
                       >
                         <ExternalLink className="w-3 h-3" />
                         {r.hasUpdate ? "Update" : "View"}

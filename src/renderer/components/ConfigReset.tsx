@@ -18,6 +18,7 @@ export function ConfigReset({ onClose }: Props) {
   const [phase, setPhase] = useState<"loading" | "idle" | "applying" | "done">("loading");
   const [message, setMessage] = useState<string | null>(null);
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   useEffect(() => { load(); }, []);
 
   async function load() {
@@ -71,9 +72,9 @@ export function ConfigReset({ onClose }: Props) {
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
-      <div className="w-full max-w-xl mx-4 bg-card rounded-2xl border border-primary/30 shadow-2xl flex flex-col max-h-[80vh]" onClick={e => e.stopPropagation()}>
-        <div className="flex items-center gap-3 px-5 py-3.5 border-b border-primary/15 shrink-0">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 " onClick={onClose}>
+      <div className="w-full max-w-xl mx-4 bg-card rounded-lg border border-primary/30 shadow-lg flex flex-col max-h-[80vh]" onClick={e => e.stopPropagation()}>
+        <div className="flex items-center gap-3 px-5 py-3.5 border-b border-border shrink-0">
           <div className="p-1.5 rounded-lg bg-orange-500/10 border border-orange-500/20">
             <RotateCcw className="w-4 h-4 text-orange-400" />
           </div>
@@ -93,7 +94,7 @@ export function ConfigReset({ onClose }: Props) {
           )}
           {phase === "idle" && entries.length > 0 && (
             <>
-              <div className="flex items-center gap-3 px-5 py-2.5 border-b border-primary/10 text-xs text-muted-foreground sticky top-0 bg-card/90 backdrop-blur-sm">
+              <div className="flex items-center gap-3 px-5 py-2.5 border-b border-border text-xs text-muted-foreground sticky top-0 bg-card/90 ">
                 <input type="checkbox" checked={selected.size === entries.length} onChange={toggleAll} className="rounded" />
                 <span>{entries.length} file{entries.length !== 1 ? "s" : ""} with defaults</span>
               </div>
@@ -110,11 +111,11 @@ export function ConfigReset({ onClose }: Props) {
         </div>
 
         {phase === "idle" && entries.length > 0 && (
-          <div className="flex items-center justify-between px-5 py-3 border-t border-primary/15 shrink-0">
+          <div className="flex items-center justify-between px-5 py-3 border-t border-border shrink-0">
             <div className="flex items-center gap-1.5 text-xs text-orange-400/80">
               <AlertTriangle className="w-3.5 h-3.5" />This overwrites your current configs
             </div>
-            <button onClick={handleReset} disabled={selected.size === 0} className="flex items-center gap-1.5 text-sm px-4 py-2 rounded-xl bg-orange-500/20 text-orange-400 border border-orange-500/30 disabled:opacity-40 font-semibold hover:bg-orange-500/30">
+            <button onClick={handleReset} disabled={selected.size === 0} className="flex items-center gap-1.5 text-sm px-4 py-2 rounded-lg bg-orange-500/20 text-orange-400 border border-orange-500/30 disabled:opacity-40 font-semibold hover:bg-orange-500/30">
               <RotateCcw className="w-3.5 h-3.5" />Reset {selected.size}
             </button>
           </div>

@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+import React,{ useState } from "react";
 import { ItemSlot } from "./ItemSlot";
 import { ItemPicker } from "../ItemPicker/ItemPicker";
-import { notifySuccess, notifyError, notifyWarning, notifyInfo } from "../../../utils/notify";
+import { notifyWarning } from "../../../utils/notify";
 
 interface CreateCompactingEditorProps {
   instancePath: string;
@@ -28,10 +28,6 @@ const CreateCompactingEditor: React.FC<CreateCompactingEditorProps> = ({
     const newInputs = [...inputs];
     newInputs[index] = value;
     setInputs(newInputs);
-  };
-
-  const handleOutputChange = (value: string) => {
-    setOutput(value);
   };
 
   const handleOutputCountChange = (value: number) => {
@@ -82,7 +78,7 @@ const CreateCompactingEditor: React.FC<CreateCompactingEditorProps> = ({
         {/* Inputs */}
         <div>
           <h3 className="text-sm font-medium text-foreground mb-3">Input Items (Max 4)</h3>
-          <div className="inline-block bg-muted/50 border border-primary/20 rounded-lg p-4">
+          <div className="inline-block bg-muted/50 border border-border rounded-lg p-4">
             <div className="grid grid-cols-2 gap-3">
               {inputs.map((input, index) => (
                 <ItemSlot
@@ -105,7 +101,7 @@ const CreateCompactingEditor: React.FC<CreateCompactingEditorProps> = ({
         {/* Output */}
         <div>
           <h3 className="text-sm font-medium text-foreground mb-3">Output Item</h3>
-          <div className="inline-block bg-muted/50 border border-primary/20 rounded-lg p-4">
+          <div className="inline-block bg-muted/50 border border-border rounded-lg p-4">
             <ItemSlot
               instancePath={instancePath}
               item={output}
@@ -124,7 +120,7 @@ const CreateCompactingEditor: React.FC<CreateCompactingEditorProps> = ({
       </div>
 
       {/* Heat Settings */}
-      <div className="bg-muted/30 border border-primary/20 rounded-lg p-4">
+      <div className="bg-muted/30 border border-border rounded-lg p-4">
         <h3 className="text-sm font-semibold text-foreground mb-3">Heat Requirement (Optional)</h3>
         <div className="flex gap-4">
           <label className="flex items-center gap-2 cursor-pointer">
@@ -161,7 +157,7 @@ const CreateCompactingEditor: React.FC<CreateCompactingEditorProps> = ({
       </div>
 
       {/* Action Buttons */}
-      <div className="flex items-center justify-end gap-3 pt-4 border-t border-primary/20">
+      <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
         <button
           onClick={() => {
             setInputs([null, null, null, null]);
@@ -170,7 +166,7 @@ const CreateCompactingEditor: React.FC<CreateCompactingEditorProps> = ({
             setHeated(false);
             setSuperheated(false);
           }}
-          className="px-4 py-2 bg-secondary hover:bg-secondary/80 border border-primary/20 rounded text-sm text-foreground transition-colors"
+          className="px-4 py-2 bg-secondary hover:bg-secondary/80 border border-border rounded text-sm text-foreground transition-colors"
         >
           Clear
         </button>
@@ -185,12 +181,12 @@ const CreateCompactingEditor: React.FC<CreateCompactingEditorProps> = ({
 
       {/* Code Preview */}
       {output && inputs.some((i) => i) && (
-        <div className="bg-muted/30 border border-primary/20 rounded-lg p-4">
+        <div className="bg-muted/30 border border-border rounded-lg p-4">
           <h3 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-2">
             <span className="text-primary">{"</>"}</span>
             Generated Code
           </h3>
-          <pre className="text-xs font-mono text-foreground bg-background/50 p-3 rounded border border-primary/20 overflow-x-auto">
+          <pre className="text-xs font-mono text-foreground bg-background/50 p-3 rounded border border-border overflow-x-auto">
             {`event.recipes.create.compacting('${output}'${outputCount > 1 ? ` * ${outputCount}` : ""}, [
 ${inputs
   .filter((i) => i)

@@ -5,6 +5,110 @@ All notable changes to MCED will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-06
+
+### UI
+
+#### Editor
+
+- **Undo / redo** for setting edits (Ctrl+Z, Ctrl+Shift+Z or the toolbar); quick consecutive edits of one setting count as one step.
+- **Review & save**: a before/after list of every pending change, shown before anything is written. Saving now writes every edited file (not only the open one) and keeps the pre-session version as `file.bak`, restorable from the toolbar.
+- **Pinned settings** (star on hover) with a Pinned filter, and a **Problems** filter that flags values outside a mod's range, non-integers in integer settings and values not in an enum's options.
+- **Config patch** (Tools menu): export everything you changed from the defaults as one JSON file, and apply such a patch to another instance or after a modpack update; unmatched or incompatible entries are reported, never guessed.
+- Edits made outside MCED (game, launcher, other tools) are noticed when the window regains focus: the file reloads, or you are warned if you have unsaved edits.
+- Config editor: search box (Ctrl/Cmd+F) over setting names, labels, descriptions and values; filter chips for "All", "Changed from default" and "Unsaved"; collapsible sections; a "changed from default" marker with one-click reset for toggles and lists; a clear empty-state message.
+- **Reset section** button on every section that has changed settings (undoable), **expand / collapse all** sections, and **show in folder** for the open config file.
+- **Compare with backup**: the raw editor can diff your file against its `.bak`, and **Use mod default** loads the jar's default config into the editor (not saved until you save).
+- **Unsaved-changes guard**: closing the window or the instance with unsaved edits now asks first.
+- Keyboard help (`?`), `/` to search within the open file; Ctrl+Z/Ctrl+Y now work (the old history store was never connected and was removed).
+- "Copy changes" puts every setting that differs from its default on the clipboard as a Markdown table (for modpack changelogs and bug reports).
+- The mod list shows each mod's setting count and how many differ from their defaults; **Format JSON** in the raw editor re-indents strict JSON files.
+- **Problem dot** in the mod list for mods with out-of-range values.
+- Ranges are also read from Cloth Config builder chains (`startIntField(..).setMin(..).setMax(..)`, `.range(..)`) in mod classes.
+
+#### Pack tools (Tools menu and command palette)
+
+- **Recommended settings**: a pack can ship `.mced/recommendations.json`; the editor shows what differs for the current mod as a banner with *Apply* / *Apply all* (undoable). The lightbulb button saves the changed settings of a file as recommendations.
+- **Recommendations manager** (Tools menu) to review and remove the pack's shared recommendations; **Save .md** in Pack changes writes the changelog to a file.
+- **Apply all to pack** in the Recommendations manager: sets every recommended value across all mods in one go (counts shown and confirmed first, `.bak` backups kept).
+- **Pack problems** (Tools menu): scans every mod's config at once for values outside known ranges / option lists and files that can't be read, grouped by mod; click a row to jump to the setting.
+- **Auto-fix in Pack problems**: out-of-range numbers can be clamped to the nearest allowed value per setting or all at once (originals kept as `.bak`).
+- **Problems badge** in the header: shows how many out-of-range values are already visible in the loaded configs and opens Pack problems.
+- **Pack changes** (Tools menu): every setting in the pack that differs from its default, filterable, one click to open; copy as a Markdown changelog or save all of them as recommendations.
+- The Markdown changelog from Pack changes gets a **Why** column when settings have your notes.
+- **Modpack update assistant** (Tools menu): save a snapshot of your changes before updating, then compare after: mods added / removed / updated, new and removed settings, upstream defaults that moved under your overrides, and what can't be re-applied. One click re-applies your changes. Config patches now carry that baseline too.
+- **Config profiles** (Tools menu): save the settings you changed as a named profile ("low-end", "server", ...) in `.mced/profiles/` and apply one later with a click. Applying only sets the values the profile contains.
+- **Profile preview**: see exactly which values a profile would change before applying it.
+- **Pinned settings overview** (Tools menu): every starred setting of the pack in one list, click to open.
+- **Shared pins**: pins are stored in `.mced/pins.json` inside the instance, so a team sharing the folder shares the list (sorted JSON, git-friendly). Existing local pins are used until an instance has its own file.
+- **Leftover configs** (Tools menu): finds config files that no installed mod claims (typically left by removed mods). Selected files are archived to `.mced/archive/` before being removed from the config folder; nothing is selected by default.
+- **Recently changed configs** (Tools menu): config files newest-first by last write time, with a relative time and a jump into the editor, to see what the game or a mod rewrote.
+- **Export Configs as .zip** (Tools menu): bundles `config/`, `defaultconfigs/` and `.mced/` for sharing or bug reports (symlinks and files over 5 MB are skipped; you're reminded that configs can hold private values).
+- **Command palette** now also opens the pack tools (update assistant, pack problems, pack changes, profiles, pinned, leftover configs, config patch).
+- Shortcuts: `Ctrl+Shift+P` Pack problems, `Ctrl+Shift+G` Pack changes, `Ctrl+Shift+L` Config profiles.
+
+#### Search
+
+- **Global search works again.** The search dialog (Ctrl/Cmd+K area) called a function that never existed, so it never returned anything. It now searches every setting of every mod (names, descriptions, values; `mod:`, `type:`, `value:` prefixes), can filter to "Changed from default", is keyboard-driven, and opens the chosen setting directly in the editor.
+- Global search with "Changed from default" and an empty query lists everything customised in the whole pack; the index follows your saves.
+- **Search operators** that combine with each other and with free text in global search: `mod:`, `file:`, `type:`, `value:`, `is:changed`, `is:problem` (quote values with spaces: `mod:"better foliage"`).
+
+#### Look and feel
+
+- **Calmer look**: kept the purple identity but muted it. No more gradients, glows, blur or hover-zoom effects; flat graphite surfaces, smaller radii, neutral borders and quieter motion.
+
+#### Raw editor
+
+- **Compare with mod default**: the raw editor can show the config bundled in the mod's jar next to your file (Monaco side-by-side diff, still editable).
+
+### Maintenance
+- **Release pipeline fixed for Electron 45**: electron-builder 24 → 26 (its bundled `node-abi` could not recognise Electron 45, so packaging failed), `better-sqlite3` 12 → 13 (ships its own prebuilt binaries and builds against Electron 45), the obsolete `electron-rebuild` package removed, `win.publisherName` / `linux.desktop` moved to the new config schema, and CI / release workflows run on Node 22. A real Linux package was built and launched to verify.
+- The version shown on the landing page and reported by the MCP server now comes from `package.json` instead of a hard-coded `1.3.0`.
+- `scripts/ui-check.js` drives the real app end to end (open instance, edit, review, save, global search).
+- **Releases run on GitHub Actions**: pushing a `v*` tag checks the tag against `package.json`, runs lint / type-checks / tests, builds Windows, macOS and Linux packages and the remote agent, and publishes the release with `RELEASE_NOTES_<version>.md` as its body (see `RELEASING.md`). CI also runs on `feature/**` pushes.
+- Electron 28 → 45 (smoke test passes with sandbox on); dompurify pinned to the patched 3.5.1 via `overrides` (`npm audit` clean).
+- Lint is clean (301 → 0 warnings) and CI now fails on any new warning; `src/main/index.ts` split into `ipc/{files,instance,modrinth}.ts` (665 → 275 lines).
+- SECURITY.md documents the code-signing / `verifyUpdateCodeSignature` rollout.
+
+### Parsing, detection & matching
+- Config files are assigned to the best-matching mod via scoring (`create_enchantment_industry-common.toml` no longer lands on `create`), with one scan of config/defaultconfigs/serverconfig instead of one per mod.
+- Unmatched files appear under a new "Other Configs" entry; the detected `configFolder` is honored.
+- Per-format parsers/editors (cfg, properties, yaml, json/json5, toml, snbt) with in-place saves; fixes saves that silently did nothing.
+- Setting names and tooltips are read from each mod's own language file (NeoForge `configuration.*`, Cloth AutoConfig, YACL), so the editor shows the same labels and help texts as the in-game screen; the config's own comments still take priority.
+- User notes now work for every editable format: inline `@MCED:` lines for toml, yaml, cfg, properties and json5/jsonc; a local sidecar store for strict `.json` and `.snbt`, so those files are never touched.
+- Mod jars are mined for settings info: default config files they bundle become "Reset to default" values, and ranges/comments declared by config annotations (Forge `@Config.RangeInt`, Cloth `@BoundedDiscrete`, MidnightConfig `@Entry` and similar) and by `builder.comment(..).defineInRange(name, def, min, max)` calls in Forge/NeoForge config classes, which are decoded straight from the method bytecode become sliders and descriptions.
+- `ops.json`, `whitelist.json` and the banned lists are shape-checked before saving.
+- Launcher/loader/version detection rewritten; NeoForge is no longer detected as Forge.
+
+### Security
+- Review fixes: Windows builds no longer configure a publisher name while unsigned (the updater would have rejected unsigned updates); MCED-Remote writes keep the file's permissions and write through symlinks; the MCP server caps request bodies by bytes, not characters; Markdown tables escape backslashes and pipes; the leftover-config archive path is rebuilt from safe segments.
+- IPC file access is scoped to the opened instance; writes limited to config-like file types
+- Fixed command injection in "open in editor" (no shell is used any more)
+- `openExternal` only allows http(s) links; sandboxed window, navigation and new-window blocking
+- Fixed XSS in the KubeJS code preview (HTML-escaped single-pass highlighter); strict production CSP
+- MCED-Remote: **now binds to loopback by default - add `bind_address=0.0.0.0` to `mced-remote.properties` for LAN/remote access**; also constant-time key check, constant-time key check, failed-auth lockout, 2 MB upload cap, symlink-safe paths, atomic writes
+- Warn when connecting to a public host over plain HTTP; MCP request bodies are size-capped
+- Updated `adm-zip` to 0.6.x and other dependencies via `npm audit fix`
+
+### Fixed
+- Undo: a new edit after an undo is its own step instead of merging into an older one; note-only edits now appear in Review & save; Windows reserved names (`CON`, `NUL`, ...) can't be used as profile names; Pack problems also scans Other Configs / Server Files; HOCON `.conf` files open in the text editor because the Forge `.cfg` writer could corrupt them; close buttons have accessible names.
+- Ctrl+S in the raw editor could write the current text into the file that was selected when the editor first mounted
+
+### Changed
+- Split `src/main/index.ts` into `ipc/content.ts`, `ipc/remote.ts`, `ipc/backup.ts` and `ipc/misc.ts`; removed the unused `GameLauncher` / `GameLauncherSimple`
+
+### Added
+- Raw editor warns about TOML/JSON/YAML syntax errors before saving (you can still save anyway)
+- `.txt` is discovered everywhere (not just the main config folder); a test keeps the local and remote-agent extension lists identical
+- "Server Files" also lists `ops.json`, `whitelist.json`, `banned-players.json`, `banned-ips.json`
+- "Server Files" entry in the mod list for `server.properties`, `bukkit.yml`, `spigot.yml`, `paper.yml`, `user_jvm_args.txt`
+- SNBT (`.snbt`, FTB mods) is parsed into editable settings (comments, type suffixes and lists preserved); XML, `.mcmeta`, `.lang`, `.mcfunction`, `.zs` (CraftTweaker) and `.hjson` open in the text editor with syntax highlighting
+- Remote agent allows the new extensions as well
+- All instance-based IPC channels (KubeJS, registries, recipes, export, launch) are now scoped to opened instances
+- `.jsonc` and `.ini` config support; `.json` files with comments/trailing commas now parse
+- Shared list of config file types; unit tests (vitest) and a CI workflow
+
+
 ## [1.3.0] - 2026-10-22
 
 ### Added

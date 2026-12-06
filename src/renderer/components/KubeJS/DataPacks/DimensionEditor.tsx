@@ -1,12 +1,12 @@
-import React, { useState } from "react";
-import { Save, Layers } from "lucide-react";
-import { notifySuccess, notifyError, notifyWarning, notifyInfo } from "../../../utils/notify";
+import React,{ useState } from "react";
+import { Save,Layers } from "lucide-react";
+import { notifyError,notifyInfo } from "../../../utils/notify";
 
 interface DimensionEditorProps {
   instancePath: string;
 }
 
-export const DimensionEditor: React.FC<DimensionEditorProps> = ({ instancePath }) => {
+export const DimensionEditor: React.FC<DimensionEditorProps> = ({ instancePath: _instancePath }) => {
   const [dimConfig, setDimConfig] = useState({
     id: "",
     generator: "minecraft:noise",

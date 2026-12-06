@@ -18,7 +18,8 @@ interface Props {
 }
 
 export function CommandPalette({ onClose, onOpenSettings }: Props) {
-  const { mods, setSelectedMod, setViewMode } = useAppStore();
+  const { mods, setSelectedMod, setViewMode, currentInstance } = useAppStore();
+  const currentToolsAvailable = !!currentInstance;
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -50,7 +51,7 @@ export function CommandPalette({ onClose, onOpenSettings }: Props) {
         id: "action:mods",
         label: "Mod List",
         sublabel: "Browse all mods",
-        icon: <Box className="w-4 h-4 text-purple-400" />,
+        icon: <Box className="w-4 h-4 text-primary" />,
         category: "action",
         action: () => { setViewMode("mods"); onClose(); },
       },
@@ -62,6 +63,29 @@ export function CommandPalette({ onClose, onOpenSettings }: Props) {
         category: "action",
         action: () => { setViewMode("kubejs"); onClose(); },
       },
+      ...(currentToolsAvailable
+        ? [
+            ["updateAssistant", "Modpack Update Assistant", "Snapshot, compare and re-apply after an update"],
+            ["packValidator", "Pack Problems", "Scan every mod's config for bad values"],
+            ["packChanges", "Pack Changes", "Everything that differs from the defaults"],
+            ["profiles", "Config Profiles", "Save and apply named sets of settings"],
+            ["pinned", "Pinned Settings", "All starred settings"],
+            ["leftoverConfigs", "Leftover Configs", "Configs no installed mod claims"],
+            ["recommendations", "Recommendations", "Review shared recommended settings"],
+            ["recentChanges", "Recently Changed Configs", "Which files were written lately"],
+            ["configPatch", "Config Patch", "Export or apply your changes as a file"],
+          ].map(([id, label, sublabel]) => ({
+            id: `tool:${id}`,
+            label,
+            sublabel,
+            icon: <Zap className="w-4 h-4 text-primary" />,
+            category: "action" as const,
+            action: () => {
+              window.dispatchEvent(new CustomEvent("mced:tool", { detail: id }));
+              onClose();
+            },
+          }))
+        : []),
       ...mods.map((mod) => ({
         id: `mod:${mod.modId}`,
         label: mod.name || mod.modId,
@@ -80,7 +104,7 @@ export function CommandPalette({ onClose, onOpenSettings }: Props) {
       })),
     ];
     return items;
-  }, [mods, setSelectedMod, setViewMode, onClose, onOpenSettings]);
+  }, [mods, setSelectedMod, setViewMode, onClose, onOpenSettings, currentToolsAvailable]);
 
   const allItems = buildItems();
 
@@ -131,16 +155,16 @@ export function CommandPalette({ onClose, onOpenSettings }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-start justify-center pt-[15vh] bg-black/60 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-start justify-center pt-[15vh] bg-black/60 "
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl mx-4 bg-card rounded-2xl border border-primary/30 shadow-2xl shadow-primary/10 overflow-hidden"
+        className="w-full max-w-xl mx-4 bg-card rounded-lg border border-primary/30 shadow-lg overflow-hidden"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKey}
       >
         {/* Search input */}
-        <div className="flex items-center gap-3 px-4 py-3 border-b border-primary/15">
+        <div className="flex items-center gap-3 px-4 py-3 border-b border-border">
           <Search className="w-4 h-4 text-muted-foreground shrink-0" />
           <input
             ref={inputRef}
@@ -151,7 +175,7 @@ export function CommandPalette({ onClose, onOpenSettings }: Props) {
             autoComplete="off"
             spellCheck={false}
           />
-          <kbd className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-muted-foreground font-mono border border-primary/20">
+          <kbd className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-muted-foreground font-mono border border-border">
             ESC
           </kbd>
         </div>
@@ -203,7 +227,7 @@ export function CommandPalette({ onClose, onOpenSettings }: Props) {
         </div>
 
         {/* Footer hint */}
-        <div className="flex items-center gap-3 px-4 py-2 border-t border-primary/10 text-[10px] text-muted-foreground opacity-50">
+        <div className="flex items-center gap-3 px-4 py-2 border-t border-border text-[10px] text-muted-foreground opacity-50">
           <span><kbd className="font-mono">↑↓</kbd> navigate</span>
           <span><kbd className="font-mono">↵</kbd> select</span>
           <span><kbd className="font-mono">Esc</kbd> close</span>

@@ -86,7 +86,7 @@ export const ItemSlot: React.FC<ItemSlotProps> = ({
 
   return (
     <div
-      className={`relative ${sizeClasses} bg-secondary border-2 border-primary/30 rounded ${onClick ? "cursor-pointer hover:border-primary" : ""} transition-colors group`}
+      className={`relative ${sizeClasses} bg-secondary border border-primary/30 rounded ${onClick ? "cursor-pointer hover:border-primary" : ""} transition-colors group`}
       onClick={onClick}
     >
       {normalizedItem ? (
@@ -127,7 +127,7 @@ export const ItemSlot: React.FC<ItemSlotProps> = ({
 
           {/* Count Badge */}
           {showCount && displayCount && displayCount > 1 && (
-            <div className="absolute bottom-1 right-1 bg-background text-foreground text-xs font-bold px-1.5 py-0.5 rounded shadow-lg border border-primary/20">
+            <div className="absolute bottom-1 right-1 bg-background text-foreground text-xs font-bold px-1.5 py-0.5 rounded shadow-lg border border-border">
               {displayCount}
             </div>
           )}
@@ -140,7 +140,7 @@ export const ItemSlot: React.FC<ItemSlotProps> = ({
               value={displayCount || 1}
               onChange={(e) => onCountChange(Math.max(1, parseInt(e.target.value) || 1))}
               onClick={(e) => e.stopPropagation()}
-              className="absolute bottom-1 right-1 w-10 h-6 bg-background text-foreground text-xs font-bold px-1 rounded shadow-lg border border-primary/20 text-center"
+              className="absolute bottom-1 right-1 w-10 h-6 bg-background text-foreground text-xs font-bold px-1 rounded shadow-lg border border-border text-center"
             />
           )}
 
@@ -153,7 +153,7 @@ export const ItemSlot: React.FC<ItemSlotProps> = ({
 
           {/* Tooltip */}
           <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 hidden group-hover:block z-10 pointer-events-none">
-            <div className="bg-popover text-popover-foreground text-xs rounded px-2 py-1 whitespace-nowrap shadow-lg border border-primary/20">
+            <div className="bg-popover text-popover-foreground text-xs rounded px-2 py-1 whitespace-nowrap shadow-lg border border-border">
               <div className="font-medium">{normalizedItem.name}</div>
               <div className="text-muted-foreground">{normalizedItem.id}</div>
               {displayCount && displayCount > 1 && (

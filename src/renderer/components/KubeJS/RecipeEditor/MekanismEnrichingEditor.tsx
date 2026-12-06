@@ -61,8 +61,8 @@ const MekanismEnrichingEditor: React.FC<Props> = ({ instancePath, onSave, initia
       {/* Input Selector Modal */}
       {showInputSelector && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-card rounded-lg shadow-xl w-full max-w-4xl max-h-[80vh] flex flex-col">
-            <div className="p-4 border-b border-primary/20">
+          <div className="bg-card rounded-lg shadow-lg w-full max-w-4xl max-h-[80vh] flex flex-col">
+            <div className="p-4 border-b border-border">
               <h3 className="text-lg font-semibold text-foreground">Select Input Item</h3>
             </div>
             <div className="flex-1 overflow-hidden">
@@ -74,7 +74,7 @@ const MekanismEnrichingEditor: React.FC<Props> = ({ instancePath, onSave, initia
                 }}
               />
             </div>
-            <div className="p-4 border-t border-primary/20">
+            <div className="p-4 border-t border-border">
               <button
                 onClick={() => setShowInputSelector(false)}
                 className="w-full px-4 py-2 bg-secondary hover:bg-secondary/80 text-foreground rounded transition-colors"
@@ -89,8 +89,8 @@ const MekanismEnrichingEditor: React.FC<Props> = ({ instancePath, onSave, initia
       {/* Output Selector Modal */}
       {showOutputSelector && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-card rounded-lg shadow-xl w-full max-w-4xl max-h-[80vh] flex flex-col">
-            <div className="p-4 border-b border-primary/20">
+          <div className="bg-card rounded-lg shadow-lg w-full max-w-4xl max-h-[80vh] flex flex-col">
+            <div className="p-4 border-b border-border">
               <h3 className="text-lg font-semibold text-foreground">Select Output Item</h3>
             </div>
             <div className="flex-1 overflow-hidden">
@@ -102,7 +102,7 @@ const MekanismEnrichingEditor: React.FC<Props> = ({ instancePath, onSave, initia
                 }}
               />
             </div>
-            <div className="p-4 border-t border-primary/20">
+            <div className="p-4 border-t border-border">
               <button
                 onClick={() => setShowOutputSelector(false)}
                 className="w-full px-4 py-2 bg-secondary hover:bg-secondary/80 text-foreground rounded transition-colors"
@@ -116,12 +116,12 @@ const MekanismEnrichingEditor: React.FC<Props> = ({ instancePath, onSave, initia
 
       {/* Code Preview */}
       {recipe.input && recipe.output && (
-        <div className="bg-muted/30 border border-primary/20 rounded-lg p-4">
+        <div className="bg-muted/30 border border-border rounded-lg p-4">
           <h3 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-2">
             <span className="text-primary">{"</>"}</span>
             Generated Code
           </h3>
-          <pre className="text-xs font-mono text-foreground bg-background/50 p-3 rounded border border-primary/20 overflow-x-auto">
+          <pre className="text-xs font-mono text-foreground bg-background/50 p-3 rounded border border-border overflow-x-auto">
             {`event.recipes.mekanism.enriching('${recipe.output}', '${recipe.input}')`}
           </pre>
         </div>

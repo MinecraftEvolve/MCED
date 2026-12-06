@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, master, 'feature/**']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Lint (errors only)
+        run: npx eslint src --ext .ts,.tsx --max-warnings 0
+      - name: Type-check main process
+        run: npx tsc --noEmit -p src/main/tsconfig.main.json
+      - name: Type-check renderer
+        run: npx tsc --noEmit -p tsconfig.json
+      - name: Unit tests
+        run: npm test
+      - name: Dependency audit (production, high+)
+        run: npm audit --omit=dev --audit-level=high
+        continue-on-error: true # advisories without a fix shouldn't block PRs; review the log
+
+  remote-agent:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - name: Build MCED-Remote
+        working-directory: mced-remote
+        run: mvn -B -q package -DskipTests

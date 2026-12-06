@@ -50,7 +50,7 @@ interface SettingsStore {
 const defaultSettings: AppSettings = {
   theme: "dark",
   compactMode: false,
-  accentColor: "#3b82f6",
+  accentColor: "#7c5cd6",
   autoSave: false,
   createBackupBeforeSave: true,
   showAdvancedOptions: false,
@@ -69,7 +69,7 @@ const defaultSettings: AppSettings = {
 
 export const useSettingsStore = create<SettingsStore>()(
   persist(
-    (set, get) => ({
+    (set) => ({
       settings: defaultSettings,
 
       updateSettings: (updates) => {

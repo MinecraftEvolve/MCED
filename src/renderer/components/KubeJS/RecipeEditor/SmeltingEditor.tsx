@@ -1,8 +1,8 @@
-import React, { useState } from "react";
-import { Package, Plus, X, Flame } from "lucide-react";
+import React,{ useState } from "react";
+import { Package,Plus,X,Flame } from "lucide-react";
 import { ItemPicker } from "../ItemPicker/ItemPicker";
 import { TagCycler } from "./TagCycler";
-import { notifySuccess, notifyError, notifyWarning, notifyInfo } from "../../../utils/notify";
+import { notifyWarning } from "../../../utils/notify";
 
 interface Item {
   id: string;
@@ -30,20 +30,6 @@ export const SmeltingEditor: React.FC<SmeltingEditorProps> = ({
   const [cookingTime, setCookingTime] = useState(initialRecipe?.properties?.processingTime || 200);
   const [showItemPicker, setShowItemPicker] = useState(false);
   const [pickingType, setPickingType] = useState<"input" | "output" | null>(null);
-
-  const typeLabels = {
-    smelting: "Furnace",
-    blasting: "Blast Furnace",
-    smoking: "Smoker",
-    campfire_cooking: "Campfire",
-  };
-
-  const typeIcons = {
-    smelting: "▲",
-    blasting: "◆",
-    smoking: "~",
-    campfire_cooking: "◊",
-  };
 
   const defaultCookingTimes = {
     smelting: 200,
@@ -140,7 +126,7 @@ export const SmeltingEditor: React.FC<SmeltingEditorProps> = ({
           <div className="inline-block bg-muted/50 border border-border rounded-lg p-4">
             <div
               onClick={handleInputSlotClick}
-              className="relative w-20 h-20 bg-secondary border-2 border-border rounded cursor-pointer hover:border-primary transition-colors group"
+              className="relative w-20 h-20 bg-secondary border border-border rounded cursor-pointer hover:border-primary transition-colors group"
             >
               {input ? (
                 <>
@@ -202,7 +188,7 @@ export const SmeltingEditor: React.FC<SmeltingEditorProps> = ({
           <div className="inline-block bg-muted/50 border border-border rounded-lg p-4">
             <div
               onClick={handleOutputSlotClick}
-              className="relative w-20 h-20 bg-secondary border-2 border-border rounded cursor-pointer hover:border-primary transition-colors group"
+              className="relative w-20 h-20 bg-secondary border border-border rounded cursor-pointer hover:border-primary transition-colors group"
             >
               {output ? (
                 <>

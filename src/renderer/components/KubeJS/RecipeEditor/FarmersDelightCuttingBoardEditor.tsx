@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Plus, X } from "lucide-react";
+import React,{ useState } from "react";
+import { Plus,X } from "lucide-react";
 import { ItemPicker } from "../ItemPicker/ItemPicker";
 import { TagCycler } from "./TagCycler";
 
@@ -224,7 +224,6 @@ export const FarmersDelightCuttingBoardEditor: React.FC<FarmersDelightCuttingBoa
     });
   };
 
-  const commonTools = ["forge:tools/knives", "forge:tools/axes", "forge:tools"];
 
   return (
     <div className="space-y-6">
@@ -232,13 +231,13 @@ export const FarmersDelightCuttingBoardEditor: React.FC<FarmersDelightCuttingBoa
         {/* Ingredient */}
         <div>
           <h3 className="text-sm font-medium text-foreground mb-3">Ingredient</h3>
-          <div className="bg-muted/50 border border-primary/20 rounded-lg p-4">
+          <div className="bg-muted/50 border border-border rounded-lg p-4">
             <div
               onClick={() => {
                 setPickingType("ingredient");
                 setShowItemPicker(true);
               }}
-              className="relative w-20 h-20 bg-secondary border-2 border-primary/30 rounded cursor-pointer hover:border-primary transition-colors group mx-auto"
+              className="relative w-20 h-20 bg-secondary border border-primary/30 rounded cursor-pointer hover:border-primary transition-colors group mx-auto"
             >
               {ingredient ? (
                 <>
@@ -268,7 +267,7 @@ export const FarmersDelightCuttingBoardEditor: React.FC<FarmersDelightCuttingBoa
                   </button>
                   {/* Tooltip */}
                   <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 hidden group-hover:block z-10 pointer-events-none">
-                    <div className="bg-popover text-popover-foreground text-xs rounded px-2 py-1 whitespace-nowrap shadow-lg border border-primary/20">
+                    <div className="bg-popover text-popover-foreground text-xs rounded px-2 py-1 whitespace-nowrap shadow-lg border border-border">
                       <div className="font-medium">{ingredient.name}</div>
                       <div className="text-muted-foreground">{ingredient.id}</div>
                     </div>
@@ -290,11 +289,11 @@ export const FarmersDelightCuttingBoardEditor: React.FC<FarmersDelightCuttingBoa
         {/* Tool Selection */}
         <div>
           <h3 className="text-sm font-medium text-foreground mb-3">Tool Required</h3>
-          <div className="bg-muted/50 border border-primary/20 rounded-lg p-4">
+          <div className="bg-muted/50 border border-border rounded-lg p-4">
             <select
               value={tool}
               onChange={(e) => setTool(e.target.value)}
-              className="w-full px-3 py-2 bg-secondary border border-primary/20 rounded text-sm text-foreground focus:outline-none focus:border-primary"
+              className="w-full px-3 py-2 bg-secondary border border-border rounded text-sm text-foreground focus:outline-none focus:border-primary"
             >
               <option value="">Select tool...</option>
               <option value="#forge:tools/knives">Knife</option>
@@ -314,11 +313,11 @@ export const FarmersDelightCuttingBoardEditor: React.FC<FarmersDelightCuttingBoa
         {/* Results */}
         <div>
           <h3 className="text-sm font-medium text-foreground mb-3">Results (Max 4)</h3>
-          <div className="bg-muted/50 border border-primary/20 rounded-lg p-4">
+          <div className="bg-muted/50 border border-border rounded-lg p-4">
             <div className="grid grid-cols-2 gap-2">
               {results.map((result, index) => (
                 <div key={index} className="relative">
-                  <div className="relative w-16 h-16 bg-secondary border-2 border-primary/30 rounded group mx-auto">
+                  <div className="relative w-16 h-16 bg-secondary border border-primary/30 rounded group mx-auto">
                     <div className="absolute inset-0 flex items-center justify-center p-2">
                       {result.id.startsWith("#") ? (
                         <TagCycler tagId={result.id} instancePath={instancePath} />
@@ -335,7 +334,7 @@ export const FarmersDelightCuttingBoardEditor: React.FC<FarmersDelightCuttingBoa
                       )}
                     </div>
                     {result.count && result.count > 1 && (
-                      <div className="absolute bottom-1 right-1 bg-background text-foreground text-xs font-bold px-1.5 py-0.5 rounded shadow-lg border border-primary/20">
+                      <div className="absolute bottom-1 right-1 bg-background text-foreground text-xs font-bold px-1.5 py-0.5 rounded shadow-lg border border-border">
                         {result.count}
                       </div>
                     )}
@@ -347,7 +346,7 @@ export const FarmersDelightCuttingBoardEditor: React.FC<FarmersDelightCuttingBoa
                     </button>
                     {/* Tooltip */}
                     <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 hidden group-hover:block z-10 pointer-events-none">
-                      <div className="bg-popover text-popover-foreground text-xs rounded px-2 py-1 whitespace-nowrap shadow-lg border border-primary/20">
+                      <div className="bg-popover text-popover-foreground text-xs rounded px-2 py-1 whitespace-nowrap shadow-lg border border-border">
                         <div className="font-medium">{result.name}</div>
                         <div className="text-muted-foreground">{result.id}</div>
                       </div>
@@ -358,7 +357,7 @@ export const FarmersDelightCuttingBoardEditor: React.FC<FarmersDelightCuttingBoa
                     value={result.count || 1}
                     onChange={(e) => updateResultCount(index, parseInt(e.target.value) || 1)}
                     min="1"
-                    className="w-16 mt-1 mx-auto block px-2 py-1 bg-secondary border border-primary/20 rounded text-xs text-center text-foreground focus:outline-none focus:border-primary"
+                    className="w-16 mt-1 mx-auto block px-2 py-1 bg-secondary border border-border rounded text-xs text-center text-foreground focus:outline-none focus:border-primary"
                   />
                 </div>
               ))}
@@ -368,7 +367,7 @@ export const FarmersDelightCuttingBoardEditor: React.FC<FarmersDelightCuttingBoa
                     setPickingType("result");
                     setShowItemPicker(true);
                   }}
-                  className="relative w-16 h-16 bg-secondary border-2 border-dashed border-primary/20 rounded cursor-pointer hover:border-primary transition-colors group mx-auto"
+                  className="relative w-16 h-16 bg-secondary border border-dashed border-border rounded cursor-pointer hover:border-primary transition-colors group mx-auto"
                 >
                   <div className="absolute inset-0 flex items-center justify-center">
                     <Plus className="w-6 h-6 text-muted-foreground/30 group-hover:text-primary/50 transition-colors" />
@@ -391,13 +390,13 @@ export const FarmersDelightCuttingBoardEditor: React.FC<FarmersDelightCuttingBoa
           value={sound}
           onChange={(e) => setSound(e.target.value)}
           placeholder="minecraft:block.wood.break"
-          className="w-full px-3 py-2 bg-secondary border border-primary/20 rounded text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary"
+          className="w-full px-3 py-2 bg-secondary border border-border rounded text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary"
         />
         <p className="text-xs text-muted-foreground mt-1">Sound to play when cutting</p>
       </div>
 
       {/* Actions */}
-      <div className="flex items-center justify-end gap-3 pt-4 border-t border-primary/20">
+      <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
         <button
           onClick={() => {
             setIngredient(null);
@@ -405,7 +404,7 @@ export const FarmersDelightCuttingBoardEditor: React.FC<FarmersDelightCuttingBoa
             setResults([]);
             setSound("minecraft:block.wood.break");
           }}
-          className="px-4 py-2 bg-secondary hover:bg-secondary/80 border border-primary/20 rounded text-sm text-foreground transition-colors"
+          className="px-4 py-2 bg-secondary hover:bg-secondary/80 border border-border rounded text-sm text-foreground transition-colors"
         >
           Clear
         </button>
@@ -420,12 +419,12 @@ export const FarmersDelightCuttingBoardEditor: React.FC<FarmersDelightCuttingBoa
 
       {/* Code Preview */}
       {ingredient && tool && results.length > 0 && (
-        <div className="bg-muted/30 border border-primary/20 rounded-lg p-4 mt-6">
+        <div className="bg-muted/30 border border-border rounded-lg p-4 mt-6">
           <h3 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-2">
             <span className="text-primary">{"</>"}</span>
             Generated Code
           </h3>
-          <pre className="text-xs font-mono text-foreground bg-background/50 p-3 rounded border border-primary/20 overflow-x-auto">
+          <pre className="text-xs font-mono text-foreground bg-background/50 p-3 rounded border border-border overflow-x-auto">
             {`event.recipes.farmersdelight.cutting('${ingredient.id}', [
 ${results.map((r) => `  '${r.id}'${(r.count ?? 1) > 1 ? ` * ${r.count}` : ""}`).join(",\n")}
 ], '${tool}')${sound !== "minecraft:block.wood.break" ? `.sound('${sound}')` : ""}`}

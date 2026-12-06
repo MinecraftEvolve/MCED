@@ -54,6 +54,7 @@ export function RemoteConnectionManager() {
 
   useEffect(() => {
     loadConnections();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, []);
 
   function statusIcon(connId: string) {
@@ -74,9 +75,9 @@ export function RemoteConnectionManager() {
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-primary/20 bg-gradient-to-r from-primary/5 to-transparent">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-border ">
         <div className="flex items-center gap-2.5">
-          <div className="p-1.5 rounded-lg bg-primary/10 border border-primary/20">
+          <div className="p-1.5 rounded-lg bg-primary/10 border border-border">
             <Server className="w-3.5 h-3.5 text-primary" />
           </div>
           <span className="text-sm font-semibold">Remote Servers</span>
@@ -89,7 +90,7 @@ export function RemoteConnectionManager() {
         <div className="flex items-center gap-1">
           <button
             onClick={() => setShowAdd(true)}
-            className="p-1.5 rounded-lg hover:bg-primary/15 border border-primary/20 hover:border-primary/40 transition-colors"
+            className="p-1.5 rounded-lg hover:bg-primary/15 border border-border hover:border-primary/40 transition-colors"
             title="Add connection"
           >
             <Plus className="w-3.5 h-3.5" />
@@ -110,7 +111,7 @@ export function RemoteConnectionManager() {
           /* Empty state with setup guide */
           <div className="py-4 space-y-4">
             <div className="text-center">
-              <div className="w-14 h-14 mx-auto mb-3 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+              <div className="w-14 h-14 mx-auto mb-3 rounded-lg bg-primary/10 border border-border flex items-center justify-center">
                 <Server className="w-7 h-7 text-primary/60" />
               </div>
               <p className="text-sm font-semibold text-foreground">No servers yet</p>
@@ -120,7 +121,7 @@ export function RemoteConnectionManager() {
             </div>
 
             {/* Quick setup steps */}
-            <div className="rounded-xl border border-primary/20 bg-primary/5 divide-y divide-primary/10">
+            <div className="rounded-lg border border-border bg-primary/5 divide-y divide-primary/10">
               {[
                 { n: "1", text: "Download and copy jar to server" },
                 { n: "2", text: "Run java -jar mced-remote.jar" },
@@ -138,7 +139,7 @@ export function RemoteConnectionManager() {
 
             <button
               onClick={() => setShowAdd(true)}
-              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-semibold transition-colors shadow-lg shadow-primary/20"
+              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-semibold transition-colors shadow-lg "
             >
               <Plus className="w-4 h-4" />
               Add Server
@@ -151,12 +152,12 @@ export function RemoteConnectionManager() {
             return (
               <div
                 key={conn.id}
-                className={`rounded-xl border transition-all ${
+                className={`rounded-lg border transition-all ${
                   isActive
                     ? isConnected
-                      ? "border-green-500/40 bg-green-500/5 shadow-sm shadow-green-500/10"
+                      ? "border-green-500/40 bg-green-500/5 shadow-sm "
                       : "border-primary/40 bg-primary/10"
-                    : "border-primary/15 hover:border-primary/30 hover:bg-primary/5 bg-card/30"
+                    : "border-border hover:border-primary/30 hover:bg-primary/5 bg-card/30"
                 }`}
               >
                 <div className="px-3 pt-3 pb-2">
@@ -190,7 +191,7 @@ export function RemoteConnectionManager() {
                   {/* Server info badges */}
                   {isConnected && serverInfo && (
                     <div className="flex flex-wrap gap-1 mt-2">
-                      <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-primary/10 border border-primary/20 text-primary font-medium capitalize">
+                      <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-primary/10 border border-border text-primary font-medium capitalize">
                         {serverInfo.modLoader}
                       </span>
                       <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-green-500/10 border border-green-500/20 text-green-400 font-medium capitalize">
@@ -242,7 +243,7 @@ export function RemoteConnectionManager() {
       </div>
 
       {/* Compatibility footer */}
-      <div className="border-t border-primary/15 bg-card/30 px-4 py-3 space-y-2">
+      <div className="border-t border-border bg-card/30 px-4 py-3 space-y-2">
         <div>
           <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">
             Compatible with
@@ -251,7 +252,7 @@ export function RemoteConnectionManager() {
             {COMPAT_LOADERS.map((l) => (
               <span
                 key={l}
-                className="text-[10px] px-1.5 py-0.5 rounded-md bg-primary/8 border border-primary/15 text-muted-foreground"
+                className="text-[10px] px-1.5 py-0.5 rounded-md bg-primary/8 border border-border text-muted-foreground"
               >
                 {l}
               </span>

@@ -92,7 +92,7 @@ export function StartupLog({ onClose }: Props) {
   const maxMs = parsed?.modTimings[0]?.ms ?? 1;
 
   const Section = ({ id, title, icon: Icon, count, color, children }: any) => (
-    <div className="rounded-xl border border-primary/15 overflow-hidden">
+    <div className="rounded-lg border border-border overflow-hidden">
       <button
         className="w-full flex items-center gap-2 px-3 py-2.5 bg-card/60 hover:bg-primary/10 transition-colors"
         onClick={() => setExpandedSection(expandedSection === id ? null : id)}
@@ -102,17 +102,17 @@ export function StartupLog({ onClose }: Props) {
         <span className="text-[11px] text-muted-foreground">{count}</span>
         {expandedSection === id ? <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" /> : <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />}
       </button>
-      {expandedSection === id && <div className="border-t border-primary/10">{children}</div>}
+      {expandedSection === id && <div className="border-t border-border">{children}</div>}
     </div>
   );
 
   return createPortal(
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
-      <div className="w-full max-w-2xl mx-4 bg-card rounded-2xl border border-primary/30 shadow-2xl flex flex-col max-h-[85vh]" onClick={e => e.stopPropagation()}>
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 " onClick={onClose}>
+      <div className="w-full max-w-2xl mx-4 bg-card rounded-lg border border-primary/30 shadow-lg flex flex-col max-h-[85vh]" onClick={e => e.stopPropagation()}>
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-primary/15">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-border">
           <div className="flex items-center gap-2.5">
-            <div className="p-1.5 rounded-lg bg-primary/10 border border-primary/20">
+            <div className="p-1.5 rounded-lg bg-primary/10 border border-border">
               <Activity className="w-4 h-4 text-primary" />
             </div>
             <div>
@@ -142,7 +142,7 @@ export function StartupLog({ onClose }: Props) {
 
         {/* Summary strip */}
         {parsed && (
-          <div className="flex items-center gap-4 px-5 py-3 border-b border-primary/10 text-sm">
+          <div className="flex items-center gap-4 px-5 py-3 border-b border-border text-sm">
             {parsed.totalLoadMs !== null && (
               <div className="flex items-center gap-1.5">
                 <Clock className="w-4 h-4 text-primary" />

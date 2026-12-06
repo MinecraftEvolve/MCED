@@ -146,7 +146,7 @@ export class ItemRegistryService {
     }
   }
 
-  private async findForgeJar(modsFolder: string): Promise<string | null> {
+  private async findForgeJar(_modsFolder: string): Promise<string | null> {
     try {
       // Check for Modrinth App structure
       const appData = process.env.APPDATA || process.env.HOME + "/AppData/Roaming";
@@ -532,7 +532,6 @@ export class ItemRegistryService {
 
       // Add Forge JAR
       const { app } = require("electron");
-      const profileName = path.basename(this.instancePath);
       const modrinthVersionsPath = path.join(
         app.getPath("appData"),
         "ModrinthApp",

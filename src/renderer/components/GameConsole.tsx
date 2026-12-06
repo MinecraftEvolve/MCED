@@ -105,7 +105,7 @@ export function GameConsole({ instancePath, onClose }: GameConsoleProps) {
   const instanceName = instancePath.split(/[\\/]/).pop() ?? instancePath;
 
   const content = (
-    <div className="fixed inset-0 z-[9999] flex items-stretch justify-stretch bg-black/70 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[9999] flex items-stretch justify-stretch bg-black/70 ">
       {/* Clickable backdrop on the sides */}
       <div className="absolute inset-0" onClick={onClose} />
 
@@ -116,15 +116,15 @@ export function GameConsole({ instancePath, onClose }: GameConsoleProps) {
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top drag handle area */}
-        <div className="flex justify-center py-1.5 bg-[#0f0f12] border-t border-purple-500/40 rounded-t-2xl cursor-default select-none">
-          <div className="w-10 h-1 rounded-full bg-purple-500/40" />
+        <div className="flex justify-center py-1.5 bg-[#0f0f12] border-t border-primary/40 rounded-t-2xl cursor-default select-none">
+          <div className="w-10 h-1 rounded-full bg-primary/40" />
         </div>
 
         {/* Header bar */}
-        <div className="flex items-center gap-3 px-4 py-2.5 bg-[#0f0f12] border-b border-purple-500/20">
-          <Terminal className="w-4 h-4 text-purple-400 shrink-0" />
-          <span className="text-sm font-bold text-purple-300 font-mono">Console</span>
-          <ChevronRight className="w-3.5 h-3.5 text-purple-500/50" />
+        <div className="flex items-center gap-3 px-4 py-2.5 bg-[#0f0f12] border-b border-border">
+          <Terminal className="w-4 h-4 text-primary shrink-0" />
+          <span className="text-sm font-bold text-primary font-mono">Console</span>
+          <ChevronRight className="w-3.5 h-3.5 text-primary/50" />
           <span className="text-xs text-muted-foreground/60 font-mono truncate flex-1">{instanceName}</span>
 
           {/* Error badge */}
@@ -151,7 +151,7 @@ export function GameConsole({ instancePath, onClose }: GameConsoleProps) {
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
               placeholder="Filter… (Ctrl+F)"
-              className="w-44 pl-6 pr-2 py-1 text-xs font-mono bg-white/5 border border-white/10 rounded-md text-foreground placeholder:text-muted-foreground/30 focus:outline-none focus:border-purple-500/50 focus:bg-white/8 transition-colors"
+              className="w-44 pl-6 pr-2 py-1 text-xs font-mono bg-white/5 border border-white/10 rounded-md text-foreground placeholder:text-muted-foreground/30 focus:outline-none focus:border-primary/50 focus:bg-white/8 transition-colors"
             />
           </div>
 
@@ -215,10 +215,10 @@ export function GameConsole({ instancePath, onClose }: GameConsoleProps) {
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between px-4 py-2 bg-[#0f0f12] border-t border-purple-500/20">
+        <div className="flex items-center justify-between px-4 py-2 bg-[#0f0f12] border-t border-border">
           <div className="flex items-center gap-3 text-xs text-muted-foreground/40 font-mono">
             <span>{logs.length} lines</span>
-            {filter && <span className="text-purple-400/60">{visibleLogs.length} shown</span>}
+            {filter && <span className="text-primary/60">{visibleLogs.length} shown</span>}
           </div>
           <div className="flex items-center gap-3 text-xs text-muted-foreground/40 font-mono">
             <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400/60 inline-block" />stdout</span>
@@ -230,7 +230,7 @@ export function GameConsole({ instancePath, onClose }: GameConsoleProps) {
           {!autoScroll && (
             <button
               onClick={scrollToBottom}
-              className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono bg-purple-500/15 text-purple-300 rounded-lg border border-purple-500/30 hover:bg-purple-500/25 transition-colors"
+              className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono bg-primary/15 text-primary rounded-lg border border-primary/30 hover:bg-primary/25 transition-colors"
             >
               <ArrowDown className="w-3 h-3" />
               Jump to bottom

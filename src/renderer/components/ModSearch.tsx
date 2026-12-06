@@ -16,7 +16,7 @@ export function ModSearch() {
   };
 
   return (
-    <div className="p-4 border-b border-primary/20 bg-card/20">
+    <div className="p-4 border-b border-border bg-card/20">
       <div className="relative">
         <input
           type="text"
@@ -24,7 +24,7 @@ export function ModSearch() {
           onChange={(e) => setSearchQuery(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Search mods... (ESC to clear)"
-          className="w-full px-4 py-2.5 pl-10 bg-secondary/50 text-foreground rounded-xl border-2 border-primary/20 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/40 transition-all placeholder:text-muted-foreground/60 font-medium"
+          className="w-full px-4 py-2.5 pl-10 bg-secondary/50 text-foreground rounded-lg border border-border focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/40 transition-all placeholder:text-muted-foreground/60 font-medium"
         />
         <svg
           className="absolute left-3 top-3 h-5 w-5 text-primary/60"

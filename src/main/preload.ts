@@ -14,6 +14,8 @@ contextBridge.exposeInMainWorld("api", {
     ipcRenderer.invoke("fs:readdirRecursive", path, options),
   stat: (path: string) => ipcRenderer.invoke("fs:stat", path),
   deleteFile: (path: string) => ipcRenderer.invoke("fs:deleteFile", path),
+  showInFolder: (path: string) => ipcRenderer.invoke("show-in-folder", path),
+  exportConfigsZip: (instancePath: string) => ipcRenderer.invoke("export:configsZip", instancePath),
   joinPath: (...paths: string[]) => ipcRenderer.invoke("fs:joinPath", ...paths),
   fileExists: (path: string) => ipcRenderer.invoke("fs:fileExists", path),
   listDirectory: (path: string) => ipcRenderer.invoke("fs:listDirectory", path),
@@ -30,6 +32,8 @@ contextBridge.exposeInMainWorld("api", {
   scanMods: (modsFolder: string) => ipcRenderer.invoke("mods:scan", modsFolder),
   extractIcon: (jarPath: string, iconPath: string) =>
     ipcRenderer.invoke("jar:extractIcon", jarPath, iconPath),
+  getConfigHints: (jarPath: string, modId: string) =>
+    ipcRenderer.invoke("jar:configHints", jarPath, modId),
 
   // App
   getAppPath: (name: string) => ipcRenderer.invoke("app:getPath", name),
@@ -244,6 +248,10 @@ declare global {
       }>;
       stat: (path: string) => Promise<{ success: boolean; stats?: any; error?: string }>;
       deleteFile: (path: string) => Promise<{ success: boolean; error?: string }>;
+      showInFolder: (path: string) => Promise<{ success: boolean; error?: string }>;
+      exportConfigsZip: (
+        instancePath: string
+      ) => Promise<{ success: boolean; canceled?: boolean; path?: string; count?: number; skipped?: number; error?: string }>;
       joinPath: (...paths: string[]) => Promise<string>;
       fileExists: (path: string) => Promise<boolean>;
       listDirectory: (path: string) => Promise<string[]>;
@@ -256,6 +264,16 @@ declare global {
         jarPath: string,
         iconPath: string
       ) => Promise<{ success: boolean; iconData?: string; error?: string }>;
+      getConfigHints: (
+        jarPath: string,
+        modId: string
+      ) => Promise<{
+        success: boolean;
+        hints: Record<string, { label?: string; tooltip?: string }>;
+        bundled: { relativePath: string; content: string }[];
+        fields: Record<string, { min?: number; max?: number; comment?: string }>;
+        error?: string;
+      }>;
       getAppPath: (name: string) => Promise<{ success: boolean; path?: string; error?: string }>;
       modrinthSearch: (query: string) => Promise<{ success: boolean; mod?: any; error?: string }>;
       modrinthGetProject: (

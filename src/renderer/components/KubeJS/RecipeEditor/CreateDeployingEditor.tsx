@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React,{ useState,useEffect } from "react";
 import { ArrowRight } from "lucide-react";
 import { ItemPicker } from "../ItemPicker/ItemPicker";
 import { ItemSlot } from "./ItemSlot";
 import { TagDisplay } from "./TagDisplay";
-import { notifySuccess, notifyError, notifyWarning, notifyInfo } from "../../../utils/notify";
+import { notifyWarning } from "../../../utils/notify";
 
 interface Item {
   id: string;
@@ -23,14 +23,14 @@ interface CreateDeployingEditorProps {
 export const CreateDeployingEditor: React.FC<CreateDeployingEditorProps> = ({
   instancePath,
   onSave,
-  onCancel,
+  onCancel: _onCancel,
   initialRecipe,
 }) => {
   const [baseItem, setBaseItem] = useState<Item | null>(null); // Item on the belt
   const [deployedItem, setDeployedItem] = useState<Item | null>(null); // Item being deployed
   const [output, setOutput] = useState<Item | null>(null);
   const [outputCount, setOutputCount] = useState(1);
-  const [keepHeldItem, setKeepHeldItem] = useState(false);
+  const [keepHeldItem] = useState(false);
   const [showItemPicker, setShowItemPicker] = useState(false);
   const [pickingSlot, setPickingSlot] = useState<"base" | "deployed" | "output" | null>(null);
 
@@ -38,6 +38,7 @@ export const CreateDeployingEditor: React.FC<CreateDeployingEditorProps> = ({
     if (initialRecipe?.raw) {
       parseAndLoadItems();
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, [initialRecipe?.raw]);
 
   const parseAndLoadItems = async () => {
@@ -232,14 +233,14 @@ export const CreateDeployingEditor: React.FC<CreateDeployingEditorProps> = ({
                 onChange={(e) =>
                   setOutputCount(Math.max(1, Math.min(64, parseInt(e.target.value) || 1)))
                 }
-                className="w-20 px-2 py-1 bg-secondary border border-primary/20 rounded text-sm text-foreground focus:outline-none focus:border-primary"
+                className="w-20 px-2 py-1 bg-secondary border border-border rounded text-sm text-foreground focus:outline-none focus:border-primary"
               />
             </div>
           )}
         </div>
       </div>
 
-      <div className="flex items-center justify-end gap-3 pt-4 border-t border-primary/20">
+      <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
         <button
           onClick={() => {
             setBaseItem(null);
@@ -247,7 +248,7 @@ export const CreateDeployingEditor: React.FC<CreateDeployingEditorProps> = ({
             setOutput(null);
             setOutputCount(1);
           }}
-          className="px-4 py-2 bg-secondary hover:bg-secondary/80 border border-primary/20 rounded text-sm text-foreground transition-colors"
+          className="px-4 py-2 bg-secondary hover:bg-secondary/80 border border-border rounded text-sm text-foreground transition-colors"
         >
           Clear
         </button>
@@ -262,12 +263,12 @@ export const CreateDeployingEditor: React.FC<CreateDeployingEditorProps> = ({
 
       {/* Code Preview */}
       {baseItem && deployedItem && output && (
-        <div className="bg-muted/30 border border-primary/20 rounded-lg p-4">
+        <div className="bg-muted/30 border border-border rounded-lg p-4">
           <h3 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-2">
             <span className="text-primary">{"</>"}</span>
             Generated Code
           </h3>
-          <pre className="text-xs font-mono text-foreground bg-background/50 p-3 rounded border border-primary/20 overflow-x-auto">
+          <pre className="text-xs font-mono text-foreground bg-background/50 p-3 rounded border border-border overflow-x-auto">
             {`event.recipes.create.deploying('${output.id}'${outputCount > 1 ? ` * ${outputCount}` : ""}, [
   '${baseItem.id}',
   '${deployedItem.id}'

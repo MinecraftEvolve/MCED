@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+import React,{ useState } from "react";
 import { ItemSlot } from "./ItemSlot";
 import { ItemPicker } from "../ItemPicker/ItemPicker";
-import { notifySuccess, notifyError, notifyWarning, notifyInfo } from "../../../utils/notify";
+import { notifyWarning } from "../../../utils/notify";
 
 interface CreateItemApplicationEditorProps {
   instancePath: string;
@@ -50,7 +50,7 @@ const CreateItemApplicationEditor: React.FC<CreateItemApplicationEditorProps> = 
         {/* Inputs */}
         <div>
           <h3 className="text-sm font-medium text-foreground mb-3">Input Items</h3>
-          <div className="inline-block bg-muted/50 border border-primary/20 rounded-lg p-4 space-y-3">
+          <div className="inline-block bg-muted/50 border border-border rounded-lg p-4 space-y-3">
             <div>
               <label className="block text-xs text-muted-foreground mb-1">Base Block</label>
               <ItemSlot
@@ -84,7 +84,7 @@ const CreateItemApplicationEditor: React.FC<CreateItemApplicationEditorProps> = 
         {/* Output */}
         <div>
           <h3 className="text-sm font-medium text-foreground mb-3">Output Item</h3>
-          <div className="inline-block bg-muted/50 border border-primary/20 rounded-lg p-4">
+          <div className="inline-block bg-muted/50 border border-border rounded-lg p-4">
             <ItemSlot
               instancePath={instancePath}
               item={output}
@@ -103,7 +103,7 @@ const CreateItemApplicationEditor: React.FC<CreateItemApplicationEditorProps> = 
       </div>
 
       {/* Buttons */}
-      <div className="flex items-center justify-end gap-3 pt-4 border-t border-primary/20">
+      <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
         <button
           onClick={() => {
             setBase(null);
@@ -111,7 +111,7 @@ const CreateItemApplicationEditor: React.FC<CreateItemApplicationEditorProps> = 
             setOutput(null);
             setOutputCount(1);
           }}
-          className="px-4 py-2 bg-secondary hover:bg-secondary/80 border border-primary/20 rounded text-sm text-foreground transition-colors"
+          className="px-4 py-2 bg-secondary hover:bg-secondary/80 border border-border rounded text-sm text-foreground transition-colors"
         >
           Clear
         </button>

@@ -1,8 +1,8 @@
-import React, { useState } from "react";
-import { Hammer, Plus } from "lucide-react";
+import React,{ useState } from "react";
+import { Hammer,Plus } from "lucide-react";
 import { ItemPicker } from "../ItemPicker/ItemPicker";
 import { ItemSlot } from "./ItemSlot";
-import { notifyWarning, notifyInfo } from "../../../utils/notify";
+import { notifyWarning,notifyInfo } from "../../../utils/notify";
 
 interface Item {
   id: string;
@@ -20,7 +20,7 @@ interface SmithingEditorProps {
 export const SmithingEditor: React.FC<SmithingEditorProps> = ({
   instancePath,
   onSave,
-  initialRecipe,
+  initialRecipe: _initialRecipe,
 }) => {
   const [base, setBase] = useState<Item | null>(null);
   const [addition, setAddition] = useState<Item | null>(null);
@@ -192,7 +192,7 @@ export const SmithingEditor: React.FC<SmithingEditorProps> = ({
             </span>
           </div>
 
-          <Hammer className="text-purple-500" size={32} />
+          <Hammer className="text-primary" size={32} />
 
           {/* Result */}
           <div className="flex flex-col items-center">

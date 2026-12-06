@@ -86,7 +86,7 @@ export const CreateMechanicalCraftingEditor: React.FC<CreateMechanicalCraftingEd
         <select
           value={gridSize}
           onChange={(e) => changeGridSize(Number(e.target.value))}
-          className="w-48 bg-secondary border border-primary/20 text-foreground px-3 py-2 rounded focus:outline-none focus:border-primary"
+          className="w-48 bg-secondary border border-border text-foreground px-3 py-2 rounded focus:outline-none focus:border-primary"
         >
           {[3, 4, 5, 6, 7, 8, 9].map((size) => (
             <option key={size} value={size}>
@@ -121,7 +121,7 @@ export const CreateMechanicalCraftingEditor: React.FC<CreateMechanicalCraftingEd
               <div
                 key={index}
                 onClick={() => handleSlotClick(row, col)}
-                className="relative w-16 h-16 bg-secondary border-2 border-primary/30 rounded cursor-pointer hover:border-primary transition-colors group"
+                className="relative w-16 h-16 bg-secondary border border-primary/30 rounded cursor-pointer hover:border-primary transition-colors group"
               >
                 {itemData ? (
                   <>
@@ -149,7 +149,7 @@ export const CreateMechanicalCraftingEditor: React.FC<CreateMechanicalCraftingEd
                     </button>
                     {/* Tooltip */}
                     <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 hidden group-hover:block z-10 pointer-events-none">
-                      <div className="bg-popover text-popover-foreground text-xs rounded px-2 py-1 whitespace-nowrap shadow-lg border border-primary/20">
+                      <div className="bg-popover text-popover-foreground text-xs rounded px-2 py-1 whitespace-nowrap shadow-lg border border-border">
                         <div className="font-medium">{itemData.name}</div>
                         <div className="text-muted-foreground">{itemId}</div>
                       </div>
@@ -175,7 +175,7 @@ export const CreateMechanicalCraftingEditor: React.FC<CreateMechanicalCraftingEd
               setSelectedSlot("output");
               setShowItemPicker(true);
             }}
-            className="relative w-16 h-16 bg-secondary border-2 border-primary/30 rounded cursor-pointer hover:border-primary transition-colors group"
+            className="relative w-16 h-16 bg-secondary border border-primary/30 rounded cursor-pointer hover:border-primary transition-colors group"
           >
             {result ? (
               <>
@@ -204,7 +204,7 @@ export const CreateMechanicalCraftingEditor: React.FC<CreateMechanicalCraftingEd
                 </button>
                 {/* Tooltip */}
                 <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 hidden group-hover:block z-10 pointer-events-none">
-                  <div className="bg-popover text-popover-foreground text-xs rounded px-2 py-1 whitespace-nowrap shadow-lg border border-primary/20">
+                  <div className="bg-popover text-popover-foreground text-xs rounded px-2 py-1 whitespace-nowrap shadow-lg border border-border">
                     <div className="font-medium">{(window as any).itemRegistry[result].name}</div>
                     <div className="text-muted-foreground">{result}</div>
                   </div>
@@ -224,14 +224,14 @@ export const CreateMechanicalCraftingEditor: React.FC<CreateMechanicalCraftingEd
               onChange={(e) => setResultCount(Number(e.target.value))}
               min="1"
               max="64"
-              className="w-20 bg-secondary border border-primary/20 text-foreground px-3 py-2 rounded focus:outline-none focus:border-primary"
+              className="w-20 bg-secondary border border-border text-foreground px-3 py-2 rounded focus:outline-none focus:border-primary"
             />
           </div>
         </div>
       </div>
 
       {/* Action Buttons */}
-      <div className="flex items-center justify-end gap-3 pt-4 border-t border-primary/20">
+      <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
         <button
           onClick={() => {
             setPattern(Array(gridSize).fill(" ".repeat(gridSize)));
@@ -239,7 +239,7 @@ export const CreateMechanicalCraftingEditor: React.FC<CreateMechanicalCraftingEd
             setResult("");
             setResultCount(1);
           }}
-          className="px-4 py-2 bg-secondary hover:bg-secondary/80 border border-primary/20 rounded text-sm text-foreground transition-colors"
+          className="px-4 py-2 bg-secondary hover:bg-secondary/80 border border-border rounded text-sm text-foreground transition-colors"
         >
           Clear
         </button>
@@ -254,12 +254,12 @@ export const CreateMechanicalCraftingEditor: React.FC<CreateMechanicalCraftingEd
 
       {/* Code Preview */}
       {result && pattern.some((row) => row.trim()) && (
-        <div className="bg-muted/30 border border-primary/20 rounded-lg p-4">
+        <div className="bg-muted/30 border border-border rounded-lg p-4">
           <h3 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-2">
             <span className="text-primary">{"</>"}</span>
             Generated Code
           </h3>
-          <pre className="text-xs font-mono text-foreground bg-background/50 p-3 rounded border border-primary/20 overflow-x-auto">
+          <pre className="text-xs font-mono text-foreground bg-background/50 p-3 rounded border border-border overflow-x-auto">
             {`event.recipes.create.mechanical_crafting('${result}'${resultCount > 1 ? ` * ${resultCount}` : ""}, [
 ${pattern.map((row) => `  '${row}'`).join(",\n")}
 ], {

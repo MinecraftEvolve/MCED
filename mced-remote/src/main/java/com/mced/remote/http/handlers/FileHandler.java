@@ -12,6 +12,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class FileHandler implements HttpHandler {
+    private static final int MAX_BODY = 2 * 1024 * 1024; // keep in sync with FileManager.MAX_FILE_SIZE
+
     private final AuthMiddleware auth;
     private final FileManager fileManager;
 
@@ -23,6 +25,10 @@ public class FileHandler implements HttpHandler {
     @Override
     public void handle(HttpExchange exchange) throws IOException {
         if (!auth.authenticate(exchange)) {
+            if (auth.isLockedOut(exchange)) {
+                send(exchange, 429, "{\"error\":\"Too many failed attempts\"}");
+                return;
+            }
             send(exchange, 401, "{\"error\":\"Unauthorized\"}");
             return;
         }
@@ -48,7 +54,13 @@ public class FileHandler implements HttpHandler {
                     exchange.close();
                 }
                 case "PUT" -> {
-                    String content = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+                    // Read at most MAX_BODY + 1 bytes so an oversized upload can't exhaust memory.
+                    byte[] body = exchange.getRequestBody().readNBytes(MAX_BODY + 1);
+                    if (body.length > MAX_BODY) {
+                        send(exchange, 413, "{\"error\":\"Request body too large\"}");
+                        return;
+                    }
+                    String content = new String(body, StandardCharsets.UTF_8);
                     fileManager.writeFile(filePath, content);
                     send(exchange, 200, "{\"success\":true}");
                 }

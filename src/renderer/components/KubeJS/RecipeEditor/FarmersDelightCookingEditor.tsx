@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+import React,{ useState } from "react";
 import { ItemSlot } from "./ItemSlot";
 import { ItemPicker } from "../ItemPicker/ItemPicker";
-import { notifySuccess, notifyError, notifyWarning, notifyInfo } from "../../../utils/notify";
+import { notifyWarning } from "../../../utils/notify";
 
 interface FarmersDelightCookingEditorProps {
   instancePath: string;
@@ -66,7 +66,7 @@ const FarmersDelightCookingEditor: React.FC<FarmersDelightCookingEditorProps> = 
         {/* Ingredients */}
         <div>
           <h3 className="text-sm font-medium text-foreground mb-3">Ingredients (Max 6)</h3>
-          <div className="inline-block bg-muted/50 border border-primary/20 rounded-lg p-4">
+          <div className="inline-block bg-muted/50 border border-border rounded-lg p-4">
             <div className="grid grid-cols-3 gap-3">
               {ingredients.map((ingredient, index) => (
                 <ItemSlot
@@ -89,7 +89,7 @@ const FarmersDelightCookingEditor: React.FC<FarmersDelightCookingEditorProps> = 
         {/* Output */}
         <div>
           <h3 className="text-sm font-medium text-foreground mb-3">Output Item</h3>
-          <div className="inline-block bg-muted/50 border border-primary/20 rounded-lg p-4">
+          <div className="inline-block bg-muted/50 border border-border rounded-lg p-4">
             <ItemSlot
               instancePath={instancePath}
               item={output}
@@ -108,7 +108,7 @@ const FarmersDelightCookingEditor: React.FC<FarmersDelightCookingEditorProps> = 
       </div>
 
       {/* Settings */}
-      <div className="bg-muted/50 border border-primary/20 rounded-lg p-4">
+      <div className="bg-muted/50 border border-border rounded-lg p-4">
         <h3 className="text-sm font-medium text-foreground mb-3">Recipe Settings</h3>
         <div className="grid grid-cols-3 gap-4">
           <div>
@@ -118,7 +118,7 @@ const FarmersDelightCookingEditor: React.FC<FarmersDelightCookingEditorProps> = 
               value={container}
               onChange={(e) => setContainer(e.target.value)}
               placeholder="minecraft:bowl"
-              className="w-full px-3 py-2 bg-secondary border border-primary/20 rounded text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary"
+              className="w-full px-3 py-2 bg-secondary border border-border rounded text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary"
             />
             <p className="text-xs text-muted-foreground mt-1">Bowl or container</p>
           </div>
@@ -132,7 +132,7 @@ const FarmersDelightCookingEditor: React.FC<FarmersDelightCookingEditorProps> = 
               onChange={(e) => setExperience(parseFloat(e.target.value))}
               step={0.1}
               min={0}
-              className="w-full px-3 py-2 bg-secondary border border-primary/20 rounded text-sm text-foreground focus:outline-none focus:border-primary"
+              className="w-full px-3 py-2 bg-secondary border border-border rounded text-sm text-foreground focus:outline-none focus:border-primary"
             />
           </div>
           <div>
@@ -144,7 +144,7 @@ const FarmersDelightCookingEditor: React.FC<FarmersDelightCookingEditorProps> = 
               value={cookTime}
               onChange={(e) => setCookTime(parseInt(e.target.value))}
               min={1}
-              className="w-full px-3 py-2 bg-secondary border border-primary/20 rounded text-sm text-foreground focus:outline-none focus:border-primary"
+              className="w-full px-3 py-2 bg-secondary border border-border rounded text-sm text-foreground focus:outline-none focus:border-primary"
             />
             <p className="text-xs text-muted-foreground mt-1">200 = 10 seconds</p>
           </div>
@@ -152,7 +152,7 @@ const FarmersDelightCookingEditor: React.FC<FarmersDelightCookingEditorProps> = 
       </div>
 
       {/* Action Buttons */}
-      <div className="flex items-center justify-end gap-3 pt-4 border-t border-primary/20">
+      <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
         <button
           onClick={() => {
             setIngredients([null, null, null, null, null, null]);
@@ -162,7 +162,7 @@ const FarmersDelightCookingEditor: React.FC<FarmersDelightCookingEditorProps> = 
             setExperience(0);
             setCookTime(200);
           }}
-          className="px-4 py-2 bg-secondary hover:bg-secondary/80 border border-primary/20 rounded text-sm text-foreground transition-colors"
+          className="px-4 py-2 bg-secondary hover:bg-secondary/80 border border-border rounded text-sm text-foreground transition-colors"
         >
           Clear
         </button>
@@ -177,12 +177,12 @@ const FarmersDelightCookingEditor: React.FC<FarmersDelightCookingEditorProps> = 
 
       {/* Code Preview */}
       {output && ingredients.some((i) => i) && (
-        <div className="bg-muted/30 border border-primary/20 rounded-lg p-4">
+        <div className="bg-muted/30 border border-border rounded-lg p-4">
           <h3 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-2">
             <span className="text-primary">{"</>"}</span>
             Generated Code
           </h3>
-          <pre className="text-xs font-mono text-foreground bg-background/50 p-3 rounded border border-primary/20 overflow-x-auto">
+          <pre className="text-xs font-mono text-foreground bg-background/50 p-3 rounded border border-border overflow-x-auto">
             {`event.recipes.farmersdelight.cooking([
 ${ingredients
   .filter((i) => i)

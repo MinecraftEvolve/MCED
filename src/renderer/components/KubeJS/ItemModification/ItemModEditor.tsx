@@ -69,7 +69,7 @@ export const ItemModEditor: React.FC<ItemModEditorProps> = ({ onSave, onCancel, 
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-card rounded-lg p-6 w-[800px] max-h-[90vh] overflow-y-auto border border-primary/20">
+      <div className="bg-card rounded-lg p-6 w-[800px] max-h-[90vh] overflow-y-auto border border-border">
         <h2 className="text-xl font-semibold text-foreground mb-4">Item Modification</h2>
 
         {/* Item ID */}
@@ -96,7 +96,7 @@ export const ItemModEditor: React.FC<ItemModEditorProps> = ({ onSave, onCancel, 
               onChange={(e) => setNewTag(e.target.value)}
               onKeyPress={(e) => e.key === "Enter" && handleAddTag()}
               placeholder="forge:ingots/iron"
-              className="flex-1 bg-secondary text-foreground px-3 py-2 rounded-lg border border-primary/20 focus:border-primary focus:outline-none"
+              className="flex-1 bg-secondary text-foreground px-3 py-2 rounded-lg border border-border focus:border-primary focus:outline-none"
             />
             <button
               onClick={handleAddTag}
@@ -109,7 +109,7 @@ export const ItemModEditor: React.FC<ItemModEditorProps> = ({ onSave, onCancel, 
             {tags.map((tag, index) => (
               <div
                 key={index}
-                className="bg-secondary px-3 py-1 rounded-lg border border-primary/20 flex items-center gap-2"
+                className="bg-secondary px-3 py-1 rounded-lg border border-border flex items-center gap-2"
               >
                 <span className="text-sm text-foreground">{tag}</span>
                 <button
@@ -133,7 +133,7 @@ export const ItemModEditor: React.FC<ItemModEditorProps> = ({ onSave, onCancel, 
               onChange={(e) => setNewTooltip(e.target.value)}
               onKeyPress={(e) => e.key === "Enter" && handleAddTooltip()}
               placeholder="Custom tooltip text"
-              className="flex-1 bg-background text-foreground px-3 py-2 rounded border border-primary/20 focus:border-primary focus:outline-none"
+              className="flex-1 bg-background text-foreground px-3 py-2 rounded border border-border focus:border-primary focus:outline-none"
             />
             <button
               onClick={handleAddTooltip}
@@ -146,7 +146,7 @@ export const ItemModEditor: React.FC<ItemModEditorProps> = ({ onSave, onCancel, 
             {tooltips.map((tooltip, index) => (
               <div
                 key={index}
-                className="bg-background px-3 py-2 rounded border border-primary/20 flex items-center justify-between"
+                className="bg-background px-3 py-2 rounded border border-border flex items-center justify-between"
               >
                 <span className="text-sm text-foreground">{tooltip}</span>
                 <button
@@ -166,7 +166,7 @@ export const ItemModEditor: React.FC<ItemModEditorProps> = ({ onSave, onCancel, 
           <select
             value={rarity}
             onChange={(e) => setRarity(e.target.value)}
-            className="w-full bg-background text-foreground px-3 py-2 rounded border border-primary/20 focus:border-primary focus:outline-none"
+            className="w-full bg-background text-foreground px-3 py-2 rounded border border-border focus:border-primary focus:outline-none"
           >
             <option value="common">Common (White)</option>
             <option value="uncommon">Uncommon (Yellow)</option>
@@ -185,7 +185,7 @@ export const ItemModEditor: React.FC<ItemModEditorProps> = ({ onSave, onCancel, 
             min="1"
             max="64"
             placeholder="64"
-            className="w-full bg-background text-foreground px-3 py-2 rounded border border-primary/20 focus:border-primary focus:outline-none"
+            className="w-full bg-background text-foreground px-3 py-2 rounded border border-border focus:border-primary focus:outline-none"
           />
         </div>
 
@@ -198,7 +198,7 @@ export const ItemModEditor: React.FC<ItemModEditorProps> = ({ onSave, onCancel, 
             onChange={(e) => setBurnTime(e.target.value ? Number(e.target.value) : "")}
             min="0"
             placeholder="200"
-            className="w-full bg-background text-foreground px-3 py-2 rounded border border-primary/20 focus:border-primary focus:outline-none"
+            className="w-full bg-background text-foreground px-3 py-2 rounded border border-border focus:border-primary focus:outline-none"
           />
           <p className="text-xs text-muted-foreground mt-1">1 item smelted = 200 ticks</p>
         </div>

@@ -52,7 +52,7 @@ const ItemComponent = memo<{
 
       {/* Selected Indicator */}
       {isSelected && (
-        <div className="absolute inset-0 border-2 border-focus rounded pointer-events-none" />
+        <div className="absolute inset-0 border border-focus rounded pointer-events-none" />
       )}
     </button>
   );

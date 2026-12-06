@@ -1,26 +1,23 @@
-import React, { useState, useEffect } from "react";
-import { notifySuccess, notifyError } from "../utils/notify";
+import { useState,useEffect } from "react";
+import { notifySuccess,notifyError } from "../utils/notify";
 import { useAppStore } from "@/store";
 import { useSettingsStore } from "@/store/settingsStore";
 import { BackupModal } from "./Backup/BackupModal";
 import { Settings } from "./Settings";
 import { GameConsole } from "./GameConsole";
 import {
-  Settings as SettingsIcon,
-  Search as SearchIcon,
-  FolderOpen,
-  X,
-  BarChart3,
-  History,
-  ChevronDown,
-  Folder,
-  FolderX,
-  Play,
-  Square,
-  Loader2,
-  Info,
-  Terminal,
-  Server,
+Settings as SettingsIcon,
+Search as SearchIcon,BarChart3,
+History,
+ChevronDown,
+Folder,
+FolderX,
+Play,
+Square,
+Loader2,
+Info,
+Terminal,
+Server
 } from "lucide-react";
 import { useRemoteConnectionStore } from "@/store/remoteConnectionStore";
 import { CrashAnalyzer } from "./CrashAnalyzer";
@@ -30,6 +27,16 @@ import { DependencyGraph } from "./DependencyGraph";
 import { ConfigTemplates } from "./ConfigTemplates";
 import { BulkConfigReplace } from "./BulkConfigReplace";
 import { ConfigReset } from "./ConfigReset";
+import { ConfigPatch } from "./ConfigPatch";
+import { PackValidator } from "./PackValidator";
+import { PackChanges } from "./PackChanges";
+import { Profiles } from "./Profiles";
+import { RecentChanges } from "./RecentChanges";
+import { RecommendationsManager } from "./RecommendationsManager";
+import { ProblemsBadge } from "./ProblemsBadge";
+import { LeftoverConfigs } from "./LeftoverConfigs";
+import { PinnedOverview } from "./PinnedOverview";
+import { UpdateAssistant } from "./UpdateAssistant";
 import { JvmOptimizer } from "./JvmOptimizer";
 import { ConfigSync } from "./ConfigSync";
 import { ModNotes } from "./ModNotes";
@@ -75,6 +82,15 @@ export function Header({
   const [showConfigTemplates, setShowConfigTemplates] = useState(false);
   const [showBulkReplace, setShowBulkReplace] = useState(false);
   const [showConfigReset, setShowConfigReset] = useState(false);
+  const [showConfigPatch, setShowConfigPatch] = useState(false);
+  const [showPackValidator, setShowPackValidator] = useState(false);
+  const [showPackChanges, setShowPackChanges] = useState(false);
+  const [showProfiles, setShowProfiles] = useState(false);
+  const [showRecent, setShowRecent] = useState(false);
+  const [showRecs, setShowRecs] = useState(false);
+  const [showLeftover, setShowLeftover] = useState(false);
+  const [showPinned, setShowPinned] = useState(false);
+  const [showUpdateAssistant, setShowUpdateAssistant] = useState(false);
   const [showJvmOptimizer, setShowJvmOptimizer] = useState(false);
   const [showConfigSync, setShowConfigSync] = useState(false);
   const [showModNotes, setShowModNotes] = useState(false);
@@ -102,6 +118,7 @@ export function Header({
       cancelled = true;
       clearInterval(interval);
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, [currentInstance?.path]);
 
   useEffect(() => {
@@ -113,6 +130,7 @@ export function Header({
       }
     });
     return () => unsubscribe();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, [currentInstance?.path]);
 
   const handleLaunch = async () => {
@@ -143,6 +161,54 @@ export function Header({
     await window.api.killGame(currentInstance.path);
   };
 
+  const openTool = (id: string) => {
+
+        switch (id) {
+          case "configTemplates": setShowConfigTemplates(true); break;
+          case "bulkReplace": setShowBulkReplace(true); break;
+          case "configReset": setShowConfigReset(true); break;
+          case "configPatch": setShowConfigPatch(true); break;
+          case "leftoverConfigs": setShowLeftover(true); break;
+          case "recommendations": setShowRecs(true); break;
+    case "exportConfigsZip":
+      if (currentInstance && window.confirm("Bundle the config, defaultconfigs and .mced folders into a zip?\n\nConfig files can contain private values such as server addresses, API keys or passwords. Check them before sharing the archive.")) {
+        window.api.exportConfigsZip(currentInstance.path).then((r) => {
+          if (r.success) notifySuccess("Exported", `${r.count} file(s) written to ${r.path}${r.skipped ? ` (${r.skipped} over 5 MB skipped)` : ""}`);
+          else if (!r.canceled) notifyError("Export failed", r.error ?? "Unknown error");
+        });
+      }
+      break;
+    case "recentChanges": setShowRecent(true); break;
+    case "profiles": setShowProfiles(true); break;
+          case "pinned": setShowPinned(true); break;
+          case "packChanges": setShowPackChanges(true); break;
+          case "packValidator": setShowPackValidator(true); break;
+          case "updateAssistant": setShowUpdateAssistant(true); break;
+          case "configValidator": setShowConfigValidator(true); break;
+          case "configSync": setShowConfigSync(true); break;
+          case "localRemoteDiff": setShowLocalRemoteDiff(true); break;
+          case "jvmOptimizer": setShowJvmOptimizer(true); break;
+          case "modNotes": setShowModNotes(true); break;
+          case "perfQuickApply": setShowPerfQuickApply(true); break;
+          case "crashAnalyzer": setShowCrashAnalyzer(true); break;
+          case "startupLog": setShowStartupLog(true); break;
+          case "instanceDiff": setShowInstanceDiff(true); break;
+          case "dependencyGraph": setShowDependencyGraph(true); break;
+          case "backups": setShowBackups(true); break;
+          case "modInstaller": setShowModInstaller(true); break;
+          case "changelogFeed": setShowChangelogFeed(true); break;
+          case "modUpdateChecker": setShowModUpdateChecker(true); break;
+          case "exportModpack": handleExportModpack(); break;
+        }
+  };
+
+  // other parts of the app (the command palette) can open a tool by id
+  useEffect(() => {
+    const h = (e: Event) => openTool((e as CustomEvent<string>).detail);
+    window.addEventListener("mced:tool", h);
+    return () => window.removeEventListener("mced:tool", h);
+  });
+
   const handleExportModpack = async () => {
     if (!currentInstance || isExporting) return;
     const packName = prompt("Modpack name:", currentInstance.name || "My Modpack");
@@ -168,7 +234,7 @@ export function Header({
 
   if (!currentInstance) {
     return (
-      <header className="border-b border-primary/20 bg-card/50 backdrop-blur-xl relative z-10">
+      <header className="border-b border-border bg-card/50 relative z-10">
         <div className="flex h-16 items-center px-6 gap-4">
           <div className="flex items-center gap-3">
             <img src="./icon.png" alt="Logo" className="w-10 h-10 rounded-lg shadow-lg" />
@@ -189,16 +255,16 @@ export function Header({
   }
 
   return (
-    <header className="border-b border-primary/20 bg-gradient-to-r from-card/80 to-card/60 backdrop-blur-xl shadow-lg relative z-10">
+    <header className="border-b border-border bg-card relative z-10">
       <div className="flex h-16 px-6 gap-4">
         <div className="flex items-center gap-3 group">
-          <img src="./icon.png" alt="Logo" className="w-10 h-10 rounded-xl shadow-lg transition-all duration-300 group-hover:scale-105 group-hover:shadow-purple-500/50" />
+          <img src="./icon.png" alt="Logo" className="w-10 h-10 rounded-md" />
           <div className="flex flex-col">
             <span className="text-xs font-medium text-muted-foreground">Minecraft Config Editor</span>
           </div>
         </div>
 
-        <div className="h-8 w-px bg-gradient-to-b from-transparent via-primary/40 to-transparent self-center" />
+        <div className="h-6 w-px self-center bg-border" />
 
         <div className="relative flex flex-1 items-center gap-2 py-2 animate-fadeIn">
           <div className="flex flex-col justify-center flex-1">
@@ -206,7 +272,7 @@ export function Header({
             <div className="flex items-center gap-2 text-xs">
               {launcherType && launcherType !== "unknown" && (
                 <div
-                  className="flex items-center transition-transform hover:scale-110"
+                  className="flex items-center transition-transform "
                   title={`Launcher: ${(launcherType as string) === "modrinth"
                     ? "Modrinth App"
                     : (launcherType as string) === "curseforge"
@@ -227,7 +293,7 @@ export function Header({
               <span className="mc-chip border-green-500/20 bg-green-500/10 text-green-400">
                 MC {currentInstance.minecraftVersion}
               </span>
-              <span className="mc-chip border-purple-500/20 bg-purple-500/10 text-purple-300">
+              <span className="mc-chip border-border bg-primary/10 text-primary">
                 {currentInstance.loader.type.charAt(0).toUpperCase() +
                   currentInstance.loader.type.slice(1)} {currentInstance.loader.version}
               </span>
@@ -246,21 +312,21 @@ export function Header({
             {showInstanceMenu && (
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setShowInstanceMenu(false)} />
-                <div className="absolute top-full right-0 z-50 mt-2 w-64 rounded-xl border-2 border-purple-500/30 bg-card py-2 shadow-2xl animate-slideInRight">
+                <div className="absolute top-full right-0 z-50 mt-2 w-64 rounded-lg border border-primary/30 bg-card py-2 shadow-lg animate-slideInRight">
                   <button
                     onClick={() => {
                       setShowInstanceMenu(false);
                       onOpenInstance?.();
                     }}
-                    className="flex w-full items-center gap-3 px-4 py-3 text-left transition-all hover:bg-purple-500/10"
+                    className="flex w-full items-center gap-3 px-4 py-3 text-left transition-all hover:bg-primary/10"
                   >
-                    <Folder className="h-5 w-5 text-purple-400 transition-transform group-hover:scale-110" />
+                    <Folder className="h-5 w-5 text-primary transition-transform " />
                     <div>
                       <div className="font-semibold text-foreground">Open Instance</div>
                       <div className="text-xs text-muted-foreground">Load a different instance</div>
                     </div>
                   </button>
-                  <div className="mx-2 my-1 h-px bg-purple-500/20" />
+                  <div className="mx-2 my-1 h-px bg-primary/20" />
                   <button
                     onClick={() => {
                       setShowInstanceMenu(false);
@@ -268,7 +334,7 @@ export function Header({
                     }}
                     className="flex w-full items-center gap-3 px-4 py-3 text-left transition-all hover:bg-destructive/10"
                   >
-                    <FolderX className="h-5 w-5 text-destructive transition-transform group-hover:scale-110" />
+                    <FolderX className="h-5 w-5 text-destructive transition-transform " />
                     <div>
                       <div className="font-semibold text-destructive">Close Instance</div>
                       <div className="text-xs text-muted-foreground">Return to main menu</div>
@@ -286,7 +352,7 @@ export function Header({
               {isRunning ? (
                 <button
                   onClick={handleStop}
-                  className="rounded-xl bg-red-500/10 px-4 py-2 text-sm font-semibold text-red-400 shadow-lg transition-all hover:scale-[1.02] hover:bg-red-500/20 hover:shadow-red-500/20"
+                  className="rounded-lg bg-red-500/10 px-4 py-2 text-sm font-semibold text-red-400 shadow-lg transition-all hover:bg-red-500/20 "
                   title="Stop Minecraft"
                 >
                   <span className="flex items-center gap-2">
@@ -298,12 +364,12 @@ export function Header({
                 <button
                   onClick={handleLaunch}
                   disabled={isLaunching}
-                  className={`rounded-xl border px-4 py-2 text-sm font-semibold shadow-lg transition-all ${
+                  className={`rounded-lg border px-4 py-2 text-sm font-semibold shadow-lg transition-all ${
                     launchError
                       ? "border-red-500/30 bg-red-500/10 text-red-400"
                       : isLaunching
                         ? "cursor-not-allowed border-green-500/10 bg-green-500/5 text-green-500/50"
-                        : "border-green-500/20 bg-green-500/10 text-green-400 hover:scale-[1.02] hover:bg-green-500/20 hover:shadow-green-500/20"
+                        : "border-green-500/20 bg-green-500/10 text-green-400 hover:bg-green-500/20 "
                   }`}
                   title="Launch Minecraft"
                 >
@@ -323,7 +389,7 @@ export function Header({
                   <Info className="h-3.5 w-3.5" />
                 </button>
                 <div className="pointer-events-none absolute right-0 top-full mt-2 z-50 w-80 opacity-0 transition-opacity group-hover/info:opacity-100">
-                  <div className="rounded-xl border border-blue-500/30 bg-card p-3 text-xs leading-relaxed text-muted-foreground shadow-2xl">
+                  <div className="rounded-lg border border-blue-500/30 bg-card p-3 text-xs leading-relaxed text-muted-foreground shadow-lg">
                     <p className="mb-1 font-semibold text-blue-400">Good to know</p>
                     <p>
                       To play through MCED for the first time, the instance must have been <strong className="text-foreground">launched at least once via your launcher</strong> so that the version files are present.
@@ -338,7 +404,7 @@ export function Header({
               {(hasLogs || isRunning) && (
                 <button
                   onClick={() => setShowConsole(true)}
-                  className="rounded-xl border border-purple-500/20 bg-purple-500/10 p-2 text-purple-400 transition-all hover:scale-[1.02] hover:bg-purple-500/20"
+                  className="rounded-lg border border-border bg-primary/10 p-2 text-primary transition-all hover:bg-primary/20"
                   title="Open Game Console"
                 >
                   <Terminal className="h-4 w-4" />
@@ -358,7 +424,7 @@ export function Header({
           >
             <SearchIcon className="h-4 w-4" />
             Search
-            <kbd className="rounded-md border border-purple-500/30 bg-background/50 px-2 py-0.5 text-[10px] text-muted-foreground">
+            <kbd className="rounded-md border border-primary/30 bg-background/50 px-2 py-0.5 text-[10px] text-muted-foreground">
               Ctrl+F
             </kbd>
           </button>
@@ -366,7 +432,7 @@ export function Header({
           <div className="h-6 w-px bg-primary/20 self-center mx-1" />
 
           {/* Permanent utility buttons */}
-          <div className="flex items-center gap-0.5 bg-secondary/60 rounded-xl p-1 border border-border/50">
+          <div className="flex items-center gap-0.5 bg-secondary/60 rounded-lg p-1 border border-border/50">
             {onStatsClick && (
               <button onClick={() => onStatsClick()} className="mc-button-ghost h-8 w-8 p-0" title="Statistics">
                 <BarChart3 className="h-4 w-4" />
@@ -379,7 +445,7 @@ export function Header({
             )}
             <button
               onClick={() => setViewMode(viewMode === "remote" ? "mods" : "remote")}
-              className={`relative h-8 w-8 rounded-lg transition-all hover:scale-[1.03] ${
+              className={`relative h-8 w-8 rounded-lg transition-all ${
                 viewMode === "remote" ? "bg-green-500/15 text-green-400" : "text-muted-foreground hover:bg-primary/10 hover:text-foreground"
               }`}
               title="Remote Config (MCED-Remote)"
@@ -395,30 +461,10 @@ export function Header({
           </div>
 
           {/* Tools dropdown */}
+          <ProblemsBadge />
           <ToolsMenu
             hasInstance={!!currentInstance}
-            onTool={(id) => {
-              switch (id) {
-                case "configTemplates": setShowConfigTemplates(true); break;
-                case "bulkReplace": setShowBulkReplace(true); break;
-                case "configReset": setShowConfigReset(true); break;
-                case "configValidator": setShowConfigValidator(true); break;
-                case "configSync": setShowConfigSync(true); break;
-                case "localRemoteDiff": setShowLocalRemoteDiff(true); break;
-                case "jvmOptimizer": setShowJvmOptimizer(true); break;
-                case "modNotes": setShowModNotes(true); break;
-                case "perfQuickApply": setShowPerfQuickApply(true); break;
-                case "crashAnalyzer": setShowCrashAnalyzer(true); break;
-                case "startupLog": setShowStartupLog(true); break;
-                case "instanceDiff": setShowInstanceDiff(true); break;
-                case "dependencyGraph": setShowDependencyGraph(true); break;
-                case "backups": setShowBackups(true); break;
-                case "modInstaller": setShowModInstaller(true); break;
-                case "changelogFeed": setShowChangelogFeed(true); break;
-                case "modUpdateChecker": setShowModUpdateChecker(true); break;
-                case "exportModpack": handleExportModpack(); break;
-              }
-            }}
+            onTool={openTool}
           />
         </div>
       </div>
@@ -435,6 +481,15 @@ export function Header({
       {showConfigTemplates && <ConfigTemplates onClose={() => setShowConfigTemplates(false)} />}
       {showBulkReplace && <BulkConfigReplace onClose={() => setShowBulkReplace(false)} />}
       {showConfigReset && <ConfigReset onClose={() => setShowConfigReset(false)} />}
+      {showConfigPatch && <ConfigPatch onClose={() => setShowConfigPatch(false)} />}
+      {showLeftover && <LeftoverConfigs onClose={() => setShowLeftover(false)} />}
+      {showRecs && <RecommendationsManager onClose={() => setShowRecs(false)} />}
+      {showRecent && <RecentChanges onClose={() => setShowRecent(false)} />}
+      {showProfiles && <Profiles onClose={() => setShowProfiles(false)} />}
+      {showPinned && <PinnedOverview onClose={() => setShowPinned(false)} />}
+      {showPackChanges && <PackChanges onClose={() => setShowPackChanges(false)} />}
+      {showPackValidator && <PackValidator onClose={() => setShowPackValidator(false)} />}
+      {showUpdateAssistant && <UpdateAssistant onClose={() => setShowUpdateAssistant(false)} />}
       {showJvmOptimizer && <JvmOptimizer onClose={() => setShowJvmOptimizer(false)} />}
       {showConfigSync && <ConfigSync onClose={() => setShowConfigSync(false)} />}
       {showModNotes && <ModNotes onClose={() => setShowModNotes(false)} />}

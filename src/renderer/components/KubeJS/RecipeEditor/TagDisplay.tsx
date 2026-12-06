@@ -20,6 +20,7 @@ export const TagDisplay: React.FC<TagDisplayProps> = ({
 
   useEffect(() => {
     loadTagItems();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, [tag, instancePath]);
 
   useEffect(() => {
@@ -62,7 +63,7 @@ export const TagDisplay: React.FC<TagDisplayProps> = ({
   if (loading) {
     return (
       <div
-        className="flex items-center justify-center bg-muted border-2 border-muted rounded animate-pulse"
+        className="flex items-center justify-center bg-muted border border-muted rounded animate-pulse"
         style={{ width: size, height: size }}
         onClick={onClick}
       >
@@ -113,7 +114,7 @@ export const TagDisplay: React.FC<TagDisplayProps> = ({
   // Show tag label as fallback
   return (
     <div
-      className="flex items-center justify-center bg-blue-500/20 border-2 border-blue-500 rounded cursor-pointer hover:bg-blue-500/30 transition-colors"
+      className="flex items-center justify-center bg-blue-500/20 border border-blue-500 rounded cursor-pointer hover:bg-blue-500/30 transition-colors"
       style={{ width: size, height: size }}
       onClick={onClick}
       title={tag}

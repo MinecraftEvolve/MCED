@@ -20,39 +20,58 @@ export const CodePreview: React.FC<CodePreviewProps> = ({
     setTimeout(() => setCopied(false), 2000);
   };
 
+  // Single-pass tokenizer. Every piece of source text is HTML-escaped before it is wrapped in a
+  // span, so untrusted content (item names from mod jars, user input) can never inject markup.
+  const escapeHtml = (t: string) =>
+    t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
   const highlightCode = (text: string, lang: string) => {
+    const span = (cls: string, t: string) => `<span class="${cls}">${escapeHtml(t)}</span>`;
     if (lang === "javascript") {
-      return text
-        .replace(
-          /(ServerEvents\.|event\.|Item\.|Ingredient\.)/g,
-          '<span class="text-blue-400">$1</span>'
-        )
-        .replace(
-          /\b(const|let|var|function|return|if|else|for|while|of)\b/g,
-          '<span class="text-purple-400">$1</span>'
-        )
-        .replace(
-          /\b(recipes|shaped|shapeless|smelting|blasting|smoking)\b/g,
-          '<span class="text-green-400">$1</span>'
-        )
-        .replace(/'([^']*)'/g, "<span class=\"text-yellow-400\">'$1'</span>")
-        .replace(/"([^"]*)"/g, '<span class="text-yellow-400">"$1"</span>')
-        .replace(/\b(\d+)\b/g, '<span class="text-orange-400">$1</span>')
-        .replace(/(\/\/.*$)/gm, '<span class="text-muted-foreground">$1</span>')
-        .replace(/\/\*[\s\S]*?\*\//g, '<span class="text-muted-foreground">$&</span>');
+      const re =
+        /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|\b(const|let|var|function|return|if|else|for|while|of)\b|\b(recipes|shaped|shapeless|smelting|blasting|smoking)\b|(ServerEvents\.|event\.|Item\.|Ingredient\.)|\b(\d+)\b/g;
+      let out = "";
+      let last = 0;
+      for (const m of text.matchAll(re)) {
+        out += escapeHtml(text.slice(last, m.index));
+        const cls = m[1]
+          ? "text-muted-foreground"
+          : m[2]
+            ? "text-yellow-400"
+            : m[3]
+              ? "text-primary"
+              : m[4]
+                ? "text-green-400"
+                : m[5]
+                  ? "text-blue-400"
+                  : "text-orange-400";
+        out += span(cls, m[0]);
+        last = m.index! + m[0].length;
+      }
+      return out + escapeHtml(text.slice(last));
     } else if (lang === "json") {
-      return text
-        .replace(/"([^"]+)":/g, '<span class="text-blue-400">"$1"</span>:')
-        .replace(/: "([^"]*)"/g, ': <span class="text-yellow-400">"$1"</span>')
-        .replace(/: (\d+)/g, ': <span class="text-orange-400">$1</span>')
-        .replace(/: (true|false|null)/g, ': <span class="text-purple-400">$1</span>');
+      const re = /("(?:[^"\\\n]|\\.)*")(\s*:)?|\b(true|false|null)\b|(-?\b\d+(?:\.\d+)?\b)/g;
+      let out = "";
+      let last = 0;
+      for (const m of text.matchAll(re)) {
+        out += escapeHtml(text.slice(last, m.index));
+        if (m[1]) {
+          out += span(m[2] ? "text-blue-400" : "text-yellow-400", m[1]) + escapeHtml(m[2] ?? "");
+        } else if (m[3]) {
+          out += span("text-primary", m[3]);
+        } else {
+          out += span("text-orange-400", m[4]);
+        }
+        last = m.index! + m[0].length;
+      }
+      return out + escapeHtml(text.slice(last));
     }
-    return text;
+    return escapeHtml(text);
   };
 
   return (
-    <div className="bg-background rounded-lg border border-primary/20 overflow-hidden">
-      <div className="flex items-center justify-between px-4 py-2 bg-muted border-b border-primary/20">
+    <div className="bg-background rounded-lg border border-border overflow-hidden">
+      <div className="flex items-center justify-between px-4 py-2 bg-muted border-b border-border">
         <div className="flex items-center gap-2 text-foreground">
           <Code className="w-4 h-4" />
           <span className="text-sm font-medium">{title}</span>

@@ -63,14 +63,14 @@ export function InstanceDiff({ onClose }: { onClose?: () => void }) {
   }
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={close}>
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 " onClick={close}>
       <div
-        className="mx-4 flex max-h-[85vh] w-full max-w-2xl flex-col rounded-2xl border border-primary/30 bg-card shadow-2xl"
+        className="mx-4 flex max-h-[85vh] w-full max-w-2xl flex-col rounded-lg border border-primary/30 bg-card shadow-lg"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-primary/15 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <div className="flex items-center gap-2.5">
-            <div className="rounded-lg border border-primary/20 bg-primary/10 p-1.5">
+            <div className="rounded-lg border border-border bg-primary/10 p-1.5">
               <GitCompare className="h-4 w-4 text-primary" />
             </div>
             <div>
@@ -83,16 +83,16 @@ export function InstanceDiff({ onClose }: { onClose?: () => void }) {
           </button>
         </div>
 
-        <div className="space-y-3 border-b border-primary/10 px-5 py-4">
+        <div className="space-y-3 border-b border-border px-5 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex-1 truncate rounded-xl border border-primary/20 bg-background/60 px-3 py-2 text-sm text-muted-foreground opacity-70">
+            <div className="flex-1 truncate rounded-lg border border-border bg-background/60 px-3 py-2 text-sm text-muted-foreground opacity-70">
               {nameA || currentInstance?.path || "No instance open"}
             </div>
             <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" />
             <div className="relative flex-1">
               {otherRecent.length > 0 && !pathB ? (
                 <select
-                  className="w-full cursor-pointer appearance-none rounded-xl border border-primary/20 bg-background/60 px-3 py-2 text-sm text-foreground outline-none transition-colors duration-200 focus:border-primary"
+                  className="w-full cursor-pointer appearance-none rounded-lg border border-border bg-background/60 px-3 py-2 text-sm text-foreground outline-none transition-colors duration-200 focus:border-primary"
                   value={pathB}
                   onChange={(e) => {
                     const r = otherRecent.find((x) => x.path === e.target.value);
@@ -108,7 +108,7 @@ export function InstanceDiff({ onClose }: { onClose?: () => void }) {
                   ))}
                 </select>
               ) : (
-                <div className="truncate rounded-xl border border-primary/20 bg-background/60 px-3 py-2 text-sm text-muted-foreground">
+                <div className="truncate rounded-lg border border-border bg-background/60 px-3 py-2 text-sm text-muted-foreground">
                   {nameB || "No instance selected"}
                 </div>
               )}
@@ -137,15 +137,15 @@ export function InstanceDiff({ onClose }: { onClose?: () => void }) {
         {diff && (
           <div className="space-y-4 p-5">
             <div className="grid grid-cols-3 gap-3 text-xs">
-              <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3 text-emerald-400">
+              <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/10 p-3 text-emerald-400">
                 <div className="text-[10px] uppercase tracking-wide text-emerald-300/80">Added</div>
                 <div className="mt-1 text-lg font-bold">{summary?.added ?? 0}</div>
               </div>
-              <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-red-400">
+              <div className="rounded-lg border border-red-500/20 bg-red-500/10 p-3 text-red-400">
                 <div className="text-[10px] uppercase tracking-wide text-red-300/80">Removed</div>
                 <div className="mt-1 text-lg font-bold">{summary?.removed ?? 0}</div>
               </div>
-              <div className="rounded-xl border border-primary/20 bg-primary/10 p-3 text-primary">
+              <div className="rounded-lg border border-border bg-primary/10 p-3 text-primary">
                 <div className="text-[10px] uppercase tracking-wide text-primary/80">Shared</div>
                 <div className="mt-1 text-lg font-bold">{summary?.shared ?? 0}</div>
               </div>
@@ -153,7 +153,7 @@ export function InstanceDiff({ onClose }: { onClose?: () => void }) {
 
             <div className="grid gap-3 md:grid-cols-3">
               {diff.added.length > 0 && (
-                <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3">
+                <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3">
                   <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-emerald-400">Added</p>
                   <ul className="space-y-1 text-xs text-foreground">
                     {diff.added.map((item) => (
@@ -164,7 +164,7 @@ export function InstanceDiff({ onClose }: { onClose?: () => void }) {
               )}
 
               {diff.removed.length > 0 && (
-                <div className="rounded-xl border border-red-500/20 bg-red-500/5 p-3">
+                <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-3">
                   <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-red-400">Removed</p>
                   <ul className="space-y-1 text-xs text-foreground">
                     {diff.removed.map((item) => (
@@ -175,7 +175,7 @@ export function InstanceDiff({ onClose }: { onClose?: () => void }) {
               )}
 
               {diff.shared.length > 0 && (
-                <div className="rounded-xl border border-primary/20 bg-primary/5 p-3">
+                <div className="rounded-lg border border-border bg-primary/5 p-3">
                   <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-primary">Shared</p>
                   <ul className="space-y-1 text-xs text-foreground">
                     {diff.shared.map((item) => (

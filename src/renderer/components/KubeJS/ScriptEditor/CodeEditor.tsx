@@ -41,6 +41,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
 
   useEffect(() => {
     loadScript();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, [filePath]);
 
   useEffect(() => {

@@ -1,8 +1,8 @@
-import React, { useState } from "react";
-import { Package, Plus, X } from "lucide-react";
+import React,{ useState } from "react";
+import { Package,Plus,X } from "lucide-react";
 import { ItemPicker } from "../ItemPicker/ItemPicker";
 import { TagCycler } from "./TagCycler";
-import { notifySuccess, notifyError, notifyWarning, notifyInfo } from "../../../utils/notify";
+import { notifyWarning } from "../../../utils/notify";
 
 interface Item {
   id: string;
@@ -175,13 +175,13 @@ export const CraftingShapedEditor: React.FC<CraftingShapedEditorProps> = ({
         {/* Crafting Grid */}
         <div>
           <h3 className="text-sm font-medium text-foreground mb-3">Crafting Pattern</h3>
-          <div className="inline-block bg-muted/50 border border-primary/20 rounded-lg p-4">
+          <div className="inline-block bg-muted/50 border border-border rounded-lg p-4">
             <div className="grid grid-cols-3 gap-2">
               {grid.map((item, index) => (
                 <div
                   key={index}
                   onClick={() => handleSlotClick(index)}
-                  className="relative w-16 h-16 bg-secondary border-2 border-primary/30 rounded cursor-pointer hover:border-primary transition-colors group"
+                  className="relative w-16 h-16 bg-secondary border border-primary/30 rounded cursor-pointer hover:border-primary transition-colors group"
                 >
                   {item ? (
                     <>
@@ -209,7 +209,7 @@ export const CraftingShapedEditor: React.FC<CraftingShapedEditorProps> = ({
                       </button>
                       {/* Tooltip */}
                       <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 hidden group-hover:block z-10 pointer-events-none">
-                        <div className="bg-popover text-popover-foreground text-xs rounded px-2 py-1 whitespace-nowrap shadow-lg border border-primary/20">
+                        <div className="bg-popover text-popover-foreground text-xs rounded px-2 py-1 whitespace-nowrap shadow-lg border border-border">
                           <div className="font-medium">{item.name}</div>
                           <div className="text-muted-foreground">{item.id}</div>
                         </div>
@@ -229,10 +229,10 @@ export const CraftingShapedEditor: React.FC<CraftingShapedEditorProps> = ({
         {/* Output */}
         <div>
           <h3 className="text-sm font-medium text-foreground mb-3">Output</h3>
-          <div className="inline-block bg-muted/50 border border-primary/20 rounded-lg p-4">
+          <div className="inline-block bg-muted/50 border border-border rounded-lg p-4">
             <div
               onClick={handleOutputSlotClick}
-              className="relative w-24 h-24 bg-secondary border-2 border-primary/30 rounded cursor-pointer hover:border-primary transition-colors group"
+              className="relative w-24 h-24 bg-secondary border border-primary/30 rounded cursor-pointer hover:border-primary transition-colors group"
             >
               {output ? (
                 <>
@@ -258,13 +258,13 @@ export const CraftingShapedEditor: React.FC<CraftingShapedEditorProps> = ({
                   </button>
                   {/* Count Badge */}
                   {outputCount > 1 && (
-                    <div className="absolute bottom-1 right-1 bg-background text-foreground text-xs font-bold px-1.5 py-0.5 rounded shadow-lg border border-primary/20">
+                    <div className="absolute bottom-1 right-1 bg-background text-foreground text-xs font-bold px-1.5 py-0.5 rounded shadow-lg border border-border">
                       {outputCount}
                     </div>
                   )}
                   {/* Tooltip */}
                   <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 hidden group-hover:block z-10 pointer-events-none">
-                    <div className="bg-popover text-popover-foreground text-xs rounded px-2 py-1 whitespace-nowrap shadow-lg border border-primary/20">
+                    <div className="bg-popover text-popover-foreground text-xs rounded px-2 py-1 whitespace-nowrap shadow-lg border border-border">
                       <div className="font-medium">{output.name}</div>
                       <div className="text-muted-foreground">{output.id}</div>
                     </div>
@@ -289,7 +289,7 @@ export const CraftingShapedEditor: React.FC<CraftingShapedEditorProps> = ({
                   onChange={(e) =>
                     setOutputCount(Math.max(1, Math.min(64, parseInt(e.target.value) || 1)))
                   }
-                  className="w-20 px-2 py-1 bg-secondary border border-primary/20 rounded text-sm text-foreground focus:outline-none focus:border-primary"
+                  className="w-20 px-2 py-1 bg-secondary border border-border rounded text-sm text-foreground focus:outline-none focus:border-primary"
                 />
               </div>
             )}
@@ -298,14 +298,14 @@ export const CraftingShapedEditor: React.FC<CraftingShapedEditorProps> = ({
       </div>
 
       {/* Actions */}
-      <div className="flex items-center justify-end gap-3 pt-4 border-t border-primary/20">
+      <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
         <button
           onClick={() => {
             setGrid(Array(9).fill(null));
             setOutput(null);
             setOutputCount(1);
           }}
-          className="px-4 py-2 bg-secondary hover:bg-secondary/80 border border-primary/20 rounded text-sm text-foreground transition-colors"
+          className="px-4 py-2 bg-secondary hover:bg-secondary/80 border border-border rounded text-sm text-foreground transition-colors"
         >
           Clear
         </button>
@@ -320,12 +320,12 @@ export const CraftingShapedEditor: React.FC<CraftingShapedEditorProps> = ({
 
       {/* Code Preview */}
       {output && pattern.some((row) => row.some((item) => item !== null)) && (
-        <div className="bg-muted/30 border border-primary/20 rounded-lg p-4">
+        <div className="bg-muted/30 border border-border rounded-lg p-4">
           <h3 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-2">
             <span className="text-primary">{"</>"}</span>
             Generated Code
           </h3>
-          <pre className="text-xs font-mono text-foreground bg-background/50 p-3 rounded border border-primary/20 overflow-x-auto">
+          <pre className="text-xs font-mono text-foreground bg-background/50 p-3 rounded border border-border overflow-x-auto">
             {`event.shaped('${output.id}'${outputCount > 1 ? ` * ${outputCount}` : ""}, [
 ${pattern.map((row) => `  '${row.map((item) => (item ? itemToKey[item.id] : " ")).join("")}'`).join(",\n")}
 ], {

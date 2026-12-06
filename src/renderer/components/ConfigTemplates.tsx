@@ -141,7 +141,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 const CATEGORY_COLORS: Record<string, string> = {
   performance: "bg-green-500/15 text-green-400 border-green-500/25",
   "vanilla+": "bg-blue-500/15 text-blue-400 border-blue-500/25",
-  server: "bg-purple-500/15 text-purple-400 border-purple-500/25",
+  server: "bg-primary/15 text-primary border-primary/25",
   visual: "bg-orange-500/15 text-orange-400 border-orange-500/25",
 };
 
@@ -163,11 +163,11 @@ export function ConfigTemplates({ onClose }: Props) {
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
-      <div className="w-full max-w-3xl mx-4 bg-card rounded-2xl border border-primary/30 shadow-2xl flex max-h-[85vh]" onClick={e => e.stopPropagation()}>
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 " onClick={onClose}>
+      <div className="w-full max-w-3xl mx-4 bg-card rounded-lg border border-primary/30 shadow-lg flex max-h-[85vh]" onClick={e => e.stopPropagation()}>
         {/* Left: template list */}
-        <div className="w-72 shrink-0 flex flex-col border-r border-primary/15">
-          <div className="flex items-center justify-between px-4 py-3.5 border-b border-primary/15">
+        <div className="w-72 shrink-0 flex flex-col border-r border-border">
+          <div className="flex items-center justify-between px-4 py-3.5 border-b border-border">
             <div className="flex items-center gap-2">
               <Wand2 className="w-4 h-4 text-primary" />
               <span className="font-semibold text-sm">Config Templates</span>
@@ -176,7 +176,7 @@ export function ConfigTemplates({ onClose }: Props) {
           </div>
 
           {/* Category filter */}
-          <div className="flex flex-wrap gap-1.5 px-3 py-2.5 border-b border-primary/10">
+          <div className="flex flex-wrap gap-1.5 px-3 py-2.5 border-b border-border">
             {["all", "performance", "vanilla+", "visual", "server"].map(cat => (
               <button
                 key={cat}
@@ -184,7 +184,7 @@ export function ConfigTemplates({ onClose }: Props) {
                 className={`text-[11px] px-2 py-0.5 rounded-full border transition-colors font-medium ${
                   categoryFilter === cat
                     ? "bg-primary/20 border-primary/40 text-primary"
-                    : "border-primary/15 text-muted-foreground hover:border-primary/30"
+                    : "border-border text-muted-foreground hover:border-primary/30"
                 }`}
               >
                 {cat === "all" ? "All" : CATEGORY_LABELS[cat]}
@@ -217,7 +217,7 @@ export function ConfigTemplates({ onClose }: Props) {
         <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
           {selected ? (
             <>
-              <div className="px-5 py-4 border-b border-primary/15">
+              <div className="px-5 py-4 border-b border-border">
                 <div className="flex items-start gap-3">
                   <div className="flex-1 min-w-0">
                     <h2 className="font-semibold text-sm">{selected.name}</h2>
@@ -256,7 +256,7 @@ export function ConfigTemplates({ onClose }: Props) {
 
               <div className="flex-1 overflow-y-auto p-5 space-y-2">
                 {selected.entries.map(e => (
-                  <div key={e.key} className="flex items-start gap-3 px-3 py-2.5 rounded-xl border border-primary/15 bg-card/60">
+                  <div key={e.key} className="flex items-start gap-3 px-3 py-2.5 rounded-lg border border-border bg-card/60">
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-mono font-medium">{e.key}</p>
                       <p className="text-[10px] text-muted-foreground opacity-60 mt-0.5">{e.description}</p>

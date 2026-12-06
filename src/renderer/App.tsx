@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState,useEffect,useRef,useCallback } from "react";
 import { useAppStore } from "./store";
 import { useSettingsStore } from "./store/settingsStore";
 import { useStatsStore } from "./store/statsStore";
@@ -7,7 +7,7 @@ import { useChangeTrackingStore } from "./store/changeTrackingStore";
 import { NotificationProvider } from "./components/common/Notifications";
 import { CommandPalette } from "./components/CommandPalette";
 import { ProfileManager } from "./components/ProfileManager";
-import { Loader2, Settings as SettingsIcon, FolderOpen, Play, Clock, CheckCircle, XCircle, Server } from "lucide-react";
+import { Loader2,Settings as SettingsIcon,FolderOpen,Play,Clock,CheckCircle,XCircle,Server } from "lucide-react";
 import { Header } from "./components/Header";
 import { Sidebar } from "./components/Sidebar";
 import { MainPanel } from "./components/MainPanel";
@@ -18,6 +18,7 @@ import { UpdateNotification } from "./components/UpdateNotification";
 import { StatsModal } from "./components/StatsModal";
 import { ChangelogViewer } from "./components/ChangelogViewer";
 import { LauncherIcon } from "./components/LauncherIcon";
+import { requestGoto } from "./services/gotoSetting";
 import { smartSearchService } from "./services/SmartSearchService";
 import { configService } from "./services/ConfigService";
 import { updateCheckerService } from "./services/UpdateCheckerService";
@@ -26,28 +27,59 @@ import curseForgeAPI from "./services/api/CurseForgeAPI";
 import { ModInfo } from "../shared/types/mod.types";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
 
+const SERVER_FILES_MOD_ID = "__server_files__";
+const SERVER_ICON =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.8"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><circle cx="7" cy="7.5" r=".6"/><circle cx="7" cy="16.5" r=".6"/></svg>'
+  );
+
+const OTHER_CONFIGS_MOD_ID = "__other_configs__";
+
 async function associateConfigsWithMods(
   mods: ModInfo[],
   instancePath: string,
   defaultConfigsFolder?: string,
-  serverConfigFolder?: string
+  serverConfigFolder?: string,
+  configFolder?: string
 ): Promise<ModInfo[]> {
   try {
-    const modsWithConfigs = await Promise.all(
-      mods.map(async (mod) => {
-        try {
-          const configFiles = await configService.loadModConfigs(
-            instancePath,
-            mod.modId,
-            defaultConfigsFolder,
-            serverConfigFolder
-          );
-          return { ...mod, configFiles };
-        } catch (error) {
-          return mod;
-        }
-      })
+    // One scan of the config folders; every file goes to its best-matching mod.
+    const { byMod, other } = await configService.loadInstanceConfigs(
+      instancePath,
+      mods.map((m) => m.modId),
+      { configFolder, defaultConfigsFolder, serverConfigFolder }
     );
+    const modsWithConfigs: ModInfo[] = mods.map((mod) => ({
+      ...mod,
+      configFiles: byMod.get(mod.modId) ?? [],
+    }));
+    if (other.length > 0) {
+      modsWithConfigs.push({
+        modId: OTHER_CONFIGS_MOD_ID,
+        name: "Other Configs",
+        version: "",
+        description: "Config files that don't belong to a detected mod",
+        jarPath: "",
+        loader: "forge",
+        icon: SERVER_ICON,
+        configFiles: other,
+      } as ModInfo);
+    }
+    // Synthetic entry for root-level server files (server.properties, bukkit.yml, ...)
+    const serverFiles = await configService.loadServerFiles(instancePath);
+    if (serverFiles.length > 0) {
+      modsWithConfigs.push({
+        modId: SERVER_FILES_MOD_ID,
+        name: "Server Files",
+        version: "",
+        description: "server.properties and other files from the server root",
+        jarPath: "",
+        loader: "forge",
+        icon: SERVER_ICON,
+        configFiles: serverFiles,
+      } as ModInfo);
+    }
     return modsWithConfigs;
   } catch (error) {
     return mods;
@@ -114,12 +146,14 @@ function App() {
     setLauncherType,
     viewMode,
     setViewMode,
+    setSelectedMod,
+    hasUnsavedChanges,
   } = useAppStore();
   const { settings } = useSettingsStore();
   const { changes } = useChangeTrackingStore();
   const { startSession, endSession } = useStatsStore();
   const { startSession: startChangelogSession } = useChangelogStore();
-  const [error, setError] = useState<string | null>(null);
+  const [, setError] = useState<string | null>(null);
   const [launchingPath, setLaunchingPath] = useState<string | null>(null);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -255,7 +289,8 @@ function App() {
         modsList,
         instanceInfo.path,
         instanceInfo.defaultConfigsFolder,
-        instanceInfo.serverConfigFolder
+        instanceInfo.serverConfigFolder,
+        instanceInfo.configFolder
       );
       setMods(modsWithConfigs);
       // Notify main process for MCP server access
@@ -300,7 +335,20 @@ function App() {
     }
   };
 
+  // closing the window with unsaved edits asks first (the main process shows the dialog)
+  useEffect(() => {
+    if (!hasUnsavedChanges) return;
+    const guard = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", guard);
+    return () => window.removeEventListener("beforeunload", guard);
+  }, [hasUnsavedChanges]);
+
   const handleCloseInstance = () => {
+    if (useAppStore.getState().hasUnsavedChanges && !window.confirm("You have unsaved changes. Close the instance and discard them?")) return;
+    useAppStore.getState().setHasUnsavedChanges(false);
     // End tracking sessions
     endSession();
 
@@ -327,7 +375,8 @@ function App() {
         modsList,
         currentInstance.path,
         currentInstance.defaultConfigsFolder,
-        currentInstance.serverConfigFolder
+        currentInstance.serverConfigFolder,
+        currentInstance.configFolder
       );
 
       setMods(modsWithConfigs);
@@ -354,6 +403,7 @@ function App() {
   // Set reloadMods in store
   useEffect(() => {
     useAppStore.setState({ reloadMods: handleReloadMods });
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, [currentInstance, settings.discordRpcEnabled, settings.curseForgeApiKey]);
 
   useKeyboardShortcuts({
@@ -429,9 +479,9 @@ function App() {
 
   // Loading overlay (doesn't block window interaction)
   const LoadingOverlay = isLoading ? (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 pointer-events-none animate-fadeIn">
-      <div className="bg-card/90 backdrop-blur-xl p-10 rounded-3xl shadow-2xl flex flex-col items-center pointer-events-auto border-2 border-purple-500/30 animate-slideInRight">
-        <Loader2 className="w-20 h-20 text-purple-500 animate-spin mb-6" />
+    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 pointer-events-none animate-fadeIn">
+      <div className="bg-card/90 p-10 rounded-lg shadow-lg flex flex-col items-center pointer-events-auto border border-primary/30 animate-slideInRight">
+        <Loader2 className="w-20 h-20 text-primary animate-spin mb-6" />
         <p className="text-2xl font-bold text-foreground mb-2">Loading instance...</p>
         <p className="text-sm text-muted-foreground">This may take a moment</p>
       </div>
@@ -471,7 +521,7 @@ function App() {
       <>
         {LoadingOverlay}
         {toast && (
-          <div className={`fixed top-5 left-1/2 -translate-x-1/2 z-[200] flex items-center gap-3 px-5 py-3 rounded-2xl shadow-2xl border backdrop-blur-xl text-sm font-medium animate-fadeIn transition-all ${
+          <div className={`fixed top-5 left-1/2 -translate-x-1/2 z-[200] flex items-center gap-3 px-5 py-3 rounded-lg shadow-lg border text-sm font-medium animate-fadeIn transition-all ${
             toast.type === 'success'
               ? 'bg-green-500/20 border-green-500/40 text-green-300'
               : 'bg-red-500/20 border-red-500/40 text-red-300'
@@ -483,11 +533,11 @@ function App() {
             {toast.message}
           </div>
         )}
-        <div className="flex flex-col items-center justify-center h-screen bg-gradient-to-br from-background via-background to-primary/5 text-foreground relative overflow-hidden">
+        <div className="flex flex-col items-center justify-center h-screen bg-background text-foreground relative overflow-hidden">
           {/* Animated background elements */}
           <div className="absolute inset-0 overflow-hidden pointer-events-none">
             <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl animate-pulse"></div>
-            <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
+            <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
           </div>
 
           {/* Content */}
@@ -497,7 +547,7 @@ function App() {
               <img
                 src="./logo.png"
                 alt="Minecraft Config Editor Desktop"
-                className="w-24 h-24 drop-shadow-2xl group-hover:scale-110 transition-transform duration-300 animate-fadeIn"
+                className="w-24 h-24 drop-shadow-2xl transition-transform duration-300 animate-fadeIn"
               />
             </div>
 
@@ -516,17 +566,17 @@ function App() {
                   e.preventDefault();
                   handleOpenInstance();
                 }}
-                className="w-full px-6 py-4 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-bold text-base
-                         transition-all duration-200 transform hover:scale-[1.02] flex items-center justify-center gap-2 shadow-lg hover:shadow-xl group"
+                className="w-full px-6 py-4 bg-primary hover:bg-primary text-white rounded-lg font-bold text-base
+                         transition-all duration-200 transform flex items-center justify-center gap-2 shadow-lg hover:shadow-lg group"
               >
-                <FolderOpen size={20} className="group-hover:scale-110 transition-transform" />
+                <FolderOpen size={20} className="transition-transform" />
                 <span>Open Instance</span>
               </button>
 
               <button
                 onClick={() => setViewMode("remote")}
-                className="w-full px-6 py-3 bg-green-600/20 hover:bg-green-600/30 text-green-400 rounded-xl font-semibold text-sm
-                         transition-all duration-200 transform hover:scale-[1.02] flex items-center justify-center gap-2 border border-green-500/30 hover:border-green-500/50"
+                className="w-full px-6 py-3 bg-green-600/20 hover:bg-green-600/30 text-green-400 rounded-lg font-semibold text-sm
+                         transition-all duration-200 transform flex items-center justify-center gap-2 border border-green-500/30 hover:border-green-500/50"
               >
                 <Server size={18} />
                 <span>Remote Config</span>
@@ -535,7 +585,7 @@ function App() {
               {recentInstances && recentInstances.length > 0 && (
                 <div className="mt-4">
                   <h3 className="text-xs font-semibold text-muted-foreground mb-3 px-2 flex items-center gap-2">
-                    <div className="w-1 h-3 bg-purple-500 rounded-full"></div>
+                    <div className="w-1 h-3 bg-primary rounded-full"></div>
                     Recent Instances
                   </h3>
                   <div className="space-y-2">
@@ -557,8 +607,8 @@ function App() {
                               e.stopPropagation();
                               handleOpenInstance(instancePath);
                             }}
-                            className="w-full px-4 py-3 bg-card/50 backdrop-blur-sm hover:bg-purple-900/30 rounded-xl text-left
-                                     transition-all duration-200 border-2 border-purple-500/20 hover:border-purple-500/50 group overflow-hidden hover:shadow-lg transform hover:scale-[1.01]"
+                            className="w-full px-4 py-3 bg-card/50 hover:bg-primary/30 rounded-lg text-left
+                                     transition-all duration-200 border border-border hover:border-primary/50 group overflow-hidden hover:shadow-lg transform "
                           >
                             <div className="flex items-center justify-between gap-2 pr-8">
                               <div className="font-semibold text-foreground group-hover:text-primary transition-colors text-sm">
@@ -575,7 +625,7 @@ function App() {
                                   <span className="px-2 py-0.5 bg-green-500/10 text-green-400 rounded-md text-xs font-semibold border border-green-500/30">
                                     MC {instance.minecraftVersion}
                                   </span>
-                                  <span className="px-2 py-0.5 bg-purple-500/10 text-purple-400 rounded-md text-xs font-semibold border border-purple-500/30">
+                                  <span className="px-2 py-0.5 bg-primary/10 text-primary rounded-md text-xs font-semibold border border-primary/30">
                                     {instance.loader}
                                   </span>
                                 </div>
@@ -600,7 +650,7 @@ function App() {
                               );
                             }}
                             disabled={!!launchingPath}
-                            className="absolute top-1/2 right-3 -translate-y-1/2 p-1.5 bg-green-500/20 hover:bg-green-500/40 text-green-400 rounded-lg opacity-0 group-hover/card:opacity-100 transition-all border border-green-500/30 hover:scale-110 disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="absolute top-1/2 right-3 -translate-y-1/2 p-1.5 bg-green-500/20 hover:bg-green-500/40 text-green-400 rounded-lg opacity-0 group-hover/card:opacity-100 transition-all border border-green-500/30 disabled:opacity-50 disabled:cursor-not-allowed"
                             title={launchingPath === instancePath ? "Launching…" : "Launch Minecraft"}
                           >
                             {launchingPath === instancePath
@@ -655,8 +705,8 @@ function App() {
           {/* Settings Button */}
           <button
             onClick={() => setShowSettings(true)}
-            className="absolute top-4 right-4 p-3 rounded-xl bg-card/50 backdrop-blur-sm hover:bg-card/80 border-2 border-primary/20
-                     hover:border-primary/50 transition-all duration-200 group shadow-lg hover:shadow-primary/20 transform hover:scale-105"
+            className="absolute top-4 right-4 p-3 rounded-lg bg-card/50 hover:bg-card/80 border border-border
+                     hover:border-primary/50 transition-all duration-200 group shadow-lg transform "
             title="Settings (Ctrl+,)"
           >
             <SettingsIcon size={20} className="group-hover:rotate-90 transition-transform duration-300" />
@@ -687,7 +737,19 @@ function App() {
             onStatsClick={() => setShowStats(true)}
             onChangelogClick={() => setShowChangelog(true)}
           />
-          {showSearch && <SmartSearch isOpen={showSearch} onClose={() => setShowSearch(false)} />}
+          {showSearch && (
+            <SmartSearch
+              isOpen={showSearch}
+              onClose={() => setShowSearch(false)}
+              onSelect={(target) => {
+                const mod = mods.find((m) => m.modId === target.modId);
+                if (!mod) return;
+                requestGoto(target);
+                setSelectedMod(mod);
+                setViewMode("mods");
+              }}
+            />
+          )}
           <div className="flex flex-1 overflow-hidden">
             <Sidebar />
             <MainPanel />

@@ -30,36 +30,36 @@ export function ConfirmDialog({
     switch (type) {
       case "danger":
         return {
-          iconBg: "bg-red-500/10 border-2 border-red-500/20 rounded-2xl",
+          iconBg: "bg-red-500/10 border border-red-500/20 rounded-lg",
           iconColor: "text-red-500",
           titleColor: "text-red-500",
           buttonBg:
-            "bg-gradient-to-br from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 shadow-lg shadow-red-500/20 rounded-xl",
+            "bg-red-600 hover:bg-red-700 rounded-md",
         };
       case "warning":
         return {
-          iconBg: "bg-amber-500/10 border-2 border-amber-500/20 rounded-2xl",
+          iconBg: "bg-amber-500/10 border border-amber-500/20 rounded-lg",
           iconColor: "text-amber-500",
           titleColor: "text-amber-500",
           buttonBg:
-            "bg-gradient-to-br from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 shadow-lg shadow-amber-500/20 rounded-xl",
+            "bg-amber-600 hover:bg-amber-700 rounded-md",
         };
       case "success":
         return {
-          iconBg: "bg-green-500/10 border-2 border-green-500/20 rounded-2xl",
+          iconBg: "bg-green-500/10 border border-green-500/20 rounded-lg",
           iconColor: "text-green-500",
           titleColor: "text-green-500",
           buttonBg:
-            "bg-gradient-to-br from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 shadow-lg shadow-green-500/20 rounded-xl",
+            "bg-green-600 hover:bg-green-700 rounded-md",
         };
       case "info":
       default:
         return {
-          iconBg: "bg-primary/10 border-2 border-primary/20 rounded-2xl",
+          iconBg: "bg-primary/10 border border-border rounded-lg",
           iconColor: "text-primary",
           titleColor: "text-primary",
           buttonBg:
-            "bg-gradient-to-br from-primary to-purple-600 hover:from-purple-600 hover:to-purple-700 shadow-lg shadow-primary/20 rounded-xl",
+            "bg-primary hover:bg-primary/90 rounded-md",
         };
     }
   };
@@ -82,11 +82,11 @@ export function ConfirmDialog({
 
   return (
     <div
-      className="fixed inset-0 bg-black/60 backdrop-blur-md flex items-center justify-center z-[10001] animate-fadeIn"
+      className="fixed inset-0 bg-black/60 flex items-center justify-center z-[10001] animate-fadeIn"
       onClick={onClose}
     >
       <div
-        className="bg-card border-2 border-primary/30 rounded-2xl shadow-2xl p-8 max-w-md w-full mx-4 animate-slideInRight"
+        className="bg-card border border-primary/30 rounded-lg shadow-lg p-8 max-w-md w-full mx-4 animate-slideInRight"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex flex-col items-center text-center">
@@ -100,7 +100,7 @@ export function ConfirmDialog({
           <div className="flex gap-3 w-full">
             <button
               onClick={onClose}
-              className="flex-1 px-5 py-3 bg-secondary text-secondary-foreground rounded-xl hover:bg-secondary/80 transition-all font-semibold border-2 border-border hover:border-primary/30 hover:scale-105"
+              className="flex-1 px-5 py-3 bg-secondary text-secondary-foreground rounded-lg hover:bg-secondary/80 transition-all font-semibold border border-border hover:border-primary/30 "
             >
               {cancelText}
             </button>
@@ -109,7 +109,7 @@ export function ConfirmDialog({
                 onConfirm();
                 onClose();
               }}
-              className={`flex-1 px-5 py-3 text-white transition-all font-semibold hover:scale-105 ${styles.buttonBg}`}
+              className={`flex-1 px-5 py-3 text-white transition-all font-semibold ${styles.buttonBg}`}
             >
               {confirmText}
             </button>
@@ -165,7 +165,7 @@ export function Toast({ isOpen, onClose, message, type = "info", duration = 3000
   return (
     <div className="fixed top-4 right-4 z-[10002] animate-in slide-in-from-top-2 duration-300">
       <div
-        className={`flex items-center gap-3 px-4 py-3 rounded-lg shadow-xl border ${getTypeStyles()} min-w-[300px]`}
+        className={`flex items-center gap-3 px-4 py-3 rounded-lg shadow-lg border ${getTypeStyles()} min-w-[300px]`}
       >
         {getIcon()}
         <span className="flex-1 font-medium">{message}</span>

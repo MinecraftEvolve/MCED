@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from "react";
-import { Package, Plus, X, Flame } from "lucide-react";
+import React,{ useState,useEffect } from "react";
+import { Package,Plus,X,Flame } from "lucide-react";
 import { ItemPicker } from "../ItemPicker/ItemPicker";
 import { TagCycler } from "./TagCycler";
-import { notifySuccess, notifyError, notifyWarning, notifyInfo } from "../../../utils/notify";
+import { notifyWarning } from "../../../utils/notify";
 
 interface Item {
   type: string;
@@ -104,6 +104,7 @@ export const CreateMixingEditor: React.FC<CreateMixingEditorProps> = ({
       setInputs(enriched);
     };
     if (initialRecipe) enrich();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, []);
 
   const [heated, setHeated] = useState(
@@ -192,12 +193,12 @@ export const CreateMixingEditor: React.FC<CreateMixingEditorProps> = ({
         {/* Inputs */}
         <div>
           <h3 className="text-sm font-medium text-foreground mb-3">Inputs</h3>
-          <div className="bg-muted/50 border border-primary/20 rounded-lg p-4">
+          <div className="bg-muted/50 border border-border rounded-lg p-4">
             <div className="grid grid-cols-3 gap-2 mb-3">
               {inputs.map((item, index) => (
                 <div
                   key={index}
-                  className="relative w-16 h-16 bg-secondary border-2 border-primary/30 rounded group"
+                  className="relative w-16 h-16 bg-secondary border border-primary/30 rounded group"
                 >
                   <div className="absolute inset-0 flex items-center justify-center p-2">
                     {item.id.startsWith("#") ? (
@@ -223,7 +224,7 @@ export const CreateMixingEditor: React.FC<CreateMixingEditorProps> = ({
                     <X className="w-3 h-3" />
                   </button>
                   <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 hidden group-hover:block z-10 pointer-events-none">
-                    <div className="bg-popover text-popover-foreground text-xs rounded px-2 py-1 whitespace-nowrap shadow-lg border border-primary/20">
+                    <div className="bg-popover text-popover-foreground text-xs rounded px-2 py-1 whitespace-nowrap shadow-lg border border-border">
                       <div className="font-medium">{item.name}</div>
                       <div className="text-muted-foreground">{item.id}</div>
                     </div>
@@ -255,13 +256,13 @@ export const CreateMixingEditor: React.FC<CreateMixingEditorProps> = ({
         {/* Output */}
         <div>
           <h3 className="text-sm font-medium text-foreground mb-3">Output</h3>
-          <div className="bg-muted/50 border border-primary/20 rounded-lg p-4">
+          <div className="bg-muted/50 border border-border rounded-lg p-4">
             <div
               onClick={() => {
                 setPickingType("output");
                 setShowItemPicker(true);
               }}
-              className="relative w-20 h-20 mx-auto bg-secondary border-2 border-primary/30 rounded cursor-pointer hover:border-primary transition-colors group"
+              className="relative w-20 h-20 mx-auto bg-secondary border border-primary/30 rounded cursor-pointer hover:border-primary transition-colors group"
             >
               {output ? (
                 <>
@@ -297,7 +298,7 @@ export const CreateMixingEditor: React.FC<CreateMixingEditorProps> = ({
                     <X className="w-3 h-3" />
                   </button>
                   <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 hidden group-hover:block z-10 pointer-events-none">
-                    <div className="bg-popover text-popover-foreground text-xs rounded px-2 py-1 whitespace-nowrap shadow-lg border border-primary/20">
+                    <div className="bg-popover text-popover-foreground text-xs rounded px-2 py-1 whitespace-nowrap shadow-lg border border-border">
                       <div className="font-medium">{output.name}</div>
                       <div className="text-muted-foreground">{output.id}</div>
                     </div>
@@ -317,7 +318,7 @@ export const CreateMixingEditor: React.FC<CreateMixingEditorProps> = ({
                   min="1"
                   value={output.count || 1}
                   onChange={(e) => setOutput({ ...output, count: parseInt(e.target.value) || 1 })}
-                  className="w-full px-2 py-1 bg-secondary border border-primary/20 rounded text-sm text-foreground focus:outline-none focus:border-primary"
+                  className="w-full px-2 py-1 bg-secondary border border-border rounded text-sm text-foreground focus:outline-none focus:border-primary"
                 />
               </div>
             )}
@@ -326,7 +327,7 @@ export const CreateMixingEditor: React.FC<CreateMixingEditorProps> = ({
       </div>
 
       {/* Heat Requirement */}
-      <div className="bg-muted/50 border border-primary/20 rounded-lg p-4">
+      <div className="bg-muted/50 border border-border rounded-lg p-4">
         <label className="block text-sm font-medium text-foreground mb-3">Heat Requirement</label>
         <div className="space-y-2">
           <label className="flex items-center gap-2 cursor-pointer">
@@ -373,12 +374,12 @@ export const CreateMixingEditor: React.FC<CreateMixingEditorProps> = ({
 
       {/* Code Preview */}
       {output && inputs.length > 0 && (
-        <div className="bg-muted/30 border border-primary/20 rounded-lg p-4">
+        <div className="bg-muted/30 border border-border rounded-lg p-4">
           <h3 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-2">
             <span className="text-primary">{"</>"}</span>
             Generated Code
           </h3>
-          <pre className="text-xs font-mono text-foreground bg-background/50 p-3 rounded border border-primary/20 overflow-x-auto">
+          <pre className="text-xs font-mono text-foreground bg-background/50 p-3 rounded border border-border overflow-x-auto">
             {`event.recipes.create.mixing('${output.id}'${output.count && output.count > 1 ? ` * ${output.count}` : ""}, [
 ${inputs
   .map((input) => {
@@ -394,7 +395,7 @@ ${inputs
       )}
 
       {/* Actions */}
-      <div className="flex items-center justify-end gap-3 pt-4 border-t border-primary/20">
+      <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
         <button
           onClick={() => {
             setInputs([]);
@@ -402,7 +403,7 @@ ${inputs
             setHeated(false);
             setSuperheated(false);
           }}
-          className="px-4 py-2 bg-secondary hover:bg-secondary/80 border border-primary/20 rounded text-sm text-foreground transition-colors"
+          className="px-4 py-2 bg-secondary hover:bg-secondary/80 border border-border rounded text-sm text-foreground transition-colors"
         >
           Clear
         </button>

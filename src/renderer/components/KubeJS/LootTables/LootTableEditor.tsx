@@ -1,7 +1,7 @@
-import React, { useState } from "react";
-import { Package, Target, Trash2, Plus } from "lucide-react";
+import React,{ useState } from "react";
+import { Trash2,Plus } from "lucide-react";
 import { UnifiedSelector } from "../RecipeEditor/UnifiedSelector";
-import { notifySuccess, notifyError, notifyWarning, notifyInfo } from "../../../utils/notify";
+import { notifyError,notifyInfo } from "../../../utils/notify";
 
 interface LootPool {
   id: string;
@@ -161,7 +161,7 @@ export const LootTableEditor: React.FC<LootTableEditorProps> = ({ instancePath }
         </div>
 
         {/* Loot Type Selection */}
-        <div className="bg-secondary/20 border border-primary/20 rounded-lg p-6 space-y-4">
+        <div className="bg-secondary/20 border border-border rounded-lg p-6 space-y-4">
           <h3 className="text-lg font-semibold text-foreground">Target Configuration</h3>
 
           <div className="grid grid-cols-2 gap-4">
@@ -170,7 +170,7 @@ export const LootTableEditor: React.FC<LootTableEditorProps> = ({ instancePath }
               <select
                 value={lootType}
                 onChange={(e) => setLootType(e.target.value as any)}
-                className="w-full px-3 py-2 bg-background border border-primary/20 rounded-lg text-foreground focus:ring-2 focus:ring-primary focus:border-transparent"
+                className="w-full px-3 py-2 bg-background border border-border rounded-lg text-foreground focus:ring-2 focus:ring-primary focus:border-transparent"
               >
                 <option value="block">Block Loot</option>
                 <option value="entity">Entity Loot</option>
@@ -202,7 +202,7 @@ export const LootTableEditor: React.FC<LootTableEditorProps> = ({ instancePath }
                   value={targetId}
                   onChange={(e) => setTargetId(e.target.value)}
                   placeholder={`e.g., minecraft:${lootType === "entity" ? "zombie" : "diamond_ore"}`}
-                  className="w-full px-3 py-2 bg-background border border-primary/20 rounded-lg text-foreground placeholder-muted-foreground focus:ring-2 focus:ring-primary focus:border-transparent"
+                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-foreground placeholder-muted-foreground focus:ring-2 focus:ring-primary focus:border-transparent"
                 />
               )}
             </div>
@@ -215,7 +215,7 @@ export const LootTableEditor: React.FC<LootTableEditorProps> = ({ instancePath }
             <h3 className="text-lg font-semibold text-foreground">Loot Pools</h3>
             <button
               onClick={addPool}
-              className="flex items-center gap-2 px-3 py-1.5 bg-secondary hover:bg-secondary/80 border border-primary/20 text-foreground rounded-lg transition-colors"
+              className="flex items-center gap-2 px-3 py-1.5 bg-secondary hover:bg-secondary/80 border border-border text-foreground rounded-lg transition-colors"
             >
               <Plus className="w-4 h-4" />
               Add Pool
@@ -225,7 +225,7 @@ export const LootTableEditor: React.FC<LootTableEditorProps> = ({ instancePath }
           {pools.map((pool, poolIndex) => (
             <div
               key={pool.id}
-              className="bg-secondary/20 border border-primary/20 rounded-lg p-6 space-y-4"
+              className="bg-secondary/20 border border-border rounded-lg p-6 space-y-4"
             >
               <div className="flex items-center justify-between">
                 <h4 className="font-medium text-white">Pool {poolIndex + 1}</h4>

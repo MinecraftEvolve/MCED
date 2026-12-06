@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+import React,{ useState } from "react";
 import { ItemSlot } from "./ItemSlot";
 import { ItemPicker } from "../ItemPicker/ItemPicker";
-import { notifySuccess, notifyError, notifyWarning, notifyInfo } from "../../../utils/notify";
+import { notifyWarning } from "../../../utils/notify";
 
 interface CreateSandpaperPolishingEditorProps {
   instancePath: string;
@@ -48,7 +48,7 @@ const CreateSandpaperPolishingEditor: React.FC<CreateSandpaperPolishingEditorPro
         {/* Input */}
         <div>
           <h3 className="text-sm font-medium text-foreground mb-3">Input Item</h3>
-          <div className="inline-block bg-muted/50 border border-primary/20 rounded-lg p-4">
+          <div className="inline-block bg-muted/50 border border-border rounded-lg p-4">
             <ItemSlot
               instancePath={instancePath}
               item={input}
@@ -66,7 +66,7 @@ const CreateSandpaperPolishingEditor: React.FC<CreateSandpaperPolishingEditorPro
         {/* Output */}
         <div>
           <h3 className="text-sm font-medium text-foreground mb-3">Output Item</h3>
-          <div className="inline-block bg-muted/50 border border-primary/20 rounded-lg p-4">
+          <div className="inline-block bg-muted/50 border border-border rounded-lg p-4">
             <ItemSlot
               instancePath={instancePath}
               item={output}
@@ -85,14 +85,14 @@ const CreateSandpaperPolishingEditor: React.FC<CreateSandpaperPolishingEditorPro
       </div>
 
       {/* Buttons */}
-      <div className="flex items-center justify-end gap-3 pt-4 border-t border-primary/20">
+      <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
         <button
           onClick={() => {
             setInput(null);
             setOutput(null);
             setOutputCount(1);
           }}
-          className="px-4 py-2 bg-secondary hover:bg-secondary/80 border border-primary/20 rounded text-sm text-foreground transition-colors"
+          className="px-4 py-2 bg-secondary hover:bg-secondary/80 border border-border rounded text-sm text-foreground transition-colors"
         >
           Clear
         </button>

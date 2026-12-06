@@ -146,7 +146,7 @@ ${ingredients
       {/* Ingredient Selector Modals */}
       {showIngredientSelector !== null && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-card rounded-lg shadow-xl w-full max-w-4xl max-h-[80vh] flex flex-col">
+          <div className="bg-card rounded-lg shadow-lg w-full max-w-4xl max-h-[80vh] flex flex-col">
             <div className="p-4 border-b border-border">
               <h3 className="text-lg font-semibold text-foreground">
                 Select Ingredient {showIngredientSelector + 1}
@@ -178,7 +178,7 @@ ${ingredients
       {/* Result Selector Modals */}
       {showResultSelector !== null && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-card rounded-lg shadow-xl w-full max-w-4xl max-h-[80vh] flex flex-col">
+          <div className="bg-card rounded-lg shadow-lg w-full max-w-4xl max-h-[80vh] flex flex-col">
             <div className="p-4 border-b border-border">
               <h3 className="text-lg font-semibold text-foreground">
                 Select Result {showResultSelector + 1}

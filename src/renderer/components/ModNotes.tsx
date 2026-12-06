@@ -57,18 +57,18 @@ export function ModNotes({ onClose }: Props) {
   const activeName = mods.find(m => m.modId === activeMod)?.name ?? activeMod ?? "Select a mod";
 
   return createPortal(
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
-      <div className="w-full max-w-2xl mx-4 bg-card rounded-2xl border border-primary/30 shadow-2xl flex max-h-[80vh]" onClick={e => e.stopPropagation()}>
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 " onClick={onClose}>
+      <div className="w-full max-w-2xl mx-4 bg-card rounded-lg border border-primary/30 shadow-lg flex max-h-[80vh]" onClick={e => e.stopPropagation()}>
         {/* Mod list */}
-        <div className="w-56 shrink-0 flex flex-col border-r border-primary/15">
-          <div className="flex items-center gap-2 px-3 py-3.5 border-b border-primary/15">
+        <div className="w-56 shrink-0 flex flex-col border-r border-border">
+          <div className="flex items-center gap-2 px-3 py-3.5 border-b border-border">
             <StickyNote className="w-4 h-4 text-primary shrink-0" />
             <span className="font-semibold text-sm">Mod Notes</span>
             <button onClick={onClose} className="ml-auto p-1.5 rounded-lg hover:bg-primary/10 text-muted-foreground"><X className="w-4 h-4" /></button>
           </div>
-          <div className="px-2 py-2 border-b border-primary/10">
+          <div className="px-2 py-2 border-b border-border">
             <input
-              className="w-full bg-background/50 border border-primary/20 rounded-lg px-2 py-1.5 text-xs outline-none placeholder:text-muted-foreground"
+              className="w-full bg-background/50 border border-border rounded-lg px-2 py-1.5 text-xs outline-none placeholder:text-muted-foreground"
               placeholder="Search mods…"
               value={search}
               onChange={e => setSearch(e.target.value)}
@@ -90,7 +90,7 @@ export function ModNotes({ onClose }: Props) {
 
         {/* Editor */}
         <div className="flex-1 flex flex-col min-w-0">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-primary/15">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-border">
             <span className="text-sm font-medium truncate">{activeName}</span>
             <div className="flex items-center gap-1.5">
               <button onClick={handleDelete} disabled={!text.trim()} className="p-1.5 rounded hover:bg-red-500/10 text-muted-foreground hover:text-red-400 disabled:opacity-30" title="Clear note">

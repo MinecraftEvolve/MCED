@@ -21,7 +21,7 @@ public class AgentHttpServer {
     }
 
     public void start() throws IOException {
-        server = HttpServer.create(new InetSocketAddress(config.getPort()), 0);
+        server = HttpServer.create(new InetSocketAddress(java.net.InetAddress.getByName(config.getBindAddress()), config.getPort()), 0);
         AuthMiddleware auth = new AuthMiddleware(config.getApiKey());
 
         server.createContext("/api/v1/status", new StatusHandler());
