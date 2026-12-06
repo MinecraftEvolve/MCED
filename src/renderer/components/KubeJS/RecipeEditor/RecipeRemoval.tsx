@@ -7,12 +7,6 @@ interface RecipeRemovalProps {
   onClose: () => void;
 }
 
-interface RecipeToRemove {
-  id: string;
-  type: string;
-  file: string;
-}
-
 interface RemovalFilter {
   id: string;
   type: "id" | "output" | "input" | "mod" | "type" | "not";
@@ -21,9 +15,6 @@ interface RemovalFilter {
 
 export const RecipeRemoval: React.FC<RecipeRemovalProps> = ({ instancePath, onClose }) => {
   const [filters, setFilters] = useState<RemovalFilter[]>([{ id: "1", type: "output", value: "" }]);
-  const [recipesToRemove, setRecipesToRemove] = useState<RecipeToRemove[]>([]);
-  const [selectedRecipes, setSelectedRecipes] = useState<Set<string>>(new Set());
-  const [loading, setLoading] = useState(false);
   const [previewCode, setPreviewCode] = useState("");
 
   const filterTypes = [
@@ -57,6 +48,7 @@ export const RecipeRemoval: React.FC<RecipeRemovalProps> = ({ instancePath, onCl
 
   useEffect(() => {
     updatePreview();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, [filters]);
 
   const updatePreview = () => {
@@ -141,7 +133,7 @@ export const RecipeRemoval: React.FC<RecipeRemovalProps> = ({ instancePath, onCl
 
           {/* Filters */}
           <div className="flex-1 overflow-y-auto space-y-2 pr-1">
-            {filters.map((filter, index) => (
+            {filters.map((filter, _index) => (
               <div
                 key={filter.id}
                 className="flex gap-2 items-start bg-secondary/50 p-3 rounded border border-primary/20"

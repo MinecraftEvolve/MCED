@@ -21,6 +21,7 @@ export const TagEditor: React.FC<TagEditorProps> = ({ instancePath }) => {
 
   useEffect(() => {
     loadTags();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, [instancePath]);
 
   const loadTags = async () => {

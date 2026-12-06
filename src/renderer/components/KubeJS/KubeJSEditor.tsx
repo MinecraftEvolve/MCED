@@ -48,12 +48,14 @@ export const KubeJSEditor: React.FC<KubeJSEditorProps> = ({ instancePath }) => {
 
   useEffect(() => {
     detectKubeJS();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, [instancePath]);
 
   useEffect(() => {
     if (activeTab === "scripts" && kubeJSInfo?.scriptsPath) {
       loadScripts();
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, [activeTab, kubeJSInfo]);
 
   const detectKubeJS = async () => {

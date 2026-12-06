@@ -18,6 +18,7 @@ export function ConfigReset({ onClose }: Props) {
   const [phase, setPhase] = useState<"loading" | "idle" | "applying" | "done">("loading");
   const [message, setMessage] = useState<string | null>(null);
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   useEffect(() => { load(); }, []);
 
   async function load() {

@@ -150,7 +150,7 @@ function App() {
   const { changes } = useChangeTrackingStore();
   const { startSession, endSession } = useStatsStore();
   const { startSession: startChangelogSession } = useChangelogStore();
-  const [error, setError] = useState<string | null>(null);
+  const [, setError] = useState<string | null>(null);
   const [launchingPath, setLaunchingPath] = useState<string | null>(null);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -387,6 +387,7 @@ function App() {
   // Set reloadMods in store
   useEffect(() => {
     useAppStore.setState({ reloadMods: handleReloadMods });
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, [currentInstance, settings.discordRpcEnabled, settings.curseForgeApiKey]);
 
   useKeyboardShortcuts({

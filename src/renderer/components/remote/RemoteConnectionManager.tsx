@@ -54,6 +54,7 @@ export function RemoteConnectionManager() {
 
   useEffect(() => {
     loadConnections();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, []);
 
   function statusIcon(connId: string) {

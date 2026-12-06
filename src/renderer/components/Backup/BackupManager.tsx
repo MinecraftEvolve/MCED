@@ -24,7 +24,6 @@ export function BackupManager() {
   const [backupToDelete, setBackupToDelete] = useState<string | null>(null);
   const [showRestoreDialog, setShowRestoreDialog] = useState(false);
   const [backupToRestore, setBackupToRestore] = useState<string | null>(null);
-  const [renamingId, setRenamingId] = useState<string | null>(null);
   const [toast, setToast] = useState<{
     isOpen: boolean;
     message: string;
@@ -37,6 +36,7 @@ export function BackupManager() {
 
   useEffect(() => {
     loadBackups();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, [instancePath]);
 
   const loadBackups = async () => {

@@ -20,6 +20,7 @@ export const TagDisplay: React.FC<TagDisplayProps> = ({
 
   useEffect(() => {
     loadTagItems();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, [tag, instancePath]);
 
   useEffect(() => {

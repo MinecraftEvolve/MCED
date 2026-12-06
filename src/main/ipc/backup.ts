@@ -118,7 +118,6 @@ ipcMain.handle("backup:restore", async (_event, instancePath: string, backupId: 
   try {
     assertPathAllowed(instancePath);
     const AdmZip = require("adm-zip");
-    const configDir = path.join(instancePath, "config");
 
     // Resolve file from new location first, fall back to legacy
     const newDir = getInstanceBackupDir(instancePath);

@@ -8,11 +8,10 @@ interface ChangelogViewerProps {
 }
 
 export function ChangelogViewer({ onClose }: ChangelogViewerProps) {
-  const { getRecentChanges, getAllSessions, getSessionChanges, exportChangelog } =
+  const { getRecentChanges, exportChangelog } =
     useChangelogStore();
 
   const recentChanges = getRecentChanges(50);
-  const sessions = getAllSessions();
 
   const handleExport = () => {
     const data = exportChangelog();

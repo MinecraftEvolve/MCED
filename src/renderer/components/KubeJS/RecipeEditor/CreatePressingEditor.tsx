@@ -22,7 +22,7 @@ interface CreatePressingEditorProps {
 export const CreatePressingEditor: React.FC<CreatePressingEditorProps> = ({
   instancePath,
   onSave,
-  onCancel,
+  onCancel: _onCancel,
   initialRecipe,
 }) => {
   const [input, setInput] = useState<Item | null>(null);
@@ -71,6 +71,7 @@ export const CreatePressingEditor: React.FC<CreatePressingEditorProps> = ({
         loadItemData(itemId).then(setOutput);
       }
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, [initialRecipe, instancePath]);
 
   const handleItemSelected = async (itemId: string) => {

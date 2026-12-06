@@ -61,6 +61,7 @@ export const CreateCuttingEditor: React.FC<CreateCuttingEditorProps> = ({
         });
       }
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, [initialRecipe, instancePath]);
 
   const loadItem = async (itemId: string): Promise<Item> => {

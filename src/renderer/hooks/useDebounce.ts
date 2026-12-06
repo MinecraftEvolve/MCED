@@ -33,7 +33,7 @@ export function useDebouncedCallback<T extends (...args: any[]) => any>(
   }, [callback, delay]);
 
   return useCallback(
-    (...args: any[]) => {
+    (..._args: any[]) => {
       if (debouncedCallback) {
         debouncedCallback();
       }

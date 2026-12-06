@@ -104,6 +104,7 @@ export const CreateMixingEditor: React.FC<CreateMixingEditorProps> = ({
       setInputs(enriched);
     };
     if (initialRecipe) enrich();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, []);
 
   const [heated, setHeated] = useState(

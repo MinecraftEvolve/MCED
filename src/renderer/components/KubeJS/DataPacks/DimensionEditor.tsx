@@ -6,7 +6,7 @@ interface DimensionEditorProps {
   instancePath: string;
 }
 
-export const DimensionEditor: React.FC<DimensionEditorProps> = ({ instancePath }) => {
+export const DimensionEditor: React.FC<DimensionEditorProps> = ({ instancePath: _instancePath }) => {
   const [dimConfig, setDimConfig] = useState({
     id: "",
     generator: "minecraft:noise",

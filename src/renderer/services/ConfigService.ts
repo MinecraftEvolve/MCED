@@ -751,7 +751,6 @@ export class ConfigService {
 
     // For each setting, update its value and comments
     for (const setting of config.settings) {
-      const key = setting.key.split(".").pop() || setting.key;
       const original = originals.get(setting.key);
       if (original) {
         const next = this.coerceLike(original.value, setting.value);

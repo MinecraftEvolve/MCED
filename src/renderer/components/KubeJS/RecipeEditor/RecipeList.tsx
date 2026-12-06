@@ -30,7 +30,7 @@ export const RecipeList: React.FC<RecipeListProps> = ({
   filterType = "all",
   onViewRecipe,
   onDuplicateRecipe,
-  onModifyRecipe,
+  onModifyRecipe: _onModifyRecipe,
   selectionMode = false,
   selectedRecipes = new Set(),
   onToggleSelection,
@@ -65,6 +65,7 @@ export const RecipeList: React.FC<RecipeListProps> = ({
 
   useEffect(() => {
     loadRecipes();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, [instancePath, searchQuery]);
 
   useEffect(() => {

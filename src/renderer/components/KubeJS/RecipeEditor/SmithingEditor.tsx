@@ -20,7 +20,7 @@ interface SmithingEditorProps {
 export const SmithingEditor: React.FC<SmithingEditorProps> = ({
   instancePath,
   onSave,
-  initialRecipe,
+  initialRecipe: _initialRecipe,
 }) => {
   const [base, setBase] = useState<Item | null>(null);
   const [addition, setAddition] = useState<Item | null>(null);

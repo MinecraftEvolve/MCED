@@ -31,20 +31,6 @@ export const SmeltingEditor: React.FC<SmeltingEditorProps> = ({
   const [showItemPicker, setShowItemPicker] = useState(false);
   const [pickingType, setPickingType] = useState<"input" | "output" | null>(null);
 
-  const typeLabels = {
-    smelting: "Furnace",
-    blasting: "Blast Furnace",
-    smoking: "Smoker",
-    campfire_cooking: "Campfire",
-  };
-
-  const typeIcons = {
-    smelting: "▲",
-    blasting: "◆",
-    smoking: "~",
-    campfire_cooking: "◊",
-  };
-
   const defaultCookingTimes = {
     smelting: 200,
     blasting: 100,

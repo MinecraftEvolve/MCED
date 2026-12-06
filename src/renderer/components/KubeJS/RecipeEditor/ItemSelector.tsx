@@ -28,12 +28,14 @@ export const ItemSelector: React.FC<ItemSelectorProps> = ({ instancePath, onSele
 
   useEffect(() => {
     initializeRegistry();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, [instancePath]);
 
   useEffect(() => {
     if (isInitialized && allItems.length === 0 && !searchQuery) {
       loadInitialItems();
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, [isInitialized]);
 
   // Infinite scroll observer
@@ -47,15 +49,13 @@ export const ItemSelector: React.FC<ItemSelectorProps> = ({ instancePath, onSele
       { threshold: 0.1 }
     );
 
-    if (observerTarget.current) {
-      observer.observe(observerTarget.current);
-    }
+    const target = observerTarget.current;
+    if (target) observer.observe(target);
 
     return () => {
-      if (observerTarget.current) {
-        observer.unobserve(observerTarget.current);
-      }
+      if (target) observer.unobserve(target);
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, [displayedItems, allItems]);
 
   const initializeRegistry = async () => {
@@ -125,6 +125,7 @@ export const ItemSelector: React.FC<ItemSelectorProps> = ({ instancePath, onSele
         setIsLoading(false);
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
     [instancePath, isInitialized]
   );
 

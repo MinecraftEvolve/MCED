@@ -189,10 +189,6 @@ const HelpSystem: React.FC = () => {
     { id: "shortcuts", name: "Shortcuts", icon: Keyboard },
   ];
 
-  const filteredTopics = selectedCategory
-    ? helpTopics.filter((t) => t.category === selectedCategory)
-    : helpTopics;
-
   return (
     <>
       {/* Help Button */}

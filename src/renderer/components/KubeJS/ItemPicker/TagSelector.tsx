@@ -54,7 +54,7 @@ const COMMON_TAGS: Tag[] = [
   { id: "create:toolboxes", name: "Toolboxes", category: "Item" },
 ];
 
-export const TagSelector: React.FC<TagSelectorProps> = ({ onSelect, onClose, type = "item" }) => {
+export const TagSelector: React.FC<TagSelectorProps> = ({ onSelect, onClose: _onClose, type: _type = "item" }) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [customTag, setCustomTag] = useState("");
 

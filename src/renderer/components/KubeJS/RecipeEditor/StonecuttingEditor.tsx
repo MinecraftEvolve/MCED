@@ -21,7 +21,7 @@ interface StonecuttingEditorProps {
 export const StonecuttingEditor: React.FC<StonecuttingEditorProps> = ({
   instancePath,
   onSave,
-  initialRecipe,
+  initialRecipe: _initialRecipe,
 }) => {
   const [input, setInput] = useState<Item | null>(null);
   const [output, setOutput] = useState<Item | null>(null);

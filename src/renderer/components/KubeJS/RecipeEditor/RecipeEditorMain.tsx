@@ -51,21 +51,15 @@ export const RecipeEditorMain: React.FC<RecipeEditorMainProps> = ({ instancePath
   const [selectedRecipeType, setSelectedRecipeType] = useState<string>("crafting_shaped");
   const [searchQuery, setSearchQuery] = useState("");
   const [editingRecipe, setEditingRecipe] = useState<any>(null);
-  const [selectedFolder, setSelectedFolder] = useState<string>("all");
   const [recipeTypeFilter, setRecipeTypeFilter] = useState<string>("all");
-  const [folders, setFolders] = useState<string[]>([]);
-  const [showNewFolderDialog, setShowNewFolderDialog] = useState(false);
-  const [newFolderName, setNewFolderName] = useState("");
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedRecipes, setSelectedRecipes] = useState<Set<string>>(new Set());
   const [showModifier, setShowModifier] = useState(false);
   const [modifyingRecipe, setModifyingRecipe] = useState<any>(null);
   const [showBulkEditor, setShowBulkEditor] = useState(false);
   const [bulkRecipes, setBulkRecipes] = useState<any[]>([]);
-  const [showCodePreview, setShowCodePreview] = useState(false);
-  const [previewCode, setPreviewCode] = useState("");
   const [undoStack, setUndoStack] = useState<any[]>([]);
-  const [redoStack, setRedoStack] = useState<any[]>([]);
+  const [, setRedoStack] = useState<any[]>([]);
 
   const availableRecipeTypes = [
     { id: "crafting_shaped", name: "Shaped Crafting", icon: "⬛" },

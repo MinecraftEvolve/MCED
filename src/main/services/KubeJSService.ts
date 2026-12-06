@@ -44,16 +44,6 @@ export interface KubeJSValidationResult {
 const KUBEJS_PATTERNS = ["kubejs", "kubejs-forge", "kubejs-fabric"];
 
 // Basic KubeJS version detection and error patterns
-const COMMON_KUBEJS_ERRORS = [
-  "NullPointerException: Check for undefined variables or objects",
-  "ClassNotFoundException: Missing mod dependencies",
-  "NoSuchMethodError: KubeJS version incompatibility",
-  "RuntimeException: Script syntax or runtime errors",
-  "SyntaxError: Invalid JavaScript syntax",
-  "ReferenceError: Undefined variable or function",
-  'Exception in thread "main": KubeJS startup script syntax errors',
-  "could not be found: Missing mod or incorrect item ID",
-];
 
 const KNOWN_ADDONS: Record<string, { name: string; features: string[]; shortId: string }> = {
   "kubejs-create": {
@@ -672,7 +662,7 @@ ${tagData.values.map((v) => `    '${v}'`).join(",\n")}
     return fileContent;
   }
 
-  async validateKubeJSScripts(instancePath: string): Promise<{ valid: boolean; issues: string[] }> {
+  async validateKubeJSScripts(_instancePath: string): Promise<{ valid: boolean; issues: string[] }> {
     const info = await this.detectKubeJS();
     if (!info.scriptsPath) {
       return { valid: false, issues: ["KubeJS not installed"] };
@@ -1064,7 +1054,7 @@ ${tagData.values.map((v) => `    '${v}'`).join(",\n")}
     };
   }
 
-  async detectVersionSpecificIssues(instancePath: string): Promise<{
+  async detectVersionSpecificIssues(_instancePath: string): Promise<{
     farmersDelightIssues: boolean;
     forgeVersionIssues: boolean;
     recommendations: string[];
@@ -1113,7 +1103,7 @@ ${tagData.values.map((v) => `    '${v}'`).join(",\n")}
     runtimeErrors: KubeJSError[];
     missingAPIs: string[];
   }> {
-    const info = await this.detectKubeJS();
+    await this.detectKubeJS();
     const scripts = await this.listScripts();
     const result: {
       syntaxErrors: KubeJSError[];

@@ -29,7 +29,7 @@ function stopPolling() {
   }
 }
 
-function startPolling(activeId: string) {
+function startPolling(_activeId: string) {
   stopPolling();
   pollingInterval = setInterval(async () => {
     const state = useRemoteConnectionStore.getState();

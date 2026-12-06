@@ -64,6 +64,7 @@ export const ConflictDetector: React.FC<ConflictDetectorProps> = ({ instancePath
 
   useEffect(() => {
     scanForConflicts();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, [instancePath]);
 
   const getSeverityIcon = (severity: string) => {
@@ -110,7 +111,6 @@ export const ConflictDetector: React.FC<ConflictDetectorProps> = ({ instancePath
   }
 
   const hasErrors = report.conflicts.some((c) => c.severity === "error");
-  const hasWarnings = report.conflicts.some((c) => c.severity === "warning");
 
   return (
     <div className="p-6">

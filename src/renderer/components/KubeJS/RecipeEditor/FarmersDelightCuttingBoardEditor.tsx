@@ -224,7 +224,6 @@ export const FarmersDelightCuttingBoardEditor: React.FC<FarmersDelightCuttingBoa
     });
   };
 
-  const commonTools = ["forge:tools/knives", "forge:tools/axes", "forge:tools"];
 
   return (
     <div className="space-y-6">

@@ -31,7 +31,7 @@ interface CreateFillingEditorProps {
 export const CreateFillingEditor: React.FC<CreateFillingEditorProps> = ({
   recipe,
   onSave,
-  onCancel,
+  onCancel: _onCancel,
   instancePath,
 }) => {
   const [containerItem, setContainerItem] = useState<Item | null>(null);
@@ -100,6 +100,7 @@ export const CreateFillingEditor: React.FC<CreateFillingEditorProps> = ({
     };
 
     loadData();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, [recipe, instancePath]);
 
   const loadItemData = async (itemId: string): Promise<Item> => {

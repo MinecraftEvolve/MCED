@@ -23,14 +23,14 @@ interface CreateDeployingEditorProps {
 export const CreateDeployingEditor: React.FC<CreateDeployingEditorProps> = ({
   instancePath,
   onSave,
-  onCancel,
+  onCancel: _onCancel,
   initialRecipe,
 }) => {
   const [baseItem, setBaseItem] = useState<Item | null>(null); // Item on the belt
   const [deployedItem, setDeployedItem] = useState<Item | null>(null); // Item being deployed
   const [output, setOutput] = useState<Item | null>(null);
   const [outputCount, setOutputCount] = useState(1);
-  const [keepHeldItem, setKeepHeldItem] = useState(false);
+  const [keepHeldItem] = useState(false);
   const [showItemPicker, setShowItemPicker] = useState(false);
   const [pickingSlot, setPickingSlot] = useState<"base" | "deployed" | "output" | null>(null);
 
@@ -38,6 +38,7 @@ export const CreateDeployingEditor: React.FC<CreateDeployingEditorProps> = ({
     if (initialRecipe?.raw) {
       parseAndLoadItems();
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, [initialRecipe?.raw]);
 
   const parseAndLoadItems = async () => {

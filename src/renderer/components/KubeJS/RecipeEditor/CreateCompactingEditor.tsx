@@ -30,10 +30,6 @@ const CreateCompactingEditor: React.FC<CreateCompactingEditorProps> = ({
     setInputs(newInputs);
   };
 
-  const handleOutputChange = (value: string) => {
-    setOutput(value);
-  };
-
   const handleOutputCountChange = (value: number) => {
     setOutputCount(value);
   };

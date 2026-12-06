@@ -99,6 +99,7 @@ export function Header({
       cancelled = true;
       clearInterval(interval);
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, [currentInstance?.path]);
 
   useEffect(() => {
@@ -110,6 +111,7 @@ export function Header({
       }
     });
     return () => unsubscribe();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, [currentInstance?.path]);
 
   const handleLaunch = async () => {

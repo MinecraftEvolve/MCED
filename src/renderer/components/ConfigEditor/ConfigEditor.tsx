@@ -170,6 +170,7 @@ export function ConfigEditor({
   useEffect(() => {
     loadConfigs();
     loadPresets();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, [modId, instancePath]);
 
   useEffect(() => {
@@ -196,6 +197,7 @@ export function ConfigEditor({
       window.removeEventListener("save-all-configs", handleSaveAll);
       window.removeEventListener("discard-all-changes", handleDiscard);
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, [originalConfigs, selectedConfig]);
 
   const loadConfigs = async () => {

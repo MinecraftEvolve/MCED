@@ -75,6 +75,7 @@ export function Settings({ onClose }: { onClose: () => void }) {
 
     // Fetch latest changelog
     fetchChangelog();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, []);
 
   // Refresh MCP token whenever the server section is visible

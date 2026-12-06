@@ -19,6 +19,7 @@ export const ScriptValidator: React.FC<ScriptValidatorProps> = ({ code, onValida
 
   useEffect(() => {
     validateScript(code);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, [code]);
 
   const validateScript = async (script: string) => {

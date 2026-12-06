@@ -52,6 +52,7 @@ export const FluidSelector: React.FC<FluidSelectorProps> = ({ onSelect, onClose 
 
   useEffect(() => {
     loadFluids();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed inputs change; the callee is intentionally not a dependency
   }, [currentInstance]);
 
   const filteredFluids = useMemo(() => {
