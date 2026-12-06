@@ -18,6 +18,8 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci --ignore-scripts
+      - name: Lint (errors only)
+        run: npx eslint src --ext .ts,.tsx --quiet
       - name: Type-check main process
         run: npx tsc --noEmit -p src/main/tsconfig.main.json
       - name: Type-check renderer

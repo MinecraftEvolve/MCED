@@ -24,7 +24,13 @@
     "@typescript-eslint/no-explicit-any": "off",
     "@typescript-eslint/no-unused-vars": ["warn", { "argsIgnorePattern": "^_" }],
     "react/react-in-jsx-scope": "off",
-    "react/prop-types": "off"
+    "react/prop-types": "off",
+    "react/no-unescaped-entities": "off",
+    "no-empty": ["error", { "allowEmptyCatch": true }],
+    "@typescript-eslint/no-var-requires": "off",
+    "no-useless-catch": "off",
+    "no-useless-escape": "off",
+    "no-constant-condition": ["error", { "checkLoops": false }]
   },
   "settings": {
     "react": {

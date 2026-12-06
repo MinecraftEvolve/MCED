@@ -46,7 +46,7 @@ export function ConfigSync({ onClose }: Props) {
     }
 
     // Scan remote
-    let remoteFiles = new Map<string, string>();
+    const remoteFiles = new Map<string, string>();
     try {
       const remoteList = await window.api.remoteListFiles("config", true);
       for (const rf of remoteList) {

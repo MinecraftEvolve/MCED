@@ -514,7 +514,7 @@ export class ConfigService {
     const commentMap = new Map<string, string>();
     const lines = content.split("\n");
     let lastComment = "";
-    let currentPath: string[] = [];
+    const currentPath: string[] = [];
 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i].trim();
@@ -528,7 +528,7 @@ export class ConfigService {
 
       // Multi-line comment start
       if (line.includes("/*")) {
-        let commentText = line.substring(line.indexOf("/*") + 2);
+        const commentText = line.substring(line.indexOf("/*") + 2);
 
         // Check if comment ends on same line
         if (commentText.includes("*/")) {
@@ -538,7 +538,7 @@ export class ConfigService {
         }
 
         // Multi-line comment - collect until */
-        let commentLines = [commentText];
+        const commentLines = [commentText];
         for (let j = i + 1; j < lines.length; j++) {
           i = j;
           const nextLine = lines[j];
@@ -952,7 +952,7 @@ export class ConfigService {
 
           // Extract type and key (format: "I:settingName=value" or just "settingName=value")
           let key = keyPart;
-          let value = valuePart;
+          const value = valuePart;
 
           const typeMatch = keyPart.match(/^([IBSFD]):(.*)/);
           if (typeMatch) {
@@ -987,8 +987,8 @@ export class ConfigService {
     const settings: ConfigSetting[] = [];
     const lines = content.split("\n");
     let currentComments: string[] = [];
-    let currentPath: string[] = [];
-    let indentStack: number[] = [0];
+    const currentPath: string[] = [];
+    const indentStack: number[] = [0];
 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];

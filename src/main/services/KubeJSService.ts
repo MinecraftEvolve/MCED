@@ -804,7 +804,7 @@ ${tagData.values.map((v) => `    '${v}'`).join(",\n")}
               let j = i;
 
               // Count brackets to find the complete statement
-              for (let char of line) {
+              for (const char of line) {
                 if (char === "(" || char === "{" || char === "[") depth++;
                 if (char === ")" || char === "}" || char === "]") depth--;
               }
@@ -813,7 +813,7 @@ ${tagData.values.map((v) => `    '${v}'`).join(",\n")}
               while (depth > 0 && j < lines.length - 1) {
                 j++;
                 recipeCode += "\n" + lines[j];
-                for (let char of lines[j]) {
+                for (const char of lines[j]) {
                   if (char === "(" || char === "{" || char === "[") depth++;
                   if (char === ")" || char === "}" || char === "]") depth--;
                 }
