@@ -148,7 +148,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": "always",
       "createStartMenuShortcut": true,
-      "shortcutName": "Minecraft Config Editor",
+      "shortcutName": "Minecraft Config Editor Desktop (MCED)",
       "artifactName": "${productName}-${version}.${ext}",
       "deleteAppDataOnUninstall": false,
       "menuCategory": true,
@@ -173,6 +173,9 @@
         }
       ],
       "category": "public.app-category.utilities",
+      "extendInfo": {
+        "CFBundleDisplayName": "Minecraft Config Editor Desktop (MCED)"
+      },
       "hardenedRuntime": false,
       "gatekeeperAssess": false
     },
