@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Modpack update assistant** (Tools menu): save a snapshot of your changes before updating, then compare after: mods added / removed / updated, new and removed settings, upstream defaults that moved under your overrides, and what can't be re-applied. One click re-applies your changes. Config patches now carry that baseline too.
 - **Compare with mod default**: the raw editor can show the config bundled in the mod's jar next to your file (Monaco side-by-side diff, still editable).
 - **Shared pins**: pins are stored in `.mced/pins.json` inside the instance, so a team sharing the folder shares the list (sorted JSON, git-friendly). Existing local pins are used until an instance has its own file.
+- **Pack changes** (Tools menu): every setting in the pack that differs from its default, filterable, one click to open; copy as a Markdown changelog or save all of them as recommendations.
+- **Auto-fix in Pack problems**: out-of-range numbers can be clamped to the nearest allowed value per setting or all at once (originals kept as `.bak`).
 - **Undo / redo** for setting edits (Ctrl+Z, Ctrl+Shift+Z or the toolbar); quick consecutive edits of one setting count as one step.
 - **Review & save**: a before/after list of every pending change, shown before anything is written. Saving now writes every edited file (not only the open one) and keeps the pre-session version as `file.bak`, restorable from the toolbar.
 - **Pinned settings** (star on hover) with a Pinned filter, and a **Problems** filter that flags values outside a mod's range, non-integers in integer settings and values not in an enum's options.
@@ -29,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 
 ### Maintenance
+- **Releases run on GitHub Actions**: pushing a `v*` tag checks the tag against `package.json`, runs lint / type-checks / tests, builds Windows, macOS and Linux packages and the remote agent, and publishes the release with `RELEASE_NOTES_<version>.md` as its body (see `RELEASING.md`). CI also runs on `feature/**` pushes.
 - Electron 28 → 45 (smoke test passes with sandbox on); dompurify pinned to the patched 3.5.1 via `overrides` (`npm audit` clean).
 - Lint is clean (301 → 0 warnings) and CI now fails on any new warning; `src/main/index.ts` split into `ipc/{files,instance,modrinth}.ts` (665 → 275 lines).
 - SECURITY.md documents the code-signing / `verifyUpdateCodeSignature` rollout.

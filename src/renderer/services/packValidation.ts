@@ -1,5 +1,5 @@
 import { ConfigFile } from "@/types/config.types";
-import { validateSetting } from "./validate";
+import { suggestFix, validateSetting } from "./validate";
 
 interface ModLike {
   modId: string;
@@ -13,7 +13,11 @@ export interface PackIssue {
   configName: string;
   /** Empty for whole-file problems. */
   key: string;
+  /** Path of the config file, for applying `fix`. */
+  path: string;
   message: string;
+  /** A safe automatic correction (clamp to range / round), when there is one. */
+  fix?: { value: number };
   severity: "error" | "warning";
 }
 
@@ -31,14 +35,16 @@ export function scanPack(mods: ModLike[]): PackIssue[] {
           modId: mod.modId,
           modName,
           configName: cfg.name,
+          path: cfg.path,
           key: "",
           message: "No settings could be read from this file (it may be empty, nested in an unsupported way or broken)",
           severity: "warning",
         });
       }
       for (const s of cfg.settings) {
+        const fix = suggestFix(s);
         for (const message of validateSetting(s)) {
-          issues.push({ modId: mod.modId, modName, configName: cfg.name, key: s.key, message, severity: "error" });
+          issues.push({ modId: mod.modId, modName, configName: cfg.name, path: cfg.path, key: s.key, message, fix, severity: "error" });
         }
       }
     }

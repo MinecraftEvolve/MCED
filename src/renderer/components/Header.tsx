@@ -29,6 +29,7 @@ import { BulkConfigReplace } from "./BulkConfigReplace";
 import { ConfigReset } from "./ConfigReset";
 import { ConfigPatch } from "./ConfigPatch";
 import { PackValidator } from "./PackValidator";
+import { PackChanges } from "./PackChanges";
 import { UpdateAssistant } from "./UpdateAssistant";
 import { JvmOptimizer } from "./JvmOptimizer";
 import { ConfigSync } from "./ConfigSync";
@@ -77,6 +78,7 @@ export function Header({
   const [showConfigReset, setShowConfigReset] = useState(false);
   const [showConfigPatch, setShowConfigPatch] = useState(false);
   const [showPackValidator, setShowPackValidator] = useState(false);
+  const [showPackChanges, setShowPackChanges] = useState(false);
   const [showUpdateAssistant, setShowUpdateAssistant] = useState(false);
   const [showJvmOptimizer, setShowJvmOptimizer] = useState(false);
   const [showConfigSync, setShowConfigSync] = useState(false);
@@ -408,6 +410,7 @@ export function Header({
                 case "bulkReplace": setShowBulkReplace(true); break;
                 case "configReset": setShowConfigReset(true); break;
                 case "configPatch": setShowConfigPatch(true); break;
+                case "packChanges": setShowPackChanges(true); break;
                 case "packValidator": setShowPackValidator(true); break;
                 case "updateAssistant": setShowUpdateAssistant(true); break;
                 case "configValidator": setShowConfigValidator(true); break;
@@ -444,6 +447,7 @@ export function Header({
       {showBulkReplace && <BulkConfigReplace onClose={() => setShowBulkReplace(false)} />}
       {showConfigReset && <ConfigReset onClose={() => setShowConfigReset(false)} />}
       {showConfigPatch && <ConfigPatch onClose={() => setShowConfigPatch(false)} />}
+      {showPackChanges && <PackChanges onClose={() => setShowPackChanges(false)} />}
       {showPackValidator && <PackValidator onClose={() => setShowPackValidator(false)} />}
       {showUpdateAssistant && <UpdateAssistant onClose={() => setShowUpdateAssistant(false)} />}
       {showJvmOptimizer && <JvmOptimizer onClose={() => setShowJvmOptimizer(false)} />}

@@ -32,6 +32,8 @@ The purple stays, but muted: gradients, glows and hover-zoom effects are gone in
 - **Pack problems**: one overview of every out-of-range or unreadable config in the pack.
 - **Modpack update assistant**: snapshot before updating, see what changed upstream afterwards, re-apply your changes.
 - **Compare with mod default** side-by-side in the raw editor.
+- **Pack changes**: all non-default settings in one list, copyable as a Markdown changelog.
+- **Auto-fix** for out-of-range values in Pack problems.
 - **Shared pins** in `.mced/pins.json`, so the whole team sees the same starred settings.
 
 ### Editor improvements

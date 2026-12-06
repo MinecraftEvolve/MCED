@@ -22,3 +22,17 @@ export function validateSetting(s: ConfigSetting): string[] {
   }
   return problems;
 }
+
+/** A safe automatic correction for an out-of-range number (clamp / round), or undefined when there isn't one. */
+export function suggestFix(s: ConfigSetting): { value: number } | undefined {
+  if (!(s.type === "integer" || s.type === "float" || s.type === "number" || s.type === "range")) return undefined;
+  const n = typeof s.value === "number" ? s.value : Number(s.value);
+  if (s.value === "" || Number.isNaN(n)) return undefined;
+  const min = s.min ?? s.range?.[0];
+  const max = s.max ?? s.range?.[1];
+  let v = n;
+  if (min !== undefined && v < min) v = min;
+  if (max !== undefined && v > max) v = max;
+  if (s.type === "integer" && !Number.isInteger(v)) v = Math.round(v);
+  return v === n ? undefined : { value: v };
+}

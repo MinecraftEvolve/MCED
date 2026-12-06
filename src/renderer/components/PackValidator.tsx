@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { X, Loader2, CheckCircle2, AlertTriangle, AlertCircle, RefreshCw } from "lucide-react";
+import { X, Loader2, CheckCircle2, AlertTriangle, AlertCircle, RefreshCw, Wrench } from "lucide-react";
 import { useAppStore } from "@/store";
 import { enrichWithJarInfo } from "@/services/enrichMods";
 import { PackIssue, scanPack } from "@/services/packValidation";
 import { requestGoto } from "@/services/gotoSetting";
+import { configService } from "@/services/ConfigService";
+import { ConfigFile } from "@/types/config.types";
+import { notifySuccess, notifyWarning } from "@/utils/notify";
 
 /** Scans every mod's config for problems at once and jumps to the offending setting on click. */
 export function PackValidator({ onClose }: { onClose: () => void }) {
@@ -13,15 +16,18 @@ export function PackValidator({ onClose }: { onClose: () => void }) {
   const [issues, setIssues] = useState<PackIssue[]>([]);
   const [scanned, setScanned] = useState(0);
   const [run, setRun] = useState(0);
+  const [enriched, setEnriched] = useState<{ modId: string; configFiles?: unknown[] }[]>([]);
+  const [fixing, setFixing] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     setProgress([0, 1]);
     (async () => {
-      const enriched = await enrichWithJarInfo(mods, (d, t) => !cancelled && setProgress([d, t]));
+      const copies = await enrichWithJarInfo(mods, (d, t) => !cancelled && setProgress([d, t]));
       if (cancelled) return;
-      setIssues(scanPack(enriched as unknown as Parameters<typeof scanPack>[0]));
-      setScanned(enriched.reduce((n, m) => n + (m.configFiles?.length ?? 0), 0));
+      setEnriched(copies);
+      setIssues(scanPack(copies as unknown as Parameters<typeof scanPack>[0]));
+      setScanned(copies.reduce((n, m) => n + (m.configFiles?.length ?? 0), 0));
       setProgress(null);
     })();
     return () => {
@@ -46,6 +52,35 @@ export function PackValidator({ onClose }: { onClose: () => void }) {
     onClose();
   };
 
+  /** Write the safe corrections (clamp to range / round) for the given issues, then scan again. */
+  const applyFixes = async (list: PackIssue[]) => {
+    const fixable = list.filter((i) => i.fix);
+    if (fixable.length === 0) return;
+    setFixing(true);
+    try {
+      const files = new Map<string, ConfigFile>();
+      for (const mod of enriched) for (const f of (mod.configFiles ?? []) as ConfigFile[]) files.set(f.path, f);
+      const touched = new Set<string>();
+      for (const i of fixable) {
+        const f = files.get(i.path);
+        const s = f?.settings.find((x) => x.key === i.key);
+        if (f && s) {
+          s.value = i.fix!.value;
+          touched.add(f.path);
+        }
+      }
+      let failed = 0;
+      for (const path of touched) if (!(await configService.saveConfig(files.get(path)!))) failed++;
+      if (failed) notifyWarning("Some files not written", `${failed} file(s) could not be saved`);
+      else notifySuccess("Fixed", `${fixable.length} value(s) corrected in ${touched.size} file(s). Originals were backed up as .bak.`);
+      await useAppStore.getState().reloadMods?.();
+      setRun((n) => n + 1);
+    } finally {
+      setFixing(false);
+    }
+  };
+
+  const fixableCount = new Set(issues.filter((i) => i.fix).map((i) => `${i.path}:${i.key}`)).size;
   const errors = issues.filter((i) => i.severity === "error").length;
 
   return createPortal(
@@ -81,6 +116,16 @@ export function PackValidator({ onClose }: { onClose: () => void }) {
               <div className="sticky top-0 border-b border-border bg-card px-5 py-2.5 text-xs text-muted-foreground">
                 {errors} value problem{errors === 1 ? "" : "s"}, {issues.length - errors} unreadable file
                 {issues.length - errors === 1 ? "" : "s"} · {byMod.length} mod{byMod.length === 1 ? "" : "s"} · {scanned} file{scanned === 1 ? "" : "s"} scanned
+                {fixableCount > 0 && (
+                  <button
+                    onClick={() => applyFixes(issues)}
+                    disabled={fixing}
+                    title="Clamp out-of-range numbers to the nearest allowed value (originals are kept as .bak)"
+                    className="float-right inline-flex items-center gap-1.5 rounded bg-primary px-2.5 py-1 font-medium text-primary-foreground disabled:opacity-50"
+                  >
+                    <Wrench size={12} /> Fix {fixableCount} automatically
+                  </button>
+                )}
               </div>
               {byMod.map(([modId, list]) => (
                 <div key={modId} className="border-b border-border/60 px-5 py-3">
@@ -103,6 +148,15 @@ export function PackValidator({ onClose }: { onClose: () => void }) {
                             <span className="block text-muted-foreground">{i.message}</span>
                           </span>
                         </button>
+                        {i.fix && (
+                          <button
+                            onClick={() => applyFixes([i])}
+                            disabled={fixing}
+                            className="ml-7 mb-1 rounded border border-border px-2 py-0.5 text-[11px] hover:bg-muted disabled:opacity-50"
+                          >
+                            Set to {String(i.fix.value)}
+                          </button>
+                        )}
                       </li>
                     ))}
                   </ul>
