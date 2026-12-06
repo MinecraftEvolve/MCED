@@ -20,3 +20,13 @@ describe("checkSyntax", () => {
     expect(checkSyntax("a.zs", "???")).toBeNull();
   });
 });
+
+describe("player list files", () => {
+  it("validates ops/whitelist/banned shapes", () => {
+    expect(checkSyntax("ops.json", '[{"uuid":"a","name":"b","level":4}]')).toBeNull();
+    expect(checkSyntax("ops.json", '[{"uuid":"a","name":"b","level":9}]')).toMatch(/level/);
+    expect(checkSyntax("whitelist.json", '{"a":1}')).toMatch(/array/);
+    expect(checkSyntax("whitelist.json", '[{"name":"x"}]')).toMatch(/uuid/);
+    expect(checkSyntax("banned-ips.json", '[{"ip":"1.2.3.4"}]')).toBeNull();
+  });
+});

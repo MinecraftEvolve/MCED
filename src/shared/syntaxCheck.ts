@@ -7,7 +7,31 @@ import yaml from "js-yaml";
  * Returns a human-readable error, or null when the content is fine / the type isn't checked.
  * Lenient formats (json5/jsonc/hjson, cfg, properties, ...) are not strictly checked.
  */
+/** Vanilla player-list files: a strict JSON array of entries with a uuid and a name (or ip). */
+const PLAYER_LIST = /(^|[\\/])(ops|whitelist|banned-players|banned-ips)\.json$/i;
+
+function checkPlayerList(fileName: string, content: string): string | null {
+  let data: unknown;
+  try {
+    data = JSON.parse(content);
+  } catch (e) {
+    return e instanceof Error ? e.message.split("\n")[0] : String(e);
+  }
+  if (!Array.isArray(data)) return "must be a JSON array";
+  const ips = /banned-ips/i.test(fileName);
+  for (let i = 0; i < data.length; i++) {
+    const e = data[i] as Record<string, unknown> | null;
+    if (!e || typeof e !== "object") return `entry ${i} is not an object`;
+    if (ips ? typeof e.ip !== "string" : typeof e.uuid !== "string" || typeof e.name !== "string")
+      return `entry ${i} needs ${ips ? '"ip"' : '"uuid" and "name"'}`;
+    if (/ops\.json$/i.test(fileName) && e.level !== undefined && ![1, 2, 3, 4].includes(e.level as number))
+      return `entry ${i}: "level" must be 1-4`;
+  }
+  return null;
+}
+
 export function checkSyntax(fileName: string, content: string): string | null {
+  if (PLAYER_LIST.test(fileName)) return checkPlayerList(fileName, content);
   const dot = fileName.lastIndexOf(".");
   const ext = dot >= 0 ? fileName.slice(dot).toLowerCase() : "";
   try {
