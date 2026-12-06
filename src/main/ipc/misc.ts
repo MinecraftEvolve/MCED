@@ -1,4 +1,4 @@
-import { ipcMain, app, shell, BrowserWindow } from "electron";
+import { ipcMain,app,shell,BrowserWindow } from "electron";
 import { discordRPC } from "../DiscordRPC";
 import { updateChecker } from "../UpdateChecker";
 import { LaunchService } from "../LaunchService";

@@ -1,4 +1,4 @@
-import { ipcMain, app } from "electron";
+import { ipcMain,app } from "electron";
 import path from "path";
 import { promises as fs } from "fs";
 import { createHash } from "crypto";

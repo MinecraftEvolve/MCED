@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { FileCode, Trash2, Copy, Eye, CheckSquare, Square, Edit3 } from "lucide-react";
+import React,{ useState,useEffect } from "react";
+import { FileCode,Trash2,Copy,CheckSquare,Square } from "lucide-react";
 
 interface Recipe {
   id: string;

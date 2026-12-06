@@ -1,12 +1,11 @@
-import { ipcMain, dialog, app } from "electron";
+import { ipcMain } from "electron";
 import path from "path";
 import { promises as fs } from "fs";
 import { KubeJSService } from "../services/KubeJSService";
 import { ItemRegistryService } from "../services/ItemRegistryService";
 import { FluidRegistryService } from "../services/FluidRegistryService";
 import { RecipeService } from "../services/RecipeService";
-import { JarLoaderService } from "../services/JarLoaderService";
-import { assertPathAllowed, assertWritablePath } from "../security";
+import { assertPathAllowed,assertWritablePath } from "../security";
 
 /** KubeJS scripts, item/fluid registries, recipes, data packs, crash analysis and modpack export. */
 export function registerContentHandlers(): void {

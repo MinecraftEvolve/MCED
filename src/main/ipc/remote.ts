@@ -1,4 +1,4 @@
-import { ipcMain, app, safeStorage } from "electron";
+import { ipcMain,app,safeStorage } from "electron";
 import path from "path";
 import { promises as fs } from "fs";
 import { RemoteConfigService } from "../services/RemoteConfigService";

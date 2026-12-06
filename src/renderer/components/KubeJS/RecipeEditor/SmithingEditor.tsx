@@ -1,8 +1,8 @@
-import React, { useState } from "react";
-import { Hammer, Plus } from "lucide-react";
+import React,{ useState } from "react";
+import { Hammer,Plus } from "lucide-react";
 import { ItemPicker } from "../ItemPicker/ItemPicker";
 import { ItemSlot } from "./ItemSlot";
-import { notifyWarning, notifyInfo } from "../../../utils/notify";
+import { notifyWarning,notifyInfo } from "../../../utils/notify";
 
 interface Item {
   id: string;

@@ -1,8 +1,8 @@
-import React, { useState } from "react";
-import { Package, Plus, X } from "lucide-react";
+import React,{ useState } from "react";
+import { Package,Plus,X } from "lucide-react";
 import { ItemPicker } from "../ItemPicker/ItemPicker";
 import { TagCycler } from "./TagCycler";
-import { notifySuccess, notifyError, notifyWarning, notifyInfo } from "../../../utils/notify";
+import { notifyWarning } from "../../../utils/notify";
 
 interface Item {
   id: string;

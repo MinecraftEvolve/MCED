@@ -1,18 +1,18 @@
-import { CONFIG_EXTENSIONS, formatForFile } from "../../shared/configFormats";
-import { ConfigFile, ConfigSetting, UserComment } from "../types/config.types";
+import { CONFIG_EXTENSIONS,formatForFile } from "../../shared/configFormats";
+import { ConfigFile,ConfigSetting,UserComment } from "../types/config.types";
 import { TomlParser } from "./parsers/TomlParser";
 import { SnbtParser } from "./parsers/SnbtParser";
 import JSON5 from "json5";
-import { parseCfg, setCfgValue } from "./formats/cfg";
-import { parseProperties, setPropertiesValue } from "./formats/properties";
-import { parseYamlSettings, setYamlValue } from "./formats/yaml";
+import { parseCfg,setCfgValue } from "./formats/cfg";
+import { parseProperties,setPropertiesValue } from "./formats/properties";
+import { parseYamlSettings,setYamlValue } from "./formats/yaml";
 import { setJsonValue } from "./formats/json";
 import { setTomlValue } from "./formats/toml";
 import { sameValue } from "./formats/common";
-import { readUserComments, writeUserComments, supportsUserComments } from "./formats/userComments";
+import { readUserComments,writeUserComments,supportsUserComments } from "./formats/userComments";
 import { notifyWarning } from "../utils/notify";
 import { bestOwner } from "./configMatching";
-import { HintMap, normalizeKey } from "../../shared/langHints";
+import { HintMap,normalizeKey } from "../../shared/langHints";
 
 export class ConfigService {
   private tomlParser = new TomlParser();
@@ -425,7 +425,6 @@ export class ConfigService {
     const commentMap = new Map<string, string>();
     const lines = content.split("\n");
     let lastComment = "";
-    const currentPath: string[] = [];
 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i].trim();

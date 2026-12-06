@@ -1,12 +1,10 @@
-import React, { useState, useEffect } from "react";
-import { AlertTriangle, AlertCircle, CheckCircle, Wrench } from "lucide-react";
+import React,{ useState,useEffect } from "react";
+import { AlertTriangle,AlertCircle,CheckCircle,Wrench } from "lucide-react";
 import {
-  detectRecipeConflicts,
-  autoFixDuplicateIds,
-  RecipeConflict,
-  ConflictReport,
+detectRecipeConflicts,
+autoFixDuplicateIds,ConflictReport
 } from "../../../utils/recipeConflicts";
-import { notifySuccess, notifyError, notifyWarning, notifyInfo } from "../../../utils/notify";
+import { notifySuccess,notifyError } from "../../../utils/notify";
 
 interface ConflictDetectorProps {
   instancePath: string;

@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { HelpCircle, X, Book, Lightbulb, Keyboard, ChevronRight } from "lucide-react";
+import React,{ useState } from "react";
+import { HelpCircle,X,Book,Lightbulb,Keyboard,ChevronRight } from "lucide-react";
 
 interface HelpTopic {
   id: string;

@@ -1,9 +1,9 @@
-import { describe, it, expect } from "vitest";
+import { describe,it,expect } from "vitest";
 import {
-  loaderFromName, parseVersionId, parseLoaderId, parseMmcPack, parseCurseForgeInstance, parseCurseForgeManifest,
-  parseModrinthIndex, parseModrinthProfile, parseAtLauncher, parseGdLauncher, parseFtb, neoForgeToMinecraft,
-  minecraftFromModsToml, minecraftFromRange, loaderFromJarEntries, loaderFromLibraryPaths, vote, versionFromFileName,
-  isMinecraftVersion,
+loaderFromName,parseVersionId,parseMmcPack,parseCurseForgeInstance,parseCurseForgeManifest,
+parseModrinthIndex,parseModrinthProfile,parseAtLauncher,parseGdLauncher,parseFtb,neoForgeToMinecraft,
+minecraftFromModsToml,minecraftFromRange,loaderFromJarEntries,loaderFromLibraryPaths,vote,versionFromFileName,
+isMinecraftVersion
 } from "../index";
 
 describe("loaderFromName", () => {

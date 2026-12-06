@@ -1,9 +1,9 @@
 import { checkSyntax } from "../../../shared/syntaxCheck";
 import { monacoLanguageFor } from "../../../shared/configFormats";
-import React, { useEffect, useRef, useState } from "react";
-import { Settings, FileText, RotateCcw, BookmarkPlus, BookOpen } from "lucide-react";
+import { useEffect,useRef,useState } from "react";
+import { Settings,FileText,RotateCcw,BookmarkPlus,BookOpen } from "lucide-react";
 import Editor from "@monaco-editor/react";
-import { ConfigFile, ConfigSetting } from "@/types/config.types";
+import { ConfigFile,ConfigSetting } from "@/types/config.types";
 import { configService } from "@/services/ConfigService";
 import { useAppStore } from "@/store";
 import { useStatsStore } from "@/store/statsStore";
@@ -30,7 +30,7 @@ export function ConfigEditor({
   const [originalConfigs, setOriginalConfigs] = useState<ConfigFile[]>([]);
   const [selectedConfig, setSelectedConfig] = useState<ConfigFile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isSaving, setIsSaving] = useState(false);
+  const [, setIsSaving] = useState(false);
   const [internalViewMode, setInternalViewMode] = useState<"visual" | "raw">("visual");
   const [rawContent, setRawContent] = useState<string>("");
   const [showPresetMenu, setShowPresetMenu] = useState(false);
@@ -143,25 +143,6 @@ export function ConfigEditor({
   const confirmSyntax = (fileName: string, content: string): boolean => {
     const err = checkSyntax(fileName, content);
     return !err || window.confirm(`${fileName} has a syntax error:\n\n${err}\n\nSave anyway?`);
-  };
-
-  const saveRawContent = async () => {
-    if (!selectedConfig) return;
-    if (!confirmSyntax(selectedConfig.name, rawContent)) return;
-
-    setIsSaving(true);
-    try {
-      const result = await window.api.writeFile(selectedConfig.path, rawContent);
-      if (result.success) {
-        // Reload configs to update the visual editor
-        await loadConfigs();
-        setHasUnsavedChanges(false);
-      }
-    } catch (error) {
-      console.error("Failed to save raw content:", error);
-    } finally {
-      setIsSaving(false);
-    }
   };
 
   useEffect(() => {

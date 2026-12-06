@@ -7,11 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Maintenance
+- Electron 28 → 45 (smoke test passes with sandbox on); dompurify pinned to the patched 3.5.1 via `overrides` (`npm audit` clean).
+- Lint warnings 301 → 90; `src/main/index.ts` split into `ipc/{files,instance,modrinth}.ts` (665 → 275 lines).
+- SECURITY.md documents the code-signing / `verifyUpdateCodeSignature` rollout.
+
 ### Parsing, detection & matching
 - Config files are assigned to the best-matching mod via scoring (`create_enchantment_industry-common.toml` no longer lands on `create`), with one scan of config/defaultconfigs/serverconfig instead of one per mod.
 - Unmatched files appear under a new "Other Configs" entry; the detected `configFolder` is honored.
 - Per-format parsers/editors (cfg, properties, yaml, json/json5, toml, snbt) with in-place saves; fixes saves that silently did nothing.
 - Setting names and tooltips are read from each mod's own language file (NeoForge `configuration.*`, Cloth AutoConfig, YACL), so the editor shows the same labels and help texts as the in-game screen; the config's own comments still take priority.
+- User notes (`@MCED:` comments) now work for yaml and json5/jsonc files too.
+- `ops.json`, `whitelist.json` and the banned lists are shape-checked before saving.
 - Launcher/loader/version detection rewritten; NeoForge is no longer detected as Forge.
 
 ### Security

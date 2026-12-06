@@ -21,3 +21,17 @@ Please report vulnerabilities privately via GitHub Security Advisories on this r
 
 ## Verifying
 `xvfb-run -a node scripts/smoke-electron.js` (with `npx vite` running and `npm run build:main` done) launches the real app and checks the IPC guards end to end.
+
+## Code signing & update verification
+
+Release builds are currently **not code-signed**, so `verifyUpdateCodeSignature` is `false` in
+`package.json`. Auto-update integrity relies on the SHA-512 hashes in `latest.yml` served over HTTPS,
+which protects against corruption but not against a compromised release channel.
+
+To enable signature verification once a certificate is available:
+
+1. Provide a Windows code-signing certificate to electron-builder (`CSC_LINK`, `CSC_KEY_PASSWORD`, or an
+   Azure Trusted Signing / EV token setup) and a macOS Developer ID + notarization credentials.
+2. Set `build.win.publisherName` to the certificate's exact subject name (it is already `MCED Team`; it must match).
+3. Remove `"verifyUpdateCodeSignature": false` (the default is `true`) and ship a signed release **before**
+   publishing an update that enables it — unsigned older installs cannot verify a signed update chain.

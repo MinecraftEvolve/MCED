@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState,useEffect,useRef,useCallback } from "react";
 import { useAppStore } from "./store";
 import { useSettingsStore } from "./store/settingsStore";
 import { useStatsStore } from "./store/statsStore";
@@ -7,7 +7,7 @@ import { useChangeTrackingStore } from "./store/changeTrackingStore";
 import { NotificationProvider } from "./components/common/Notifications";
 import { CommandPalette } from "./components/CommandPalette";
 import { ProfileManager } from "./components/ProfileManager";
-import { Loader2, Settings as SettingsIcon, FolderOpen, Play, Clock, CheckCircle, XCircle, Server } from "lucide-react";
+import { Loader2,Settings as SettingsIcon,FolderOpen,Play,Clock,CheckCircle,XCircle,Server } from "lucide-react";
 import { Header } from "./components/Header";
 import { Sidebar } from "./components/Sidebar";
 import { MainPanel } from "./components/MainPanel";
