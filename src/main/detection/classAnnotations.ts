@@ -252,6 +252,9 @@ function scanBuilderCalls(code: Buffer, pool: Pool): FieldAnnotationInfo[] {
   const out: FieldAnnotationInfo[] = [];
   let run: (number | string)[] = [];
   let comment: string | undefined;
+  // Cloth Config style: `startIntField(Text.translatable("opt.key"), v).setMin(1).setMax(64)`
+  let lastKey: string | undefined;
+  const chained = new Map<string, FieldAnnotationInfo>();
   let pc = 0;
   const push = (v: number | string | undefined) => {
     if (v === undefined) run = [];
@@ -269,7 +272,9 @@ function scanBuilderCalls(code: Buffer, pool: Pool): FieldAnnotationInfo[] {
     else if (op === 0x12 || op === 0x13 || op === 0x14) {
       const idx = op === 0x12 ? code[pc + 1] : code.readUInt16BE(pc + 1);
       const sIdx = pool.str.get(idx);
-      push(sIdx !== undefined ? pool.utf8.get(sIdx) : pool.num.get(idx));
+      const v = sIdx !== undefined ? pool.utf8.get(sIdx) : pool.num.get(idx);
+      if (typeof v === "string" && /^[\w-]+(\.[\w-]+){2,}$/.test(v)) lastKey = v; // looks like a translation key
+      push(v);
     } else if (op === 0xb6 || op === 0xb7 || op === 0xb9) {
       const nat = pool.ref.get(code.readUInt16BE(pc + 1));
       const name = nat !== undefined ? pool.utf8.get(pool.nat.get(nat) ?? -1) : undefined;
@@ -285,6 +290,17 @@ function scanBuilderCalls(code: Buffer, pool: Pool): FieldAnnotationInfo[] {
         comment = undefined;
       } else if (name === "define" || name?.startsWith("define")) {
         comment = undefined;
+      } else if (name && lastKey && /^(setMin|setMax|range)$/.test(name)) {
+        const nums = run.filter((n): n is number => typeof n === "number");
+        const field = lastKey.split(".").pop() as string;
+        const e = chained.get(field) ?? { field };
+        if (name === "setMin" && nums.length >= 1) e.min = nums[nums.length - 1];
+        else if (name === "setMax" && nums.length >= 1) e.max = nums[nums.length - 1];
+        else if (name === "range" && nums.length >= 2) {
+          e.min = nums[nums.length - 2];
+          e.max = nums[nums.length - 1];
+        }
+        chained.set(field, e);
       }
       run = [];
     } else {
@@ -306,5 +322,6 @@ function scanBuilderCalls(code: Buffer, pool: Pool): FieldAnnotationInfo[] {
     }
     pc += len;
   }
+  out.push(...[...chained.values()].filter((e) => e.min !== undefined || e.max !== undefined));
   return out;
 }

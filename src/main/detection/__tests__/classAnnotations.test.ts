@@ -37,3 +37,15 @@ describe("builder call scanning (ModConfigSpec style)", () => {
     expect(by("flag")).toBeUndefined();
   });
 });
+
+// Compiled from a class calling startIntField("text.autoconfig...fov", 70).setMin(30).setMax(110) and a .range(0, 10) slider.
+const CLOTH_B64 = "yv66vgAAAEEALAoAAgADBwAEDAAFAAYBABBqYXZhL2xhbmcvT2JqZWN0AQAGPGluaXQ+AQADKClWCAAIAQAgdGV4dC5hdXRvY29uZmlnLm15bW9kLm9wdGlvbi5mb3YKAAoACwcADAwADQAOAQAYbmV0L2Nsb3RoL0NsaWVudENvbmZpZyRFAQANc3RhcnRJbnRGaWVsZAEALyhMamF2YS9sYW5nL1N0cmluZztJKUxuZXQvY2xvdGgvQ2xpZW50Q29uZmlnJEY7CgAQABEHABIMABMAFAEAGG5ldC9jbG90aC9DbGllbnRDb25maWckRgEABnNldE1pbgEAHShJKUxuZXQvY2xvdGgvQ2xpZW50Q29uZmlnJEY7CgAQABYMABcAFAEABnNldE1heAgAGQEAI3RleHQuYXV0b2NvbmZpZy5teW1vZC5vcHRpb24udm9sdW1lCgAKABsMABwADgEAC3N0YXJ0U2xpZGVyCgAQAB4MAB8AIAEABXJhbmdlAQAeKElJKUxuZXQvY2xvdGgvQ2xpZW50Q29uZmlnJEY7CAAiAQAkdGV4dC5hdXRvY29uZmlnLm15bW9kLm9wdGlvbi5ub1JhbmdlBwAkAQAWbmV0L2Nsb3RoL0NsaWVudENvbmZpZwEABENvZGUBAAVidWlsZAEAHShMbmV0L2Nsb3RoL0NsaWVudENvbmZpZyRFOylWAQALTmVzdE1lbWJlcnMBAAxJbm5lckNsYXNzZXMBAAFFAQABRgAhACMAAgAAAAAAAgABAAUABgABACUAAAARAAEAAQAAAAUqtwABsQAAAAAACAAmACcAAQAlAAAANgADAAEAAAAqKhIHEEa2AAkQHrYADxButgAVVyoSGAi2ABoDEAq2AB1XKhIhBLYACVexAAAAAAACACgAAAAGAAIACgAQACkAAAASAAIACgAjACoACAAQACMAKwAI";
+
+describe("Cloth Config builder chains", () => {
+  const info = parseClassAnnotations(Buffer.from(CLOTH_B64, "base64"));
+  it("attaches setMin/setMax and range() to the translation key's last segment", () => {
+    expect(info.find((f) => f.field === "fov")).toMatchObject({ min: 30, max: 110 });
+    expect(info.find((f) => f.field === "volume")).toMatchObject({ min: 0, max: 10 });
+    expect(info.find((f) => f.field === "noRange")).toBeUndefined();
+  });
+});

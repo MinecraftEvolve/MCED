@@ -11,7 +11,7 @@ interface SmartSearchProps {
   initialQuery?: string;
 }
 
-const MAX_RESULTS = 60;
+const MAX_RESULTS = 200;
 
 const preview = (v: unknown): string => {
   const s = Array.isArray(v) || (v && typeof v === "object") ? JSON.stringify(v) : String(v);
@@ -33,8 +33,10 @@ export function SmartSearch({ isOpen, onClose, onSelect, initialQuery = "" }: Sm
   }, [isOpen, initialQuery]);
 
   const results = useMemo(() => {
-    if (!isOpen || !query.trim()) return [];
-    let found = smartSearchService.search(query);
+    if (!isOpen) return [];
+    // no query + "changed" filter = a modpack-wide list of everything that was customised
+    if (!query.trim() && !changedOnly) return [];
+    let found = query.trim() ? smartSearchService.search(query) : smartSearchService.all();
     if (changedOnly) found = found.filter((r) => isModified(r.item.setting));
     return found.slice(0, MAX_RESULTS);
   }, [isOpen, query, changedOnly]);
@@ -91,15 +93,20 @@ export function SmartSearch({ isOpen, onClose, onSelect, initialQuery = "" }: Sm
             >
               Changed from default
             </button>
-            <span className="ml-auto">{indexed} settings indexed</span>
+            <span className="ml-auto">
+              {results.length > 0 ? `${results.length} shown · ` : ""}
+              {indexed} settings indexed
+            </span>
           </div>
         </div>
 
         <div className="max-h-[60vh] overflow-y-auto p-3">
           {results.length === 0 ? (
             <div className="py-8 text-center text-sm text-muted-foreground">
-              {query.trim()
-                ? "No matching settings"
+              {query.trim() || changedOnly
+                ? changedOnly && !query.trim()
+                  ? "Nothing differs from the defaults yet"
+                  : "No matching settings"
                 : indexed === 0
                   ? "Open an instance to search its settings"
                   : "Type to search names, descriptions and values. Prefixes: mod:, type:, value:"}

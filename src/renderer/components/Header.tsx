@@ -27,6 +27,7 @@ import { DependencyGraph } from "./DependencyGraph";
 import { ConfigTemplates } from "./ConfigTemplates";
 import { BulkConfigReplace } from "./BulkConfigReplace";
 import { ConfigReset } from "./ConfigReset";
+import { ConfigPatch } from "./ConfigPatch";
 import { JvmOptimizer } from "./JvmOptimizer";
 import { ConfigSync } from "./ConfigSync";
 import { ModNotes } from "./ModNotes";
@@ -72,6 +73,7 @@ export function Header({
   const [showConfigTemplates, setShowConfigTemplates] = useState(false);
   const [showBulkReplace, setShowBulkReplace] = useState(false);
   const [showConfigReset, setShowConfigReset] = useState(false);
+  const [showConfigPatch, setShowConfigPatch] = useState(false);
   const [showJvmOptimizer, setShowJvmOptimizer] = useState(false);
   const [showConfigSync, setShowConfigSync] = useState(false);
   const [showModNotes, setShowModNotes] = useState(false);
@@ -401,6 +403,7 @@ export function Header({
                 case "configTemplates": setShowConfigTemplates(true); break;
                 case "bulkReplace": setShowBulkReplace(true); break;
                 case "configReset": setShowConfigReset(true); break;
+                case "configPatch": setShowConfigPatch(true); break;
                 case "configValidator": setShowConfigValidator(true); break;
                 case "configSync": setShowConfigSync(true); break;
                 case "localRemoteDiff": setShowLocalRemoteDiff(true); break;
@@ -434,6 +437,7 @@ export function Header({
       {showConfigTemplates && <ConfigTemplates onClose={() => setShowConfigTemplates(false)} />}
       {showBulkReplace && <BulkConfigReplace onClose={() => setShowBulkReplace(false)} />}
       {showConfigReset && <ConfigReset onClose={() => setShowConfigReset(false)} />}
+      {showConfigPatch && <ConfigPatch onClose={() => setShowConfigPatch(false)} />}
       {showJvmOptimizer && <JvmOptimizer onClose={() => setShowJvmOptimizer(false)} />}
       {showConfigSync && <ConfigSync onClose={() => setShowConfigSync(false)} />}
       {showModNotes && <ModNotes onClose={() => setShowModNotes(false)} />}

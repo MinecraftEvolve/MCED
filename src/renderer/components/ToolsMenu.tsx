@@ -4,7 +4,7 @@ import {
   Wand2, Replace, RotateCcw, ShieldCheck, ArrowLeftRight, FileDiff,
   Cpu, StickyNote, Zap, AlertTriangle, Activity, GitCompare, GitBranch, Database,
   PackagePlus, Rss, RefreshCw,
-  Download,
+  Download, GitPullRequestArrow,
 } from "lucide-react";
 
 interface ToolItem {
@@ -21,6 +21,7 @@ const SECTIONS: { label: string; items: ToolItem[] }[] = [
     items: [
       { id: "configTemplates", label: "Config Templates", icon: Wand2 },
       { id: "bulkReplace", label: "Bulk Find & Replace", icon: Replace, needsInstance: true },
+      { id: "configPatch", label: "Config Patch (export / apply)", icon: GitPullRequestArrow, needsInstance: true, color: "text-purple-400" },
       { id: "configReset", label: "Reset to Defaults", icon: RotateCcw, needsInstance: true, color: "text-orange-400" },
       { id: "configValidator", label: "Validate Config Files", icon: ShieldCheck, needsInstance: true, color: "text-green-400" },
       { id: "configSync", label: "Server Config Sync", icon: ArrowLeftRight, needsInstance: true, color: "text-green-400" },

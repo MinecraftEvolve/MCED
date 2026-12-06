@@ -1,7 +1,7 @@
 import { checkSyntax } from "../../../shared/syntaxCheck";
 import { monacoLanguageFor } from "../../../shared/configFormats";
 import { useEffect,useRef,useState } from "react";
-import { Settings,FileText,RotateCcw,BookmarkPlus,BookOpen,Search,ChevronRight,ChevronDown,X,Undo2,Redo2,ClipboardCheck,Keyboard } from "lucide-react";
+import { Settings,FileText,RotateCcw,BookmarkPlus,BookOpen,Search,ChevronRight,ChevronDown,X,Undo2,Redo2,ClipboardCheck,Keyboard,History } from "lucide-react";
 import Editor from "@monaco-editor/react";
 import { ConfigFile,ConfigSetting } from "@/types/config.types";
 import { configService } from "@/services/ConfigService";
@@ -18,7 +18,7 @@ import { dirtyPaths, pendingChanges } from "./saveReview";
 import { getPins, togglePin } from "@/services/pins";
 import { validateSetting } from "@/services/validate";
 import { consumeGoto } from "@/services/gotoSetting";
-import { notifySuccess, notifyWarning } from "@/utils/notify";
+import { notifyInfo, notifySuccess, notifyWarning } from "@/utils/notify";
 import { changesReport, filterSettings, isModified, SettingFilter } from "./settingFilter";
 import "./ConfigEditor.css";
 
@@ -158,6 +158,9 @@ export function ConfigEditor({
   const [showHelp, setShowHelp] = useState(false);
   const [pins, setPins] = useState<Set<string>>(new Set());
   configsRef.current = configs;
+  const diskRef = useRef<Map<string, string>>(new Map()); // what each file looked like when we last read/wrote it
+  const [hasBak, setHasBak] = useState(false);
+  const bakPath = selectedConfig ? `${selectedConfig.path}.bak` : null;
 
   // new file => fresh search; "/" focuses the search box (Ctrl+F is the global search)
   useEffect(() => {
@@ -251,6 +254,7 @@ export function ConfigEditor({
           /* hints are optional */
         }
       }
+      diskRef.current = new Map(loadedConfigs.map((c) => [c.path, c.rawContent ?? ""]));
       historyRef.current.clear();
       bumpHistory((n) => n + 1);
       setConfigs(loadedConfigs);
@@ -306,6 +310,50 @@ export function ConfigEditor({
     const autoSave = useAppStore.getState().settings.autoSave;
     if (autoSave) {
       setTimeout(() => handleSave(), 500);
+    }
+  };
+
+  // The game, a launcher or another tool may change a file while MCED is open: check when the window regains focus.
+  useEffect(() => {
+    const onFocus = async () => {
+      const cfg = selectedConfigRef.current;
+      if (!cfg || !diskRef.current.has(cfg.path)) return;
+      const res = await window.api.readFile(cfg.path);
+      if (!res.success || typeof res.content !== "string" || res.content === diskRef.current.get(cfg.path)) return;
+      if (useAppStore.getState().hasUnsavedChanges) {
+        diskRef.current.set(cfg.path, res.content); // warn once per external change
+        notifyWarning("File changed on disk", `${cfg.name} was modified outside MCED. Saving will overwrite those changes.`, 8000);
+      } else {
+        notifyInfo("Reloaded", `${cfg.name} changed on disk, so MCED refreshed it.`);
+        await loadConfigs();
+      }
+    };
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  });
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!bakPath) return;
+    window.api.fileExists(bakPath).then((ok) => !cancelled && setHasBak(!!ok));
+    return () => {
+      cancelled = true;
+    };
+  }, [bakPath, isLoading]);
+
+  const restoreBackup = async () => {
+    if (!selectedConfig) return;
+    if (!window.confirm(`Replace ${selectedConfig.name} with its backup (${selectedConfig.name}.bak)? Your current file will be overwritten.`)) return;
+    const bak = await window.api.readFile(`${selectedConfig.path}.bak`);
+    if (!bak.success || typeof bak.content !== "string") {
+      notifyWarning("Restore failed", "The backup could not be read.");
+      return;
+    }
+    const res = await window.api.writeFile(selectedConfig.path, bak.content);
+    if (res.success) {
+      setHasUnsavedChanges(false);
+      await loadConfigs();
+      notifySuccess("Restored", `${selectedConfig.name} restored from backup`);
     }
   };
 
@@ -402,10 +450,15 @@ export function ConfigEditor({
       for (const cfg of current) {
         if (!dirty.has(cfg.path)) continue;
         if (!(await configService.saveConfig(cfg))) allOk = false;
+        else {
+          const fresh = await window.api.readFile(cfg.path);
+          if (fresh.success && typeof fresh.content === "string") diskRef.current.set(cfg.path, fresh.content);
+        }
       }
       if (allOk) {
         setOriginalConfigs(JSON.parse(JSON.stringify(current)));
         setHasUnsavedChanges(false);
+        setHasBak(true);
       } else {
         notifyWarning("Save incomplete", "Some files could not be written. Your edits are still open.");
       }
@@ -641,6 +694,15 @@ export function ConfigEditor({
             >
               <ClipboardCheck size={13} /> Review & save
             </button>
+            {hasBak && (
+              <button
+                onClick={restoreBackup}
+                className="p-1.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted"
+                title="Restore this file from its .bak backup (the version from before your first save)"
+              >
+                <History size={14} />
+              </button>
+            )}
             <button
               onClick={() => setShowHelp(true)}
               className="p-1.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted"

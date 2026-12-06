@@ -254,6 +254,11 @@ export class SmartSearchService {
   /**
    * Get total indexed items count
    */
+  /** Every indexed setting (used to list e.g. everything changed from its default). */
+  all(): SearchResult[] {
+    return this.searchableItems.map((item) => ({ item, score: 0, matches: [] }));
+  }
+
   getIndexedCount(): number {
     return this.searchableItems.length;
   }
