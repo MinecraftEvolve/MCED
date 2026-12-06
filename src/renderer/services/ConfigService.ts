@@ -18,6 +18,10 @@ export class ConfigService {
     "paper.yml",
     "user_jvm_args.txt",
     "jvm.args",
+    "ops.json",
+    "whitelist.json",
+    "banned-players.json",
+    "banned-ips.json",
   ];
 
   async loadServerFiles(instancePath: string): Promise<ConfigFile[]> {
@@ -54,7 +58,7 @@ export class ConfigService {
 
       // Load from main config folder (recursively)
       const mainResult = await window.api.readdirRecursive(`${instancePath}/config`, {
-        extensions: [...CONFIG_EXTENSIONS, ".txt"],
+        extensions: CONFIG_EXTENSIONS,
       });
 
       if (mainResult.success && mainResult.files) {
@@ -288,7 +292,7 @@ export class ConfigService {
    */
   private detectFormat(fileName: string): ConfigFile["format"] {
     // JVM argument files are plain text, not key=value pairs.
-    if (/^(user_jvm_args\.txt|jvm\.args)$/i.test(fileName.split("/").pop() || "")) return "raw";
+    if (/^(user_jvm_args\.txt|jvm\.args|ops\.json|whitelist\.json|banned-(players|ips)\.json|usercache\.json)$/i.test(fileName.split("/").pop() || "")) return "raw";
     return formatForFile(fileName) ?? "toml";
   }
 

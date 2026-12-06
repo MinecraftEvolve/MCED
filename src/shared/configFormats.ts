@@ -56,8 +56,8 @@ export function monacoLanguageFor(fileName: string): string {
   }
 }
 
-/** Extensions (with leading dot) scanned by default. ".txt" is only parsed in the main config folder. */
-export const CONFIG_EXTENSIONS: string[] = Object.keys(FORMAT_BY_EXTENSION).filter((e) => e !== ".txt");
+/** Extensions (with leading dot) scanned by default - kept in sync with the remote agent (see formatParity test). */
+export const CONFIG_EXTENSIONS: string[] = Object.keys(FORMAT_BY_EXTENSION);
 
 /** Same list without the leading dot. */
 export const CONFIG_EXTENSIONS_NO_DOT: string[] = CONFIG_EXTENSIONS.map((e) => e.slice(1));

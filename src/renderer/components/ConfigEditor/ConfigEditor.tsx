@@ -1,5 +1,6 @@
+import { checkSyntax } from "../../../shared/syntaxCheck";
 import { monacoLanguageFor } from "../../../shared/configFormats";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Settings, FileText, RotateCcw, BookmarkPlus, BookOpen } from "lucide-react";
 import Editor from "@monaco-editor/react";
 import { ConfigFile, ConfigSetting } from "@/types/config.types";
@@ -134,8 +135,19 @@ export function ConfigEditor({
     }
   };
 
+  // Monaco's Ctrl+S command is registered once on mount, so it must not close over state.
+  const selectedConfigRef = useRef<ConfigFile | null>(null);
+  selectedConfigRef.current = selectedConfig;
+
+  /** Warn (not block) when raw text has a syntax error, so a broken config never gets saved by accident. */
+  const confirmSyntax = (fileName: string, content: string): boolean => {
+    const err = checkSyntax(fileName, content);
+    return !err || window.confirm(`${fileName} has a syntax error:\n\n${err}\n\nSave anyway?`);
+  };
+
   const saveRawContent = async () => {
     if (!selectedConfig) return;
+    if (!confirmSyntax(selectedConfig.name, rawContent)) return;
 
     setIsSaving(true);
     try {
@@ -495,13 +507,15 @@ export function ConfigEditor({
               onMount={(editor) => {
                 // Auto-save on Ctrl+S
                 editor.addCommand(2097, async () => {
-                  if (!selectedConfig) {
+                  const target = selectedConfigRef.current;
+                  if (!target) {
                     return;
                   }
+                  if (!confirmSyntax(target.name, editor.getValue())) return;
                   setIsSaving(true);
                   try {
                     const result = await window.api.writeFile(
-                      selectedConfig.path,
+                      target.path,
                       editor.getValue()
                     );
                     if (result.success) {

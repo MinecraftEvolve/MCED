@@ -16,10 +16,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Warn when connecting to a public host over plain HTTP; MCP request bodies are size-capped
 - Updated `adm-zip` to 0.6.x and other dependencies via `npm audit fix`
 
+### Fixed
+- Ctrl+S in the raw editor could write the current text into the file that was selected when the editor first mounted
+
 ### Changed
 - Split `src/main/index.ts` into `ipc/content.ts`, `ipc/remote.ts`, `ipc/backup.ts` and `ipc/misc.ts`; removed the unused `GameLauncher` / `GameLauncherSimple`
 
 ### Added
+- Raw editor warns about TOML/JSON/YAML syntax errors before saving (you can still save anyway)
+- `.txt` is discovered everywhere (not just the main config folder); a test keeps the local and remote-agent extension lists identical
+- "Server Files" also lists `ops.json`, `whitelist.json`, `banned-players.json`, `banned-ips.json`
 - "Server Files" entry in the mod list for `server.properties`, `bukkit.yml`, `spigot.yml`, `paper.yml`, `user_jvm_args.txt`
 - SNBT (`.snbt`, FTB mods) is parsed into editable settings (comments, type suffixes and lists preserved); XML, `.mcmeta`, `.lang`, `.mcfunction`, `.zs` (CraftTweaker) and `.hjson` open in the text editor with syntax highlighting
 - Remote agent allows the new extensions as well
