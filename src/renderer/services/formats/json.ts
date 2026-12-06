@@ -156,3 +156,16 @@ export function setJsonValue(content: string, key: string, value: unknown): stri
   if (text === null) return null;
   return content.slice(0, span.start) + text + content.slice(span.end);
 }
+
+/** Line index (0-based) where each leaf setting's value starts, for comment placement. */
+export function jsonKeyLines(content: string): Map<string, number> {
+  const out = new Map<string, number>();
+  try {
+    for (const [path, span] of collect(content)) {
+      out.set(path, content.slice(0, span.start).split("\n").length - 1);
+    }
+  } catch {
+    /* unparsable: no locations */
+  }
+  return out;
+}

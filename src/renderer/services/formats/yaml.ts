@@ -46,7 +46,7 @@ function scan(content: string): { locs: Map<string, Loc>; lines: string[] } {
       continue;
     }
     if (t.startsWith("#")) {
-      comments.push(t.slice(1).trim());
+      if (!/^#\s*@MCED:/.test(t)) comments.push(t.slice(1).trim());
       continue;
     }
     if (t === "---" || t === "...") {
@@ -174,4 +174,11 @@ export function setYamlValue(content: string, key: string, value: unknown): stri
   const sep = loc.kind === "empty" && !line.endsWith(" ") ? " " : "";
   lines[loc.line] = line.slice(0, loc.valueCol) + sep + text + line.slice(loc.valueEnd);
   return lines.join(nl);
+}
+
+/** Line index (0-based) of each leaf key, for comment placement. */
+export function yamlKeyLines(content: string): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const [path, loc] of scan(content).locs) out.set(path, loc.line);
+  return out;
 }

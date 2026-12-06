@@ -9,6 +9,7 @@ import { parseYamlSettings, setYamlValue } from "./formats/yaml";
 import { setJsonValue } from "./formats/json";
 import { setTomlValue } from "./formats/toml";
 import { sameValue } from "./formats/common";
+import { readUserComments, writeUserComments, supportsUserComments } from "./formats/userComments";
 import { notifyWarning } from "../utils/notify";
 import { bestOwner } from "./configMatching";
 import { HintMap, normalizeKey } from "../../shared/langHints";
@@ -158,7 +159,7 @@ export class ConfigService {
     const format = this.detectFormat(fileName);
 
     try {
-      const settings = await this.parseSettings(content, format);
+      const settings = await this.parseSettings(content, format, fileName);
 
       return {
         name: fileName,
@@ -190,14 +191,15 @@ export class ConfigService {
    */
   private async parseSettings(
     content: string,
-    format: ConfigFile["format"]
+    format: ConfigFile["format"],
+    fileName = ""
   ): Promise<ConfigSetting[]> {
     const settings: ConfigSetting[] = [];
 
     if (format === "toml") {
       return this.parseToml(content);
     } else if (format === "json5") {
-      return this.parseJson5(content);
+      return this.withUserComments(this.parseJson5(content), content, format, fileName);
     } else if (format === "json") {
       return this.parseJson(content);
     } else if (format === "properties") {
@@ -205,12 +207,28 @@ export class ConfigService {
     } else if (format === "cfg") {
       return parseCfg(content);
     } else if (format === "yaml") {
-      return parseYamlSettings(content);
+      return this.withUserComments(parseYamlSettings(content), content, format, fileName);
     } else if (format === "snbt") {
       return this.snbtParser.parse(content);
     }
 
     // "raw" formats (xml, mcmeta, zs, ...) have no form controls; they open in the text editor.
+    return settings;
+  }
+
+  /** Attach `@MCED:` notes found above each setting (yaml, json5/jsonc). */
+  private withUserComments(
+    settings: ConfigSetting[],
+    content: string,
+    format: ConfigFile["format"],
+    fileName: string
+  ): ConfigSetting[] {
+    if (!supportsUserComments(format, fileName)) return settings;
+    const notes = readUserComments(content, format);
+    for (const s of settings) {
+      const found = notes.get(s.key);
+      if (found) s.userComments = found;
+    }
     return settings;
   }
 
@@ -414,6 +432,7 @@ export class ConfigService {
 
       // Single-line comment
       if (line.startsWith("//")) {
+        if (/^\/\/\s*@MCED:/.test(line)) continue; // our own user comment, not a description
         const comment = line.substring(2).trim();
         lastComment = lastComment ? `${lastComment} ${comment}` : comment;
         continue;
@@ -659,8 +678,9 @@ export class ConfigService {
     // Work out what actually changed by re-parsing the file as it is on disk, then patch just
     // those values in place (comments, ordering and formatting are left alone).
     const originals = new Map(
-      (await this.parseSettings(content, config.format)).map((s) => [s.key, s] as const)
+      (await this.parseSettings(content, config.format, config.name)).map((s) => [s.key, s] as const)
     );
+    const ownNotes = supportsUserComments(config.format, config.name);
 
     // For each setting, update its value and comments
     for (const setting of config.settings) {
@@ -673,6 +693,18 @@ export class ConfigService {
           if (updated === null) failed.push(setting.key);
           else content = updated;
         }
+      }
+
+      // yaml / json5: notes live in `#@MCED:` / `//@MCED:` lines located by the format module
+      if (ownNotes && supportsUserComments(config.format, config.name)) {
+        const had = (original?.userComments?.length ?? 0) > 0;
+        const has = (setting.userComments?.length ?? 0) > 0;
+        if (had || has) {
+          const updated = writeUserComments(content, config.format as "yaml" | "json5", setting.key, setting.userComments ?? []);
+          if (updated !== null) content = updated;
+          else if (has) failed.push(`${setting.key} (note)`);
+        }
+        continue;
       }
 
       // Add/update user comments (recalculate line index after value update)

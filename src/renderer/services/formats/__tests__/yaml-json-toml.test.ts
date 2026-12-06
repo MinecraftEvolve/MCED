@@ -153,3 +153,25 @@ name = "one"
     expect(setTomlValue(T, "general.nope", 1)).toBeNull();
   });
 });
+
+import { readUserComments, writeUserComments } from "../userComments";
+
+describe("user notes in yaml / json5", () => {
+  it("round-trips a note above a yaml key without touching the rest", () => {
+    const y = "# the size\nserver:\n  size: 5 # inline\n  name: a\n";
+    const out = writeUserComments(y, "yaml", "server.size", [{ id: "1", timestamp: "2026-01-01", text: "keep low" }])!;
+    expect(out).toBe("# the size\nserver:\n  #@MCED: 2026-01-01 | keep low\n  size: 5 # inline\n  name: a\n");
+    expect(readUserComments(out, "yaml").get("server.size")?.[0].text).toBe("keep low");
+    // replace, then remove
+    const out2 = writeUserComments(out, "yaml", "server.size", [])!;
+    expect(out2).toBe(y);
+  });
+  it("round-trips a note in json5 and keeps comments", () => {
+    const j = '{\n  // existing\n  "a": { "b": 1 },\n  "c": 2\n}\n';
+    const out = writeUserComments(j, "json5", "c", [{ id: "1", timestamp: "t", text: "hi" }])!;
+    expect(out).toContain('  //@MCED: t | hi\n  "c": 2');
+    expect(readUserComments(out, "json5").get("c")?.[0].text).toBe("hi");
+    expect(writeUserComments(out, "json5", "c", [])).toBe(j);
+    expect(writeUserComments(j, "json5", "missing", [])).toBeNull();
+  });
+});
