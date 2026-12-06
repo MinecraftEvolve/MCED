@@ -1,0 +1,37 @@
+import { ConfigSetting } from "@/types/config.types";
+import { sameValue } from "@/services/formats/common";
+
+export type SettingFilter = "all" | "modified" | "unsaved";
+
+/** True when the value differs from the setting's known default. */
+export function isModified(s: ConfigSetting): boolean {
+  return s.defaultValue !== undefined && !sameValue(s.value, s.defaultValue);
+}
+
+/** Free-text match over key, label, description and the current value. */
+export function matchesQuery(s: ConfigSetting, query: string): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  const hay = [s.key, s.label, s.description, s.comment, s.section, typeof s.value === "object" ? JSON.stringify(s.value) : String(s.value)]
+    .filter(Boolean)
+    .join("\n")
+    .toLowerCase();
+  // every word must appear somewhere ("max stack" finds maxStackSize with a description about stacks)
+  const flat = hay.replace(/[_\-.]/g, " ");
+  return q.split(/\s+/).every((w) => hay.includes(w) || flat.includes(w));
+}
+
+export function filterSettings(
+  settings: ConfigSetting[],
+  query: string,
+  filter: SettingFilter,
+  original?: ConfigSetting[]
+): ConfigSetting[] {
+  const orig = new Map((original ?? []).map((o) => [o.key, o.value] as const));
+  return settings.filter((s) => {
+    if (!matchesQuery(s, query)) return false;
+    if (filter === "modified") return isModified(s);
+    if (filter === "unsaved") return orig.has(s.key) && !sameValue(orig.get(s.key), s.value);
+    return true;
+  });
+}

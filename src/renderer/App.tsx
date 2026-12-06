@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState,useEffect,useRef,useCallback } from "react";
 import { useAppStore } from "./store";
 import { useSettingsStore } from "./store/settingsStore";
 import { useStatsStore } from "./store/statsStore";
@@ -7,7 +7,7 @@ import { useChangeTrackingStore } from "./store/changeTrackingStore";
 import { NotificationProvider } from "./components/common/Notifications";
 import { CommandPalette } from "./components/CommandPalette";
 import { ProfileManager } from "./components/ProfileManager";
-import { Loader2, Settings as SettingsIcon, FolderOpen, Play, Clock, CheckCircle, XCircle, Server } from "lucide-react";
+import { Loader2,Settings as SettingsIcon,FolderOpen,Play,Clock,CheckCircle,XCircle,Server } from "lucide-react";
 import { Header } from "./components/Header";
 import { Sidebar } from "./components/Sidebar";
 import { MainPanel } from "./components/MainPanel";
@@ -26,28 +26,59 @@ import curseForgeAPI from "./services/api/CurseForgeAPI";
 import { ModInfo } from "../shared/types/mod.types";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
 
+const SERVER_FILES_MOD_ID = "__server_files__";
+const SERVER_ICON =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.8"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><circle cx="7" cy="7.5" r=".6"/><circle cx="7" cy="16.5" r=".6"/></svg>'
+  );
+
+const OTHER_CONFIGS_MOD_ID = "__other_configs__";
+
 async function associateConfigsWithMods(
   mods: ModInfo[],
   instancePath: string,
   defaultConfigsFolder?: string,
-  serverConfigFolder?: string
+  serverConfigFolder?: string,
+  configFolder?: string
 ): Promise<ModInfo[]> {
   try {
-    const modsWithConfigs = await Promise.all(
-      mods.map(async (mod) => {
-        try {
-          const configFiles = await configService.loadModConfigs(
-            instancePath,
-            mod.modId,
-            defaultConfigsFolder,
-            serverConfigFolder
-          );
-          return { ...mod, configFiles };
-        } catch (error) {
-          return mod;
-        }
-      })
+    // One scan of the config folders; every file goes to its best-matching mod.
+    const { byMod, other } = await configService.loadInstanceConfigs(
+      instancePath,
+      mods.map((m) => m.modId),
+      { configFolder, defaultConfigsFolder, serverConfigFolder }
     );
+    const modsWithConfigs: ModInfo[] = mods.map((mod) => ({
+      ...mod,
+      configFiles: byMod.get(mod.modId) ?? [],
+    }));
+    if (other.length > 0) {
+      modsWithConfigs.push({
+        modId: OTHER_CONFIGS_MOD_ID,
+        name: "Other Configs",
+        version: "",
+        description: "Config files that don't belong to a detected mod",
+        jarPath: "",
+        loader: "forge",
+        icon: SERVER_ICON,
+        configFiles: other,
+      } as ModInfo);
+    }
+    // Synthetic entry for root-level server files (server.properties, bukkit.yml, ...)
+    const serverFiles = await configService.loadServerFiles(instancePath);
+    if (serverFiles.length > 0) {
+      modsWithConfigs.push({
+        modId: SERVER_FILES_MOD_ID,
+        name: "Server Files",
+        version: "",
+        description: "server.properties and other files from the server root",
+        jarPath: "",
+        loader: "forge",
+        icon: SERVER_ICON,
+        configFiles: serverFiles,
+      } as ModInfo);
+    }
     return modsWithConfigs;
   } catch (error) {
     return mods;
@@ -255,7 +286,8 @@ function App() {
         modsList,
         instanceInfo.path,
         instanceInfo.defaultConfigsFolder,
-        instanceInfo.serverConfigFolder
+        instanceInfo.serverConfigFolder,
+        instanceInfo.configFolder
       );
       setMods(modsWithConfigs);
       // Notify main process for MCP server access
@@ -327,7 +359,8 @@ function App() {
         modsList,
         currentInstance.path,
         currentInstance.defaultConfigsFolder,
-        currentInstance.serverConfigFolder
+        currentInstance.serverConfigFolder,
+        currentInstance.configFolder
       );
 
       setMods(modsWithConfigs);

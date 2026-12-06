@@ -12,7 +12,7 @@ export function DropdownInput({ setting, onChange }: DropdownInputProps) {
 
   return (
     <div className="py-3 border-b border-primary/20">
-      <label className="block font-medium text-sm mb-2">{setting.key}</label>
+      <label className="block font-medium text-sm mb-2" title={setting.label ? setting.key : undefined}>{setting.label ?? setting.key}</label>
 
       {setting.description && (
         <p className="text-xs text-muted-foreground mb-2">{setting.description}</p>

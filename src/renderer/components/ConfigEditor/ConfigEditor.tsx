@@ -1,7 +1,9 @@
-import React, { useEffect, useState } from "react";
-import { Settings, FileText, RotateCcw, BookmarkPlus, BookOpen } from "lucide-react";
+import { checkSyntax } from "../../../shared/syntaxCheck";
+import { monacoLanguageFor } from "../../../shared/configFormats";
+import { useEffect,useRef,useState } from "react";
+import { Settings,FileText,RotateCcw,BookmarkPlus,BookOpen,Search,ChevronRight,ChevronDown,X } from "lucide-react";
 import Editor from "@monaco-editor/react";
-import { ConfigFile, ConfigSetting } from "@/types/config.types";
+import { ConfigFile,ConfigSetting } from "@/types/config.types";
 import { configService } from "@/services/ConfigService";
 import { useAppStore } from "@/store";
 import { useStatsStore } from "@/store/statsStore";
@@ -9,6 +11,7 @@ import { useChangelogStore } from "@/store/changelogStore";
 import { useChangeTrackingStore } from "@/store/changeTrackingStore";
 import { useSettingsStore } from "@/store/settingsStore";
 import { SettingWrapper } from "./SettingWrapper";
+import { filterSettings, isModified, SettingFilter } from "./settingFilter";
 import "./ConfigEditor.css";
 
 interface ConfigEditorProps {
@@ -28,7 +31,7 @@ export function ConfigEditor({
   const [originalConfigs, setOriginalConfigs] = useState<ConfigFile[]>([]);
   const [selectedConfig, setSelectedConfig] = useState<ConfigFile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isSaving, setIsSaving] = useState(false);
+  const [, setIsSaving] = useState(false);
   const [internalViewMode, setInternalViewMode] = useState<"visual" | "raw">("visual");
   const [rawContent, setRawContent] = useState<string>("");
   const [showPresetMenu, setShowPresetMenu] = useState(false);
@@ -79,7 +82,9 @@ export function ConfigEditor({
     setHasUnsavedChanges(true);
   };
 
-  const currentViewMode = viewMode ?? internalViewMode;
+  const requestedViewMode = viewMode ?? internalViewMode;
+  // Files without form controls (xml, mcmeta, zs, ...) always open in the text editor.
+  const currentViewMode = selectedConfig?.format === "raw" ? "raw" : requestedViewMode;
 
   const handleViewModeToggle = (mode: "visual" | "raw") => {
     if (onViewModeChange) {
@@ -103,7 +108,7 @@ export function ConfigEditor({
     setSelectedConfig(config);
 
     // Load raw content when switching configs in raw mode
-    if (currentViewMode === "raw") {
+    if (currentViewMode === "raw" || config.format === "raw") {
       await loadRawContent(config.path);
     }
 
@@ -131,22 +136,35 @@ export function ConfigEditor({
     }
   };
 
-  const saveRawContent = async () => {
-    if (!selectedConfig) return;
+  // Monaco's Ctrl+S command is registered once on mount, so it must not close over state.
+  const selectedConfigRef = useRef<ConfigFile | null>(null);
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<SettingFilter>("all");
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const searchRef = useRef<HTMLInputElement>(null);
 
-    setIsSaving(true);
-    try {
-      const result = await window.api.writeFile(selectedConfig.path, rawContent);
-      if (result.success) {
-        // Reload configs to update the visual editor
-        await loadConfigs();
-        setHasUnsavedChanges(false);
+  // new file => fresh search; Ctrl/Cmd+F focuses the search box
+  useEffect(() => {
+    setQuery("");
+    setFilter("all");
+  }, [selectedConfig?.path]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f" && searchRef.current) {
+        e.preventDefault();
+        searchRef.current.focus();
+        searchRef.current.select();
       }
-    } catch (error) {
-      console.error("Failed to save raw content:", error);
-    } finally {
-      setIsSaving(false);
-    }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  selectedConfigRef.current = selectedConfig;
+
+  /** Warn (not block) when raw text has a syntax error, so a broken config never gets saved by accident. */
+  const confirmSyntax = (fileName: string, content: string): boolean => {
+    const err = checkSyntax(fileName, content);
+    return !err || window.confirm(`${fileName} has a syntax error:\n\n${err}\n\nSave anyway?`);
   };
 
   useEffect(() => {
@@ -186,12 +204,26 @@ export function ConfigEditor({
       const defaultConfigsFolder = `${instancePath}/defaultconfigs`;
       const serverConfigFolder = await window.api.getServerConfigFolder(instancePath);
 
-      const loadedConfigs = await configService.loadModConfigs(
-        instancePath,
-        modId,
-        defaultConfigsFolder,
-        serverConfigFolder || undefined
-      );
+      let loadedConfigs: ConfigFile[];
+      if (modId === "__server_files__") {
+        loadedConfigs = await configService.loadServerFiles(instancePath);
+      } else {
+        const realIds = mods.map((m) => m.modId).filter((id) => !id.startsWith("__"));
+        const { byMod, other } = await configService.loadInstanceConfigs(instancePath, realIds, {
+          configFolder: currentInstance?.configFolder,
+          defaultConfigsFolder,
+          serverConfigFolder: serverConfigFolder || undefined,
+        });
+        loadedConfigs = modId === "__other_configs__" ? other : (byMod.get(modId) ?? []);
+      }
+      if (selectedMod?.jarPath && !modId.startsWith("__")) {
+        try {
+          const res = await window.api.getConfigHints(selectedMod.jarPath, selectedMod.modId);
+          if (res?.success) await configService.applyJarInfo(loadedConfigs, res);
+        } catch {
+          /* hints are optional */
+        }
+      }
       setConfigs(loadedConfigs);
       setOriginalConfigs(JSON.parse(JSON.stringify(loadedConfigs)));
       if (loadedConfigs.length > 0) {
@@ -341,7 +373,21 @@ export function ConfigEditor({
     return grouped;
   };
 
-  const groupedSettings = selectedConfig ? groupSettingsByCategory(selectedConfig.settings) : {};
+  const originalSettings = originalConfigs.find((c) => c.path === selectedConfig?.path)?.settings;
+  const visibleSettings = selectedConfig
+    ? filterSettings(selectedConfig.settings, query, filter, originalSettings)
+    : [];
+  const groupedSettings = groupSettingsByCategory(visibleSettings);
+  const modifiedCount = selectedConfig ? selectedConfig.settings.filter(isModified).length : 0;
+  const unsavedCount = selectedConfig
+    ? filterSettings(selectedConfig.settings, "", "unsaved", originalSettings).length
+    : 0;
+  const toggleCategory = (c: string) =>
+    setCollapsed((prev) => {
+      const next = new Set(prev);
+      next.has(c) ? next.delete(c) : next.add(c);
+      return next;
+    });
 
   return (
     <div className="flex flex-col h-full bg-background">
@@ -449,25 +495,86 @@ export function ConfigEditor({
 
       {/* Content Area */}
       {selectedConfig && currentViewMode === "visual" && (
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
-          {Object.entries(groupedSettings).map(([category, settings]) => (
-            <div key={category} className="space-y-4">
-              <div className="flex items-center gap-2 text-sm font-semibold text-foreground border-b border-primary/20 pb-2">
-                <Settings size={16} />
-                {category}
-              </div>
-              {settings.map((setting, index) => (
-                <div key={`${setting.key}-${index}`} className="space-y-2">
-                  <SettingWrapper
-                    setting={setting}
-                    onChange={(value) => handleSettingChange(setting.key, value)}
-                    onAddComment={handleAddComment}
-                    onDeleteComment={handleDeleteComment}
-                  />
-                </div>
-              ))}
+        <div className="flex-1 flex flex-col min-h-0">
+          {/* Search + filters */}
+          <div className="flex flex-wrap items-center gap-2 px-6 pt-4 pb-2 border-b border-primary/10">
+            <div className="relative flex-1 min-w-[200px] max-w-md">
+              <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <input
+                ref={searchRef}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => e.key === "Escape" && setQuery("")}
+                placeholder="Search settings (name, description, value)…"
+                className="w-full pl-8 pr-8 py-1.5 text-sm rounded-md bg-muted/40 border border-primary/20 focus:outline-none focus:border-primary"
+              />
+              {query && (
+                <button
+                  onClick={() => setQuery("")}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  title="Clear search"
+                >
+                  <X size={14} />
+                </button>
+              )}
             </div>
-          ))}
+            {([
+              ["all", "All", selectedConfig.settings.length],
+              ["modified", "Changed from default", modifiedCount],
+              ["unsaved", "Unsaved", unsavedCount],
+            ] as [SettingFilter, string, number][]).map(([id, label, count]) => (
+              <button
+                key={id}
+                onClick={() => setFilter(id)}
+                className={`px-2.5 py-1 text-xs rounded-full border transition-colors ${
+                  filter === id
+                    ? "bg-primary text-primary-foreground border-primary"
+                    : "text-muted-foreground border-primary/20 hover:text-foreground hover:bg-muted"
+                }`}
+              >
+                {label} <span className="opacity-70">{count}</span>
+              </button>
+            ))}
+            <span className="text-xs text-muted-foreground ml-auto">
+              {visibleSettings.length} of {selectedConfig.settings.length} shown
+            </span>
+          </div>
+
+          <div className="flex-1 overflow-y-auto p-6 space-y-6">
+            {visibleSettings.length === 0 && (
+              <div className="text-center text-sm text-muted-foreground py-12">
+                {selectedConfig.settings.length === 0
+                  ? "No editable settings found in this file. Use the Raw editor."
+                  : "No settings match your search or filter."}
+              </div>
+            )}
+            {Object.entries(groupedSettings).map(([category, settings]) => {
+              const isCollapsed = collapsed.has(category) && !query;
+              return (
+                <div key={category} className="space-y-4">
+                  <button
+                    onClick={() => toggleCategory(category)}
+                    className="flex w-full items-center gap-2 text-sm font-semibold text-foreground border-b border-primary/20 pb-2 text-left"
+                  >
+                    {isCollapsed ? <ChevronRight size={16} /> : <ChevronDown size={16} />}
+                    {category}
+                    <span className="text-xs font-normal text-muted-foreground">{settings.length}</span>
+                  </button>
+                  {!isCollapsed &&
+                    settings.map((setting, index) => (
+                      <div key={`${setting.key}-${index}`} className="space-y-2">
+                        <SettingWrapper
+                          setting={setting}
+                          onChange={(value) => handleSettingChange(setting.key, value)}
+                          onAddComment={handleAddComment}
+                          onDeleteComment={handleDeleteComment}
+                        />
+                      </div>
+                    ))}
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
 
@@ -477,7 +584,7 @@ export function ConfigEditor({
           <div className="h-[calc(100vh-200px)] border border-primary/20 rounded-lg overflow-hidden">
             <Editor
               height="100%"
-              defaultLanguage="properties"
+              language={monacoLanguageFor(selectedConfig.name)}
               value={rawContent}
               onChange={handleRawContentChange}
               theme="vs-dark"
@@ -492,13 +599,15 @@ export function ConfigEditor({
               onMount={(editor) => {
                 // Auto-save on Ctrl+S
                 editor.addCommand(2097, async () => {
-                  if (!selectedConfig) {
+                  const target = selectedConfigRef.current;
+                  if (!target) {
                     return;
                   }
+                  if (!confirmSyntax(target.name, editor.getValue())) return;
                   setIsSaving(true);
                   try {
                     const result = await window.api.writeFile(
-                      selectedConfig.path,
+                      target.path,
                       editor.getValue()
                     );
                     if (result.success) {

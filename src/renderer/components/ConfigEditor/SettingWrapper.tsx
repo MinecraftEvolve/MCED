@@ -6,6 +6,7 @@ import { TextInput } from "./TextInput";
 import { DropdownInput } from "./DropdownInput";
 import { ListInput } from "./ListInput";
 import { CommentSection } from "./CommentSection";
+import { isModified } from "./settingFilter";
 
 interface SettingWrapperProps {
   setting: ConfigSetting;
@@ -49,8 +50,25 @@ export function SettingWrapper({
     }
   };
 
+  const modified = isModified(setting);
+  // number/text/dropdown inputs already have their own reset link; boolean and list inputs don't
+  const needsReset = modified && (setting.type === "boolean" || setting.type === "array");
+
   return (
-    <div className="setting-with-comments">
+    <div className={`setting-with-comments ${modified ? "border-l-2 border-primary/60 pl-3" : ""}`}>
+      {modified && (
+        <div className="flex items-center gap-2 mb-1 text-[11px] text-primary/80">
+          <span className="px-1.5 py-0.5 rounded bg-primary/10">changed from default</span>
+          {needsReset && (
+            <button
+              className="underline hover:text-primary"
+              onClick={() => onChange(setting.defaultValue)}
+            >
+              reset ({Array.isArray(setting.defaultValue) ? `${setting.defaultValue.length} items` : String(setting.defaultValue)})
+            </button>
+          )}
+        </div>
+      )}
       {renderInput()}
       <CommentSection
         comments={setting.userComments}
