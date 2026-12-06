@@ -8,12 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.4.0] - 2026-12-06
 
 ### UI
+- **Global search works again.** The search dialog (Ctrl/Cmd+K area) called a function that never existed, so it never returned anything. It now searches every setting of every mod (names, descriptions, values; `mod:`, `type:`, `value:` prefixes), can filter to "Changed from default", is keyboard-driven, and opens the chosen setting directly in the editor.
+- "Copy changes" puts every setting that differs from its default on the clipboard as a Markdown table (for modpack changelogs and bug reports).
 - Config editor: search box (Ctrl/Cmd+F) over setting names, labels, descriptions and values; filter chips for "All", "Changed from default" and "Unsaved"; collapsible sections; a "changed from default" marker with one-click reset for toggles and lists; a clear empty-state message.
 
 
 ### Maintenance
 - Electron 28 → 45 (smoke test passes with sandbox on); dompurify pinned to the patched 3.5.1 via `overrides` (`npm audit` clean).
-- Lint warnings 301 → 90; `src/main/index.ts` split into `ipc/{files,instance,modrinth}.ts` (665 → 275 lines).
+- Lint is clean (301 → 0 warnings) and CI now fails on any new warning; `src/main/index.ts` split into `ipc/{files,instance,modrinth}.ts` (665 → 275 lines).
 - SECURITY.md documents the code-signing / `verifyUpdateCodeSignature` rollout.
 
 ### Parsing, detection & matching

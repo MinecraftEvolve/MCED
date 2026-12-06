@@ -1,75 +1,66 @@
-import React, { useEffect, useRef, useState } from "react";
-import { Search, X, ArrowUpDown } from "lucide-react";
-
-const TYPE_FILTERS = ["all", "mod", "config", "profile", "setting"] as const;
-
-type FilterState = {
-  types: string[];
-  searchInValues: boolean;
-  modifiedOnly: boolean;
-};
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Search, X, FileText, CornerDownLeft } from "lucide-react";
+import { smartSearchService } from "@/services/SmartSearchService";
+import { isModified } from "./ConfigEditor/settingFilter";
 
 interface SmartSearchProps {
   isOpen: boolean;
   onClose: () => void;
-  onSelect?: (result: any) => void;
+  /** Called with the chosen setting; the host navigates to it. */
+  onSelect?: (target: { modId: string; configName: string; key: string }) => void;
   initialQuery?: string;
 }
 
+const MAX_RESULTS = 60;
+
+const preview = (v: unknown): string => {
+  const s = Array.isArray(v) || (v && typeof v === "object") ? JSON.stringify(v) : String(v);
+  return s.length > 60 ? s.slice(0, 57) + "…" : s;
+};
+
+/** Search every setting of every mod's config (names, descriptions, values). */
 export function SmartSearch({ isOpen, onClose, onSelect, initialQuery = "" }: SmartSearchProps) {
   const [query, setQuery] = useState(initialQuery);
-  const [isSearching, setIsSearching] = useState(false);
-  const [searchResults, setSearchResults] = useState<any[]>([]);
-  const [filters, setFilters] = useState<FilterState>({
-    types: [],
-    searchInValues: false,
-    modifiedOnly: false,
-  });
+  const [changedOnly, setChangedOnly] = useState(false);
+  const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!isOpen) return;
-    const timer = setTimeout(() => inputRef.current?.focus(), 50);
-    return () => clearTimeout(timer);
-  }, [isOpen]);
-
-  useEffect(() => {
-    if (!isOpen) return;
     setQuery(initialQuery);
-  }, [initialQuery, isOpen]);
+    const t = setTimeout(() => inputRef.current?.focus(), 50);
+    return () => clearTimeout(t);
+  }, [isOpen, initialQuery]);
 
-  useEffect(() => {
-    if (!isOpen || !query.trim()) {
-      setSearchResults([]);
-      return;
-    }
+  const results = useMemo(() => {
+    if (!isOpen || !query.trim()) return [];
+    let found = smartSearchService.search(query);
+    if (changedOnly) found = found.filter((r) => isModified(r.item.setting));
+    return found.slice(0, MAX_RESULTS);
+  }, [isOpen, query, changedOnly]);
 
-    const runSearch = async () => {
-      setIsSearching(true);
-      try {
-        const results = await (window.api as any).smartSearch?.(query, filters);
-        setSearchResults(Array.isArray(results) ? results : []);
-      } catch (error) {
-        console.error("Smart search failed:", error);
-        setSearchResults([]);
-      } finally {
-        setIsSearching(false);
-      }
-    };
+  useEffect(() => setActive(0), [query, changedOnly]);
 
-    const timer = setTimeout(runSearch, 200);
-    return () => clearTimeout(timer);
-  }, [isOpen, query, filters]);
+  const choose = (i: number) => {
+    const r = results[i];
+    if (!r) return;
+    onSelect?.({ modId: r.item.modId, configName: r.item.configFile, key: r.item.setting.key });
+    onClose();
+  };
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") onClose();
-    if (e.key === "Enter" && searchResults[0]) {
-      onSelect?.(searchResults[0]);
-      onClose();
-    }
+    else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActive((a) => Math.min(a + 1, results.length - 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActive((a) => Math.max(a - 1, 0));
+    } else if (e.key === "Enter") choose(active);
   };
 
   if (!isOpen) return null;
+  const indexed = smartSearchService.getIndexedCount();
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 pt-20 backdrop-blur-sm" onClick={onClose}>
@@ -81,94 +72,75 @@ export function SmartSearch({ isOpen, onClose, onSelect, initialQuery = "" }: Sm
           <div className="relative">
             <input
               ref={inputRef}
-              type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="Search all configs... (try 'settings about performance')"
-              className="w-full rounded-xl border-2 border-primary/20 bg-secondary/60 px-4 py-3 pl-12 text-lg text-foreground outline-none transition-colors duration-200 focus:border-primary/50 focus:ring-2 focus:ring-primary/30"
+              onKeyDown={onKeyDown}
+              placeholder="Search every setting… e.g. render distance, mod:create, value:true"
+              className="w-full rounded-xl border-2 border-primary/20 bg-secondary/60 px-4 py-3 pl-12 text-lg text-foreground outline-none focus:border-primary/50"
             />
             <Search className="absolute left-4 top-3.5 h-6 w-6 text-muted-foreground" />
-            {isSearching && <div className="absolute right-4 top-4 h-5 w-5 animate-spin rounded-full border-2 border-primary border-t-transparent" />}
           </div>
-
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="text-xs text-muted-foreground">Filter:</span>
-            {TYPE_FILTERS.map((t) => (
-              <button
-                key={t}
-                onClick={() =>
-                  setFilters((f) => ({
-                    ...f,
-                    types: f.types.includes(t)
-                      ? f.types.filter((x) => x !== t)
-                      : [...f.types, t],
-                  }))
-                }
-                className={`rounded-full border px-2 py-0.5 text-xs transition-colors duration-200 ${
-                  filters.types.includes(t)
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-primary/20 bg-secondary text-muted-foreground hover:border-primary/50"
-                }`}
-              >
-                {t}
-              </button>
-            ))}
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <button
-              onClick={() => setFilters((f) => ({ ...f, modifiedOnly: !f.modifiedOnly }))}
-              className={`rounded-full border px-2 py-0.5 text-xs transition-colors duration-200 ${
-                filters.modifiedOnly
-                  ? "border-orange-500/40 bg-orange-500/20 text-orange-400"
-                  : "border-primary/20 bg-secondary text-muted-foreground hover:border-primary/50"
+              onClick={() => setChangedOnly((v) => !v)}
+              className={`rounded-full border px-2 py-0.5 transition-colors ${
+                changedOnly
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-primary/20 hover:border-primary/50"
               }`}
             >
-              Changed only
+              Changed from default
             </button>
-            {(filters.types.length > 0 || filters.modifiedOnly) && (
-              <button
-                onClick={() => setFilters({ types: [], searchInValues: false, modifiedOnly: false })}
-                className="text-xs text-muted-foreground transition-colors duration-200 hover:text-foreground"
-              >
-                Clear filters
-              </button>
-            )}
+            <span className="ml-auto">{indexed} settings indexed</span>
           </div>
         </div>
 
-        <div className="max-h-[60vh] overflow-y-auto p-4">
-          {searchResults.length === 0 ? (
+        <div className="max-h-[60vh] overflow-y-auto p-3">
+          {results.length === 0 ? (
             <div className="py-8 text-center text-sm text-muted-foreground">
-              {query.trim() ? "No matches found" : "Search for settings, mods, or config values"}
+              {query.trim()
+                ? "No matching settings"
+                : indexed === 0
+                  ? "Open an instance to search its settings"
+                  : "Type to search names, descriptions and values. Prefixes: mod:, type:, value:"}
             </div>
           ) : (
-            <div className="space-y-2">
-              {searchResults.map((result, index) => (
-                <button
-                  key={`${result.path ?? result.id ?? index}-${index}`}
-                  onClick={() => {
-                    onSelect?.(result);
-                    onClose();
-                  }}
-                  className="flex w-full items-start gap-3 rounded-xl border border-primary/15 bg-card/60 p-3 text-left transition-colors duration-200 hover:border-primary/30 hover:bg-primary/5"
-                >
-                  <div className="mt-0.5 rounded-lg bg-primary/10 p-1.5 text-primary">
-                    <ArrowUpDown className="h-3.5 w-3.5" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-medium text-foreground">{result.title ?? result.name ?? result.path ?? "Result"}</div>
-                    <div className="mt-1 truncate text-xs text-muted-foreground">{result.path ?? result.description ?? result.context ?? "No summary"}</div>
-                  </div>
-                </button>
+            <ul className="space-y-1">
+              {results.map((r, i) => (
+                <li key={`${r.item.modId}|${r.item.configFile}|${r.item.setting.key}|${i}`}>
+                  <button
+                    onClick={() => choose(i)}
+                    onMouseMove={() => setActive(i)}
+                    className={`flex w-full items-start gap-3 rounded-lg border p-2.5 text-left transition-colors ${
+                      i === active ? "border-primary/40 bg-primary/10" : "border-transparent hover:bg-primary/5"
+                    }`}
+                  >
+                    <FileText className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary" />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-baseline gap-2">
+                        <span className="truncate text-sm font-medium text-foreground">{r.item.setting.key}</span>
+                        <span className="truncate font-mono text-xs text-primary/80">= {preview(r.item.setting.value)}</span>
+                        {isModified(r.item.setting) && (
+                          <span className="rounded bg-primary/10 px-1 text-[10px] text-primary">changed</span>
+                        )}
+                      </div>
+                      <div className="truncate text-xs text-muted-foreground">
+                        {r.item.modName} · {r.item.configFile}
+                        {r.item.setting.description ? ` — ${r.item.setting.description}` : ""}
+                      </div>
+                    </div>
+                    {i === active && <CornerDownLeft className="mt-1 h-3.5 w-3.5 text-muted-foreground" />}
+                  </button>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
         </div>
 
         <div className="flex items-center justify-between border-t border-primary/10 px-4 py-3 text-xs text-muted-foreground">
-          <span>Press Enter to open first result</span>
+          <span>↑↓ to move · Enter to open · Esc to close</span>
           <button onClick={onClose} className="inline-flex items-center gap-1 rounded-lg border border-primary/20 px-2 py-1 hover:bg-primary/10">
-            <X className="h-3.5 w-3.5" />
-            Close
+            <X className="h-3.5 w-3.5" /> Close
           </button>
         </div>
       </div>

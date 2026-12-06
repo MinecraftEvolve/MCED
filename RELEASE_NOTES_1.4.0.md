@@ -26,6 +26,8 @@ ranges straight out of the mod jars. It also brings a much newer Electron and a 
 
 ### Editor improvements
 - **Search** (Ctrl/Cmd+F) across names, descriptions and values, with filters for *Changed from default* and *Unsaved*.
+- **Global search** across every setting of every mod (names, descriptions, values), opening the match directly in the editor. It silently returned nothing in earlier versions; that is fixed.
+- **Copy changes** copies everything that differs from the defaults as a Markdown table.
 - Collapsible sections and a "changed from default" marker with one-click reset.
 - **Notes on every setting, in every format.** Formats with comments keep notes inline (`#@MCED:`);
   strict `.json` and `.snbt` keep them in a local store so the game's files are never touched.
@@ -43,7 +45,7 @@ ranges straight out of the mod jars. It also brings a much newer Electron and a 
 ## Under the hood
 - Electron 28 → 45; dompurify patched; `npm audit` reports no vulnerabilities.
 - Test suite (vitest, 100+ tests), CI workflow, and a smoke test that drives the real Electron app.
-- `src/main/index.ts` split into focused IPC modules; lint warnings cut by two thirds.
+- `src/main/index.ts` split into focused IPC modules; lint is warning-free and enforced in CI.
 
 ## Upgrading
 - Existing configs, profiles and backups are untouched.

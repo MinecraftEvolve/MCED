@@ -18,6 +18,7 @@ import { UpdateNotification } from "./components/UpdateNotification";
 import { StatsModal } from "./components/StatsModal";
 import { ChangelogViewer } from "./components/ChangelogViewer";
 import { LauncherIcon } from "./components/LauncherIcon";
+import { requestGoto } from "./services/gotoSetting";
 import { smartSearchService } from "./services/SmartSearchService";
 import { configService } from "./services/ConfigService";
 import { updateCheckerService } from "./services/UpdateCheckerService";
@@ -145,6 +146,7 @@ function App() {
     setLauncherType,
     viewMode,
     setViewMode,
+    setSelectedMod,
   } = useAppStore();
   const { settings } = useSettingsStore();
   const { changes } = useChangeTrackingStore();
@@ -721,7 +723,19 @@ function App() {
             onStatsClick={() => setShowStats(true)}
             onChangelogClick={() => setShowChangelog(true)}
           />
-          {showSearch && <SmartSearch isOpen={showSearch} onClose={() => setShowSearch(false)} />}
+          {showSearch && (
+            <SmartSearch
+              isOpen={showSearch}
+              onClose={() => setShowSearch(false)}
+              onSelect={(target) => {
+                const mod = mods.find((m) => m.modId === target.modId);
+                if (!mod) return;
+                requestGoto(target);
+                setSelectedMod(mod);
+                setViewMode("mods");
+              }}
+            />
+          )}
           <div className="flex flex-1 overflow-hidden">
             <Sidebar />
             <MainPanel />

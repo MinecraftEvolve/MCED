@@ -11,7 +11,9 @@ import { useChangelogStore } from "@/store/changelogStore";
 import { useChangeTrackingStore } from "@/store/changeTrackingStore";
 import { useSettingsStore } from "@/store/settingsStore";
 import { SettingWrapper } from "./SettingWrapper";
-import { filterSettings, isModified, SettingFilter } from "./settingFilter";
+import { consumeGoto } from "@/services/gotoSetting";
+import { notifySuccess, notifyWarning } from "@/utils/notify";
+import { changesReport, filterSettings, isModified, SettingFilter } from "./settingFilter";
 import "./ConfigEditor.css";
 
 interface ConfigEditorProps {
@@ -142,10 +144,12 @@ export function ConfigEditor({
   const [filter, setFilter] = useState<SettingFilter>("all");
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const searchRef = useRef<HTMLInputElement>(null);
+  const gotoQueryRef = useRef<string | null>(null);
 
   // new file => fresh search; Ctrl/Cmd+F focuses the search box
   useEffect(() => {
-    setQuery("");
+    setQuery(gotoQueryRef.current ?? "");
+    gotoQueryRef.current = null;
     setFilter("all");
   }, [selectedConfig?.path]);
   useEffect(() => {
@@ -229,7 +233,14 @@ export function ConfigEditor({
       setConfigs(loadedConfigs);
       setOriginalConfigs(JSON.parse(JSON.stringify(loadedConfigs)));
       if (loadedConfigs.length > 0) {
-        const firstConfig = loadedConfigs[0];
+        const goto = consumeGoto(modId);
+        const firstConfig =
+          (goto && loadedConfigs.find((c) => c.name === goto.configName)) || loadedConfigs[0];
+        if (goto) {
+          const q = goto.key.split(".").pop() ?? goto.key;
+          if (firstConfig.path === selectedConfigRef.current?.path) setQuery(q);
+          else gotoQueryRef.current = q;
+        }
         setSelectedConfig(firstConfig);
 
         // Update Discord RPC with first config file
@@ -537,6 +548,22 @@ export function ConfigEditor({
                 {label} <span className="opacity-70">{count}</span>
               </button>
             ))}
+            <button
+              onClick={async () => {
+                const md = changesReport(selectedConfig.name, selectedConfig.settings, selectedMod?.name);
+                try {
+                  await navigator.clipboard.writeText(md);
+                  notifySuccess("Copied", "Changed settings copied as Markdown");
+                } catch {
+                  notifyWarning("Copy failed", "Clipboard is not available");
+                }
+              }}
+              disabled={modifiedCount === 0}
+              className="px-2.5 py-1 text-xs rounded-full border border-primary/20 text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-40 disabled:pointer-events-none"
+              title="Copy the settings that differ from their defaults as a Markdown table"
+            >
+              Copy changes
+            </button>
             <span className="text-xs text-muted-foreground ml-auto">
               {visibleSettings.length} of {selectedConfig.settings.length} shown
             </span>

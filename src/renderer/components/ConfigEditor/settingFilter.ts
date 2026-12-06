@@ -35,3 +35,18 @@ export function filterSettings(
     return true;
   });
 }
+
+const show = (v: unknown): string =>
+  v !== null && typeof v === "object" ? JSON.stringify(v) : String(v);
+
+/** Markdown summary of what differs from the defaults, handy for modpack changelogs and bug reports. */
+export function changesReport(fileName: string, settings: ConfigSetting[], modName?: string): string {
+  const changed = settings.filter(isModified);
+  const title = `### ${modName ? `${modName} – ` : ""}${fileName}`;
+  if (changed.length === 0) return `${title}\n\nNo settings differ from their defaults.\n`;
+  const esc = (t: string) => t.replace(/\|/g, "\\|").replace(/\n/g, " ");
+  const rows = changed.map(
+    (s) => `| \`${esc(s.key)}\` | \`${esc(show(s.defaultValue))}\` | \`${esc(show(s.value))}\` |`
+  );
+  return `${title}\n\n| Setting | Default | Current |\n| --- | --- | --- |\n${rows.join("\n")}\n`;
+}

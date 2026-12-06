@@ -31,3 +31,19 @@ describe("settingFilter", () => {
     expect(filterSettings(list, "volume", "all")).toHaveLength(1);
   });
 });
+
+import { changesReport } from "../settingFilter";
+describe("changesReport", () => {
+  it("lists only settings that differ, escaping pipes", () => {
+    const md = changesReport("a.toml", [
+      mk("size", 32, 64),
+      mk("same", 1, 1),
+      mk("pattern", "a|b", "c"),
+    ], "My Mod");
+    expect(md).toContain("### My Mod – a.toml");
+    expect(md).toContain("| `size` | `64` | `32` |");
+    expect(md).toContain("`a\\|b`");
+    expect(md).not.toContain("same");
+    expect(changesReport("a.toml", [mk("x", 1, 1)])).toContain("No settings differ");
+  });
+});
