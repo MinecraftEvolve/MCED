@@ -70,7 +70,7 @@ npm run package
 
 **Launchers**: CurseForge, Modrinth, MultiMC, Prism Launcher, ATLauncher, GDLauncher, vanilla launcher  
 **Mod loaders**: Forge, Fabric, NeoForge, Quilt  
-**Config formats**: TOML, JSON, JSON5, YAML
+**Config formats**: TOML, JSON, JSON5/JSONC, YAML, Forge `.cfg`, `.properties`/`.ini`/`.conf`, SNBT (FTB), plus XML, `.mcmeta`, `.zs` and friends in the text editor
 
 Basically if it's a Minecraft config file, we probably support it. 
 

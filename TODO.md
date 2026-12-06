@@ -47,9 +47,9 @@
 - [ ] Implement bulk recipe update logic (placeholder exists)
 - [ ] Complete ItemRegistryService block extraction feature (future)
 - [ ] Add more launcher support:
-  - [ ] GDLauncher
+  - [x] GDLauncher
   - [ ] Technic Launcher
-  - [ ] FTB App
+  - [x] FTB App
 
 ### Future Features
 - [ ] Standardize FluidSlot usage (audit complete, already good)

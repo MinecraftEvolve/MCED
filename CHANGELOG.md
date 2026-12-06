@@ -5,6 +5,54 @@ All notable changes to MCED will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-06
+
+### UI
+- Config editor: search box (Ctrl/Cmd+F) over setting names, labels, descriptions and values; filter chips for "All", "Changed from default" and "Unsaved"; collapsible sections; a "changed from default" marker with one-click reset for toggles and lists; a clear empty-state message.
+
+
+### Maintenance
+- Electron 28 → 45 (smoke test passes with sandbox on); dompurify pinned to the patched 3.5.1 via `overrides` (`npm audit` clean).
+- Lint warnings 301 → 90; `src/main/index.ts` split into `ipc/{files,instance,modrinth}.ts` (665 → 275 lines).
+- SECURITY.md documents the code-signing / `verifyUpdateCodeSignature` rollout.
+
+### Parsing, detection & matching
+- Config files are assigned to the best-matching mod via scoring (`create_enchantment_industry-common.toml` no longer lands on `create`), with one scan of config/defaultconfigs/serverconfig instead of one per mod.
+- Unmatched files appear under a new "Other Configs" entry; the detected `configFolder` is honored.
+- Per-format parsers/editors (cfg, properties, yaml, json/json5, toml, snbt) with in-place saves; fixes saves that silently did nothing.
+- Setting names and tooltips are read from each mod's own language file (NeoForge `configuration.*`, Cloth AutoConfig, YACL), so the editor shows the same labels and help texts as the in-game screen; the config's own comments still take priority.
+- User notes now work for every editable format: inline `@MCED:` lines for toml, yaml, cfg, properties and json5/jsonc; a local sidecar store for strict `.json` and `.snbt`, so those files are never touched.
+- Mod jars are mined for settings info: default config files they bundle become "Reset to default" values, and ranges/comments declared by config annotations (Forge `@Config.RangeInt`, Cloth `@BoundedDiscrete`, MidnightConfig `@Entry` and similar) and by `builder.comment(..).defineInRange(name, def, min, max)` calls in Forge/NeoForge config classes, which are decoded straight from the method bytecode become sliders and descriptions.
+- `ops.json`, `whitelist.json` and the banned lists are shape-checked before saving.
+- Launcher/loader/version detection rewritten; NeoForge is no longer detected as Forge.
+
+### Security
+- IPC file access is scoped to the opened instance; writes limited to config-like file types
+- Fixed command injection in "open in editor" (no shell is used any more)
+- `openExternal` only allows http(s) links; sandboxed window, navigation and new-window blocking
+- Fixed XSS in the KubeJS code preview (HTML-escaped single-pass highlighter); strict production CSP
+- MCED-Remote: **now binds to loopback by default - add `bind_address=0.0.0.0` to `mced-remote.properties` for LAN/remote access**; also constant-time key check, constant-time key check, failed-auth lockout, 2 MB upload cap, symlink-safe paths, atomic writes
+- Warn when connecting to a public host over plain HTTP; MCP request bodies are size-capped
+- Updated `adm-zip` to 0.6.x and other dependencies via `npm audit fix`
+
+### Fixed
+- Ctrl+S in the raw editor could write the current text into the file that was selected when the editor first mounted
+
+### Changed
+- Split `src/main/index.ts` into `ipc/content.ts`, `ipc/remote.ts`, `ipc/backup.ts` and `ipc/misc.ts`; removed the unused `GameLauncher` / `GameLauncherSimple`
+
+### Added
+- Raw editor warns about TOML/JSON/YAML syntax errors before saving (you can still save anyway)
+- `.txt` is discovered everywhere (not just the main config folder); a test keeps the local and remote-agent extension lists identical
+- "Server Files" also lists `ops.json`, `whitelist.json`, `banned-players.json`, `banned-ips.json`
+- "Server Files" entry in the mod list for `server.properties`, `bukkit.yml`, `spigot.yml`, `paper.yml`, `user_jvm_args.txt`
+- SNBT (`.snbt`, FTB mods) is parsed into editable settings (comments, type suffixes and lists preserved); XML, `.mcmeta`, `.lang`, `.mcfunction`, `.zs` (CraftTweaker) and `.hjson` open in the text editor with syntax highlighting
+- Remote agent allows the new extensions as well
+- All instance-based IPC channels (KubeJS, registries, recipes, export, launch) are now scoped to opened instances
+- `.jsonc` and `.ini` config support; `.json` files with comments/trailing commas now parse
+- Shared list of config file types; unit tests (vitest) and a CI workflow
+
+
 ## [1.3.0] - 2026-10-22
 
 ### Added
