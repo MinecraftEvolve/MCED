@@ -27,7 +27,7 @@ function toAuthors(a: unknown): string[] | undefined {
 
 /** Resolve `${file.jarVersion}`-style placeholders using the manifest, then the jar file name. */
 export function resolveVersion(version: unknown, manifestText: string | undefined, jarFileName: string): string {
-  let v = typeof version === "string" ? version.trim() : "";
+  const v = typeof version === "string" ? version.trim() : "";
   if (v && !v.includes("${")) return v;
   const impl = manifestText?.match(/^Implementation-Version:\s*(.+?)\s*$/im)?.[1];
   if (impl && !impl.includes("${")) return impl;
@@ -98,7 +98,7 @@ export function parseModsToml(text: string, jarFileName: string, manifestText?: 
 
 export function parseFabricModJson(text: string, jarFileName: string, manifestText?: string): ModMetadata | null {
   try {
-    const mod = JSON.parse(text.replace(/^﻿/, ""));
+    const mod = JSON.parse(text.replace(/^\uFEFF/, ""));
     if (!mod || typeof mod !== "object" || !mod.id) return null;
     const icon = typeof mod.icon === "string" ? mod.icon : mod.icon && typeof mod.icon === "object" ? (Object.values(mod.icon).pop() as string) : undefined;
     return {
@@ -120,7 +120,7 @@ export function parseFabricModJson(text: string, jarFileName: string, manifestTe
 
 export function parseQuiltModJson(text: string, jarFileName: string, manifestText?: string): ModMetadata | null {
   try {
-    const root = JSON.parse(text.replace(/^﻿/, ""));
+    const root = JSON.parse(text.replace(/^\uFEFF/, ""));
     const q = root?.quilt_loader;
     if (!q?.id) return null;
     const meta = q.metadata ?? {};
@@ -145,7 +145,7 @@ export function parseQuiltModJson(text: string, jarFileName: string, manifestTex
 /** Legacy Forge mcmod.info (array, or {modList: []}). */
 export function parseMcmodInfo(text: string, jarFileName: string, manifestText?: string): ModMetadata | null {
   try {
-    const parsed = JSON.parse(text.replace(/^﻿/, ""));
+    const parsed = JSON.parse(text.replace(/^\uFEFF/, ""));
     const list: any[] = Array.isArray(parsed) ? parsed : parsed?.modList ?? [];
     const mod = list.find((m) => m?.modid) ?? list[0];
     if (!mod?.modid) return null;

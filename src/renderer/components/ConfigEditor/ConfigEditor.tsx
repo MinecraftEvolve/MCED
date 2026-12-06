@@ -201,12 +201,18 @@ export function ConfigEditor({
       const defaultConfigsFolder = `${instancePath}/defaultconfigs`;
       const serverConfigFolder = await window.api.getServerConfigFolder(instancePath);
 
-      const loadedConfigs = await configService.loadModConfigs(
-        instancePath,
-        modId,
-        defaultConfigsFolder,
-        serverConfigFolder || undefined
-      );
+      let loadedConfigs: ConfigFile[];
+      if (modId === "__server_files__") {
+        loadedConfigs = await configService.loadServerFiles(instancePath);
+      } else {
+        const realIds = mods.map((m) => m.modId).filter((id) => !id.startsWith("__"));
+        const { byMod, other } = await configService.loadInstanceConfigs(instancePath, realIds, {
+          configFolder: currentInstance?.configFolder,
+          defaultConfigsFolder,
+          serverConfigFolder: serverConfigFolder || undefined,
+        });
+        loadedConfigs = modId === "__other_configs__" ? other : (byMod.get(modId) ?? []);
+      }
       setConfigs(loadedConfigs);
       setOriginalConfigs(JSON.parse(JSON.stringify(loadedConfigs)));
       if (loadedConfigs.length > 0) {

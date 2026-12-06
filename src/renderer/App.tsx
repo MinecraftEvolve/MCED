@@ -33,28 +33,38 @@ const SERVER_ICON =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.8"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><circle cx="7" cy="7.5" r=".6"/><circle cx="7" cy="16.5" r=".6"/></svg>'
   );
 
+const OTHER_CONFIGS_MOD_ID = "__other_configs__";
+
 async function associateConfigsWithMods(
   mods: ModInfo[],
   instancePath: string,
   defaultConfigsFolder?: string,
-  serverConfigFolder?: string
+  serverConfigFolder?: string,
+  configFolder?: string
 ): Promise<ModInfo[]> {
   try {
-    const modsWithConfigs = await Promise.all(
-      mods.map(async (mod) => {
-        try {
-          const configFiles = await configService.loadModConfigs(
-            instancePath,
-            mod.modId,
-            defaultConfigsFolder,
-            serverConfigFolder
-          );
-          return { ...mod, configFiles };
-        } catch (error) {
-          return mod;
-        }
-      })
+    // One scan of the config folders; every file goes to its best-matching mod.
+    const { byMod, other } = await configService.loadInstanceConfigs(
+      instancePath,
+      mods.map((m) => m.modId),
+      { configFolder, defaultConfigsFolder, serverConfigFolder }
     );
+    const modsWithConfigs: ModInfo[] = mods.map((mod) => ({
+      ...mod,
+      configFiles: byMod.get(mod.modId) ?? [],
+    }));
+    if (other.length > 0) {
+      modsWithConfigs.push({
+        modId: OTHER_CONFIGS_MOD_ID,
+        name: "Other Configs",
+        version: "",
+        description: "Config files that don't belong to a detected mod",
+        jarPath: "",
+        loader: "forge",
+        icon: SERVER_ICON,
+        configFiles: other,
+      } as ModInfo);
+    }
     // Synthetic entry for root-level server files (server.properties, bukkit.yml, ...)
     const serverFiles = await configService.loadServerFiles(instancePath);
     if (serverFiles.length > 0) {
@@ -276,7 +286,8 @@ function App() {
         modsList,
         instanceInfo.path,
         instanceInfo.defaultConfigsFolder,
-        instanceInfo.serverConfigFolder
+        instanceInfo.serverConfigFolder,
+        instanceInfo.configFolder
       );
       setMods(modsWithConfigs);
       // Notify main process for MCP server access
@@ -348,7 +359,8 @@ function App() {
         modsList,
         currentInstance.path,
         currentInstance.defaultConfigsFolder,
-        currentInstance.serverConfigFolder
+        currentInstance.serverConfigFolder,
+        currentInstance.configFolder
       );
 
       setMods(modsWithConfigs);
