@@ -14,6 +14,16 @@ import { notifyWarning } from "../utils/notify";
 import { bestOwner } from "./configMatching";
 import { HintMap,normalizeKey } from "../../shared/langHints";
 
+/** The default config a mod ships inside its jar for a given config file (exact path first, then by file name). */
+export function findBundled<T extends { relativePath: string }>(bundled: T[], configName: string): T | undefined {
+  const rel = configName.replace(/\\/g, "/").toLowerCase();
+  const base = rel.split("/").pop();
+  return (
+    bundled.find((b) => b.relativePath.toLowerCase() === rel) ??
+    bundled.find((b) => b.relativePath.toLowerCase().split("/").pop() === base)
+  );
+}
+
 export class ConfigService {
   private tomlParser = new TomlParser();
   private snbtParser = new SnbtParser();
@@ -86,11 +96,7 @@ export class ConfigService {
 
     const bundled = info.bundled ?? [];
     for (const cfg of configs) {
-      const rel = cfg.name.replace(/\\/g, "/").toLowerCase();
-      const base = rel.split("/").pop();
-      const match =
-        bundled.find((b) => b.relativePath.toLowerCase() === rel) ??
-        bundled.find((b) => b.relativePath.toLowerCase().split("/").pop() === base);
+      const match = findBundled(bundled, cfg.name);
       if (match) {
         try {
           const defaults = new Map(

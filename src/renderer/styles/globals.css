@@ -68,7 +68,7 @@
     --card-foreground: 240 10% 3.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 240 10% 3.9%;
-    --primary: 221 83% 53%;
+    --primary: 262 52% 52%;
     --primary-foreground: 0 0% 100%;
     --secondary: 240 4.8% 95.9%;
     --secondary-foreground: 240 5.9% 10%;
@@ -80,7 +80,7 @@
     --destructive-foreground: 0 0% 98%;
     --border: 240 5.9% 90%;
     --input: 240 5.9% 90%;
-    --ring: 221 83% 53%;
+    --ring: 262 52% 52%;
     --radius: 0.5rem;
 
     --bg-primary: #ffffff;
@@ -89,7 +89,7 @@
     --text-primary: #0f172a;
     --text-secondary: #475569;
     --border-color: #e2e8f0;
-    --color-primary: #3b82f6;
+    --color-primary: #7c5cd6;
     --chart-1: 12 76% 61%;
     --chart-2: 173 58% 39%;
     --chart-3: 197 37% 24%;
@@ -104,7 +104,7 @@
     --card-foreground: 222.2 84% 4.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221 83% 53%;
+    --primary: 262 52% 52%;
     --primary-foreground: 0 0% 100%;
     --secondary: 240 4.8% 95.9%;
     --secondary-foreground: 222.2 47.4% 11.2%;
@@ -116,7 +116,7 @@
     --destructive-foreground: 0 0% 100%;
     --border: 240 5.9% 90%;
     --input: 240 5.9% 90%;
-    --ring: 221 83% 53%;
+    --ring: 262 52% 52%;
 
     --bg-primary: #ffffff;
     --bg-secondary: #f8fafc;
@@ -124,7 +124,7 @@
     --text-primary: #0f172a;
     --text-secondary: #475569;
     --border-color: #e2e8f0;
-    --color-primary: #3b82f6;
+    --color-primary: #7c5cd6;
   }
 
   .dark {
@@ -134,7 +134,7 @@
     --card-foreground: 210 20% 94%;
     --popover: 222 14% 11.5%;
     --popover-foreground: 210 20% 94%;
-    --primary: 217 91% 58%;
+    --primary: 262 55% 66%;
     --primary-foreground: 0 0% 100%;
     --secondary: 222 10% 17%;
     --secondary-foreground: 210 20% 94%;
@@ -146,7 +146,7 @@
     --destructive-foreground: 0 0% 98%;
     --border: 222 10% 20%;
     --input: 222 10% 20%;
-    --ring: 217 91% 58%;
+    --ring: 262 55% 66%;
     --chart-1: 217 80% 58%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;
@@ -158,7 +158,7 @@
     --text-primary: #eceff3;
     --text-secondary: #9ca3af;
     --border-color: #2a2f3a;
-    --color-primary: #3b82f6;
+    --color-primary: #7c5cd6;
   }
 }
 
@@ -284,7 +284,7 @@ summary:not(:disabled):active {
 
 .animate-shimmer {
   animation: shimmer 2s infinite;
-  background: rgba(59, 130, 246, 0.1);
+  background: rgba(124, 92, 214, 0.1);
   background-size: 1000px 100%;
 }
 

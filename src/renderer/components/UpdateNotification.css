@@ -2,7 +2,7 @@
   position: fixed;
   bottom: 24px;
   right: 24px;
-  background: #3b82f6;
+  background: #7c5cd6;
   border-radius: 12px;
   padding: 16px 20px;
   display: flex;
@@ -61,7 +61,7 @@
 
 .update-btn-primary {
   background: white;
-  color: #3b82f6;
+  color: #7c5cd6;
   border: none;
   border-radius: 8px;
   padding: 8px 16px;
@@ -133,7 +133,7 @@
 }
 
 :root.light .update-notification {
-  background: #3b82f6;
+  background: #7c5cd6;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3),
     0 0 0 1px rgba(0, 0, 0, 0.1);
 }

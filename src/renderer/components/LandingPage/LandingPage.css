@@ -29,7 +29,7 @@
 .landing-logo {
   width: 120px;
   height: 120px;
-  filter: drop-shadow(0 0 20px rgba(59, 130, 246, 0.4));
+  filter: drop-shadow(0 0 20px rgba(124, 92, 214, 0.4));
 }
 
 @keyframes float {
@@ -45,7 +45,7 @@
 .landing-title {
   font-size: 48px;
   font-weight: 700;
-  background: #3b82f6;
+  background: #7c5cd6;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -70,7 +70,7 @@
   align-items: center;
   gap: 12px;
   padding: 16px 32px;
-  background: #3b82f6;
+  background: #7c5cd6;
   color: white;
   border: none;
   border-radius: 12px;
@@ -108,8 +108,8 @@
 }
 
 .landing-feature-card {
-  background: rgba(59, 130, 246, 0.05);
-  border: 1px solid rgba(59, 130, 246, 0.15);
+  background: rgba(124, 92, 214, 0.05);
+  border: 1px solid rgba(124, 92, 214, 0.15);
   border-radius: 16px;
   padding: 32px 24px;
   text-align: center;
@@ -120,8 +120,8 @@
 
 :root:not(.dark) .landing-feature-card,
 :root.light .landing-feature-card {
-  background: rgba(59, 130, 246, 0.08);
-  border: 1px solid rgba(59, 130, 246, 0.2);
+  background: rgba(124, 92, 214, 0.08);
+  border: 1px solid rgba(124, 92, 214, 0.2);
 }
 
 .landing-feature-card:nth-child(1) {
@@ -139,8 +139,8 @@
 
 .landing-feature-card.hovered {
   transform: translateY(-4px);
-  background: rgba(59, 130, 246, 0.1);
-  border-color: rgba(59, 130, 246, 0.3);
+  background: rgba(124, 92, 214, 0.1);
+  border-color: rgba(124, 92, 214, 0.3);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
@@ -209,8 +209,8 @@
   flex-direction: column;
   gap: 8px;
   padding: 16px 20px;
-  background: rgba(59, 130, 246, 0.05);
-  border: 1px solid rgba(59, 130, 246, 0.15);
+  background: rgba(124, 92, 214, 0.05);
+  border: 1px solid rgba(124, 92, 214, 0.15);
   border-radius: 12px;
   color: white;
   cursor: pointer;
@@ -220,14 +220,14 @@
 
 :root:not(.dark) .recent-instance-card,
 :root.light .recent-instance-card {
-  background: rgba(59, 130, 246, 0.08);
-  border: 1px solid rgba(59, 130, 246, 0.2);
+  background: rgba(124, 92, 214, 0.08);
+  border: 1px solid rgba(124, 92, 214, 0.2);
   color: #1e293b;
 }
 
 .recent-instance-card:hover {
-  background: rgba(59, 130, 246, 0.1);
-  border-color: rgba(59, 130, 246, 0.3);
+  background: rgba(124, 92, 214, 0.1);
+  border-color: rgba(124, 92, 214, 0.3);
   transform: translateX(4px);
 }
 
@@ -260,8 +260,8 @@
 
 .instance-loader {
   padding: 2px 8px;
-  background: rgba(59, 130, 246, 0.2);
-  color: #60a5fa;
+  background: rgba(124, 92, 214, 0.2);
+  color: #a08be6;
   border-radius: 4px;
 }
 
@@ -317,8 +317,8 @@
   justify-content: center;
   gap: 8px;
   padding: 12px 20px;
-  background: rgba(59, 130, 246, 0.05);
-  border: 1px solid rgba(59, 130, 246, 0.15);
+  background: rgba(124, 92, 214, 0.05);
+  border: 1px solid rgba(124, 92, 214, 0.15);
   border-radius: 10px;
   color: white;
   font-size: 14px;
@@ -329,14 +329,14 @@
 
 :root:not(.dark) .quick-action-btn,
 :root.light .quick-action-btn {
-  background: rgba(59, 130, 246, 0.08);
-  border: 1px solid rgba(59, 130, 246, 0.2);
+  background: rgba(124, 92, 214, 0.08);
+  border: 1px solid rgba(124, 92, 214, 0.2);
   color: #1e293b;
 }
 
 .quick-action-btn:hover {
-  background: rgba(59, 130, 246, 0.15);
-  border-color: rgba(59, 130, 246, 0.3);
+  background: rgba(124, 92, 214, 0.15);
+  border-color: rgba(124, 92, 214, 0.3);
 }
 
 /* Footer */

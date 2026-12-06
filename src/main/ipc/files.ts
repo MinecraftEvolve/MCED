@@ -35,6 +35,10 @@ ipcMain.handle("fs:readFile", async (_event, filePath: string) => {
 ipcMain.handle("fs:writeFile", async (_event, filePath: string, content: string) => {
   try {
     assertWritablePath(filePath);
+    // The team-shared folder (.mced/) is created on first use; nothing else is.
+    if (path.basename(path.dirname(filePath)) === ".mced") {
+      await fs.mkdir(path.dirname(filePath), { recursive: true });
+    }
     await fs.writeFile(filePath, content, "utf-8");
     return { success: true };
   } catch (error) {

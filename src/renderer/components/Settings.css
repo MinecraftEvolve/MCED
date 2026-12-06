@@ -153,7 +153,7 @@
 
 .setting-row:hover {
   background: var(--bg-hover);
-  border-color: rgba(59, 130, 246, 0.5);
+  border-color: rgba(124, 92, 214, 0.5);
 }
 
 .setting-info {
@@ -205,15 +205,15 @@
 .setting-select:hover,
 .setting-input:hover,
 .setting-input-small:hover {
-  border-color: rgba(59, 130, 246, 0.6);
+  border-color: rgba(124, 92, 214, 0.6);
   background: var(--bg-hover);
 }
 
 .setting-select:focus,
 .setting-input:focus,
 .setting-input-small:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+  border-color: #7c5cd6;
+  box-shadow: 0 0 0 4px rgba(124, 92, 214, 0.2);
   background: var(--bg-secondary);
 }
 
@@ -266,9 +266,9 @@
 }
 
 .toggle input:checked + .toggle-slider {
-  background: #3b82f6;
-  border-color: #60a5fa;
-  box-shadow: 0 0 12px rgba(59, 130, 246, 0.5);
+  background: #7c5cd6;
+  border-color: #a08be6;
+  box-shadow: 0 0 12px rgba(124, 92, 214, 0.5);
 }
 
 .toggle input:checked + .toggle-slider:before {
@@ -282,7 +282,7 @@
 }
 
 .toggle input:focus + .toggle-slider {
-  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.3);
+  box-shadow: 0 0 0 4px rgba(124, 92, 214, 0.3);
 }
 
 /* Recent Instances List */
@@ -386,7 +386,7 @@
 
 .version-badge {
   display: inline-block;
-  background: #3b82f6;
+  background: #7c5cd6;
   color: white;
   padding: 4px 12px;
   border-radius: 20px;
@@ -397,7 +397,7 @@
 
 .update-badge {
   display: inline-block;
-  background: #3b82f6;
+  background: #7c5cd6;
   color: white;
   padding: 4px 12px;
   border-radius: 20px;
@@ -432,7 +432,7 @@
 
 .about-links a,
 .about-links .link-button {
-  color: #3b82f6;
+  color: #7c5cd6;
   text-decoration: none;
   font-size: 14px;
   font-weight: 600;
@@ -482,7 +482,7 @@
 }
 
 .btn-primary {
-  background: #3b82f6;
+  background: #7c5cd6;
   color: white;
   box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
 }

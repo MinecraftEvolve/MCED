@@ -52,7 +52,7 @@
 }
 
 .changelog-btn {
-  background: #3b82f6;
+  background: #7c5cd6;
   color: white;
   border: none;
   border-radius: 8px;
@@ -67,7 +67,7 @@
 }
 
 .changelog-btn:hover {
-  background: #3b82f6;
+  background: #7c5cd6;
   transform: translateY(-1px);
 }
 
@@ -137,7 +137,7 @@
 
 .changelog-session-count {
   font-size: 13px;
-  color: #3b82f6;
+  color: #7c5cd6;
   font-weight: 600;
 }
 
@@ -180,7 +180,7 @@
 
 .changelog-setting {
   font-size: 13px;
-  color: #3b82f6;
+  color: #7c5cd6;
   margin-bottom: 8px;
   font-family: "Courier New", monospace;
 }

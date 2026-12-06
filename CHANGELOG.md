@@ -8,7 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.4.0] - 2026-12-06
 
 ### UI
-- **Calmer look**: dropped the purple gradients, glows, blur and hover-zoom effects for a flat graphite theme with a single blue accent, smaller radii, neutral borders and subtler motion.
+- **Calmer look**: kept the purple identity but muted it. No more gradients, glows, blur or hover-zoom effects; flat graphite surfaces, smaller radii, neutral borders and quieter motion.
+- **Recommended settings**: a pack can ship `.mced/recommendations.json`; the editor shows what differs for the current mod as a banner with *Apply* / *Apply all* (undoable). The lightbulb button saves the changed settings of a file as recommendations.
+- **Pack problems** (Tools menu): scans every mod's config at once for values outside known ranges / option lists and files that can't be read, grouped by mod; click a row to jump to the setting.
+- **Modpack update assistant** (Tools menu): save a snapshot of your changes before updating, then compare after: mods added / removed / updated, new and removed settings, upstream defaults that moved under your overrides, and what can't be re-applied. One click re-applies your changes. Config patches now carry that baseline too.
+- **Compare with mod default**: the raw editor can show the config bundled in the mod's jar next to your file (Monaco side-by-side diff, still editable).
+- **Shared pins**: pins are stored in `.mced/pins.json` inside the instance, so a team sharing the folder shares the list (sorted JSON, git-friendly). Existing local pins are used until an instance has its own file.
 - **Undo / redo** for setting edits (Ctrl+Z, Ctrl+Shift+Z or the toolbar); quick consecutive edits of one setting count as one step.
 - **Review & save**: a before/after list of every pending change, shown before anything is written. Saving now writes every edited file (not only the open one) and keeps the pre-session version as `file.bak`, restorable from the toolbar.
 - **Pinned settings** (star on hover) with a Pinned filter, and a **Problems** filter that flags values outside a mod's range, non-integers in integer settings and values not in an enum's options.

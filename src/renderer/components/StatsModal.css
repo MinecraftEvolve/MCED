@@ -87,11 +87,11 @@
 
 .stat-card:hover {
   background: var(--bg-hover);
-  border-color: #3b82f6;
+  border-color: #7c5cd6;
 }
 
 .stat-icon {
-  color: #3b82f6;
+  color: #7c5cd6;
 }
 
 .stat-value {
@@ -135,13 +135,13 @@
 
 .stats-item:hover {
   background: var(--bg-hover);
-  border-color: #3b82f6;
+  border-color: #7c5cd6;
 }
 
 .stats-rank {
   font-size: 14px;
   font-weight: 700;
-  color: #3b82f6;
+  color: #7c5cd6;
   min-width: 30px;
 }
 
@@ -172,7 +172,7 @@
 .stats-count {
   font-size: 14px;
   font-weight: 600;
-  color: #3b82f6;
+  color: #7c5cd6;
 }
 
 .stats-empty {

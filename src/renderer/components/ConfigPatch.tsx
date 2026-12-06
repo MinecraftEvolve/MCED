@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { X, Download, Upload, Loader2, Check } from "lucide-react";
 import { useAppStore } from "@/store";
 import { configService } from "@/services/ConfigService";
+import { enrichWithJarInfo } from "@/services/enrichMods";
 import { applyPatch, buildPatch, parsePatch, PatchResult } from "@/services/configPatch";
 import { ConfigFile } from "@/types/config.types";
 
@@ -18,21 +19,7 @@ export function ConfigPatch({ onClose }: { onClose: () => void }) {
     setBusy(true);
     setMessage("Reading mod defaults…");
     try {
-      const copies = JSON.parse(JSON.stringify(mods.filter((m) => !m.modId.startsWith("__")))) as typeof mods;
-      let next = 0;
-      const worker = async () => {
-        while (next < copies.length) {
-          const mod = copies[next++];
-          if (!mod.jarPath || !mod.configFiles?.length) continue;
-          try {
-            const info = await window.api.getConfigHints(mod.jarPath, mod.modId);
-            if (info?.success) await configService.applyJarInfo(mod.configFiles as unknown as ConfigFile[], info);
-          } catch {
-            /* defaults are best effort */
-          }
-        }
-      };
-      await Promise.all(Array.from({ length: 6 }, worker));
+      const copies = await enrichWithJarInfo(mods);
       const patch = buildPatch(copies as unknown as Parameters<typeof buildPatch>[0]);
       const count = Object.values(patch.mods).reduce(
         (n, files) => n + Object.values(files).reduce((m, kv) => m + Object.keys(kv).length, 0),

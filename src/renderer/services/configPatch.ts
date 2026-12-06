@@ -10,10 +10,22 @@ export interface ConfigPatch {
   version: 1;
   createdAt: string;
   mods: Record<string, Record<string, Record<string, unknown>>>; // modId -> file -> key -> value
+  /**
+   * What the pack looked like when the patch was made. Optional (older patches don't have it); the update
+   * assistant uses it to tell what changed upstream after a modpack update.
+   */
+  meta?: PatchMeta;
+}
+
+export interface PatchMeta {
+  modVersions: Record<string, string>; // modId -> version
+  defaults: Record<string, Record<string, Record<string, unknown>>>; // modId -> file -> key -> default at that time
+  keys: Record<string, Record<string, string[]>>; // modId -> file -> every setting key in the file
 }
 
 interface ModLike {
   modId: string;
+  version?: string;
   configFiles?: ConfigFile[];
 }
 
@@ -21,15 +33,21 @@ const modified = (s: ConfigSetting) => s.defaultValue !== undefined && !sameValu
 
 export function buildPatch(mods: ModLike[], now = new Date()): ConfigPatch {
   const out: ConfigPatch["mods"] = {};
+  const meta: PatchMeta = { modVersions: {}, defaults: {}, keys: {} };
   for (const mod of mods) {
+    if (mod.version) meta.modVersions[mod.modId] = mod.version;
     for (const cfg of mod.configFiles ?? []) {
+      meta.keys[mod.modId] ??= {};
+      meta.keys[mod.modId][cfg.name] = cfg.settings.map((s) => s.key);
       const changed = cfg.settings.filter(modified);
       if (changed.length === 0) continue;
       out[mod.modId] ??= {};
       out[mod.modId][cfg.name] = Object.fromEntries(changed.map((s) => [s.key, s.value]));
+      meta.defaults[mod.modId] ??= {};
+      meta.defaults[mod.modId][cfg.name] = Object.fromEntries(changed.map((s) => [s.key, s.defaultValue]));
     }
   }
-  return { format: "mced-config-patch", version: 1, createdAt: now.toISOString(), mods: out };
+  return { format: "mced-config-patch", version: 1, createdAt: now.toISOString(), mods: out, meta };
 }
 
 export function parsePatch(text: string): ConfigPatch {

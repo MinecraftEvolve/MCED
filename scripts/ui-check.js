@@ -27,7 +27,12 @@ enableFog = false
 #Name
 label = "hello"
 tags = ["a", "b"]
+#Level
+#Range: 1 ~ 10
+level = 99
 `);
+fs.mkdirSync(path.join(dir, '.mced'), { recursive: true });
+fs.writeFileSync(path.join(dir, '.mced', 'recommendations.json'), JSON.stringify({ version: 1, mods: { testmod: [{ file: 'testmod-common.toml', key: 'maxPower', value: 400, reason: 'pack balance' }] } }));
 fs.writeFileSync(path.join(dir, 'mmc-pack.json'), JSON.stringify({ formatVersion: 1, components: [{ uid: 'net.minecraft', version: '1.21.1' }, { uid: 'net.neoforged', version: '21.1.1' }] }));
 
 
@@ -59,7 +64,7 @@ makeInstance(INST);
   await page.evaluate(() => { document.querySelector('main:last-of-type, main').scrollTo(0, 99999); document.querySelectorAll('main').forEach(m => m.scrollTo(0, 99999)); }); await page.waitForTimeout(500);
   await page.screenshot({ path: OUT + '/3-editor.png' });
   // edit: toggle first switch-like control, then check chips/undo/review
-  await page.mouse.click(1285, 394); await page.waitForTimeout(600);
+  const fogBox = await page.getByText('Render fog').first().boundingBox(); await page.mouse.click(1285, fogBox.y + 8); await page.waitForTimeout(600);
   await page.screenshot({ path: OUT + '/4-edited.png' });
   await page.getByText('Review & save').click(); await page.waitForTimeout(500);
   await page.screenshot({ path: OUT + '/5-review.png' });
@@ -74,6 +79,23 @@ makeInstance(INST);
   await page.keyboard.press('Control+f'); await page.waitForTimeout(400);
   await page.keyboard.type('fog'); await page.waitForTimeout(600);
   await page.screenshot({ path: OUT + '/7-global.png' });
+  await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+  await page.getByText('Apply all').click(); await page.waitForTimeout(500);
+  console.log('after Apply all, unsaved shown:', await page.getByText('Unsaved changes').count());
+  await page.screenshot({ path: OUT + '/8-suggestion-applied.png' });
+  await page.keyboard.press('Control+z'); await page.waitForTimeout(400);
+  await page.getByText('Raw', { exact: true }).click(); await page.waitForTimeout(2500);
+  await page.getByText('Compare with mod default').click(); await page.waitForTimeout(2500);
+  await page.screenshot({ path: OUT + '/9-raw-diff.png' });
+  await page.getByText('Visual', { exact: true }).click(); await page.waitForTimeout(800);
+  await page.getByText('Tools').click(); await page.getByText('Pack Problems').click(); await page.waitForTimeout(4000);
+  await page.screenshot({ path: OUT + '/10-pack-problems.png' });
+  await page.keyboard.press('Escape'); await page.mouse.click(5, 450); await page.waitForTimeout(400);
+  await page.getByText('Tools').click(); await page.getByText('Modpack Update Assistant').click(); await page.waitForTimeout(500);
+  await page.getByText('Save snapshot').click(); await page.waitForTimeout(4000);
+  await page.getByText('Compare with snapshot').click(); await page.waitForTimeout(4000);
+  await page.screenshot({ path: OUT + '/11-update-assistant.png' });
+  console.log('snapshot exists:', fs.existsSync(INST + '/.mced/update-snapshot.json'));
   console.log(errors.filter(e => !/modrinth/.test(e)).join('\n') || 'no errors');
   await app.close();
 })().catch(e => { console.error('FAIL', e.message); process.exit(1); });

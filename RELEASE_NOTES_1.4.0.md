@@ -25,7 +25,14 @@ ranges straight out of the mod jars. It also brings a much newer Electron and a 
 - **Server Files** entry for `server.properties`, `bukkit.yml`, `spigot.yml`, `paper.yml`, JVM args and player lists.
 
 ### A calmer interface
-The purple gradients, glows and hover-zoom effects are gone. The app now uses a flat graphite theme with one blue accent, tighter corners and quieter animations.
+The purple stays, but muted: gradients, glows and hover-zoom effects are gone in favour of flat graphite surfaces, tighter corners and quieter animations.
+
+### Built for packs and teams
+- **Recommended settings** per mod, applied with one click (`.mced/recommendations.json`).
+- **Pack problems**: one overview of every out-of-range or unreadable config in the pack.
+- **Modpack update assistant**: snapshot before updating, see what changed upstream afterwards, re-apply your changes.
+- **Compare with mod default** side-by-side in the raw editor.
+- **Shared pins** in `.mced/pins.json`, so the whole team sees the same starred settings.
 
 ### Editor improvements
 - **Search** (Ctrl/Cmd+F) across names, descriptions and values, with filters for *Changed from default* and *Unsaved*.

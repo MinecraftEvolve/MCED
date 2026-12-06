@@ -119,7 +119,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   // Settings
   settings: {
     theme: "dark",
-    accentColor: "#3b82f6",
+    accentColor: "#7c5cd6",
     autoSave: false,
     backupBeforeSave: true,
     showTooltips: true,

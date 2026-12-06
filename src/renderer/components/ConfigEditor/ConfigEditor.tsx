@@ -1,10 +1,10 @@
 import { checkSyntax } from "../../../shared/syntaxCheck";
 import { monacoLanguageFor } from "../../../shared/configFormats";
 import { useEffect,useRef,useState } from "react";
-import { Settings,FileText,RotateCcw,BookmarkPlus,BookOpen,Search,ChevronRight,ChevronDown,X,Undo2,Redo2,ClipboardCheck,Keyboard,History,Copy } from "lucide-react";
-import Editor from "@monaco-editor/react";
+import { Settings,FileText,RotateCcw,BookmarkPlus,BookOpen,Search,ChevronRight,ChevronDown,X,Undo2,Redo2,ClipboardCheck,Keyboard,History,Copy,Lightbulb,GitCompare } from "lucide-react";
+import Editor, { DiffEditor } from "@monaco-editor/react";
 import { ConfigFile,ConfigSetting } from "@/types/config.types";
-import { configService } from "@/services/ConfigService";
+import { configService, findBundled } from "@/services/ConfigService";
 import { useAppStore } from "@/store";
 import { useStatsStore } from "@/store/statsStore";
 import { useChangelogStore } from "@/store/changelogStore";
@@ -15,7 +15,16 @@ import { ReviewDialog } from "./ReviewDialog";
 import { ShortcutsHelp } from "../ShortcutsHelp";
 import { EditHistory } from "./history";
 import { dirtyPaths, pendingChanges } from "./saveReview";
-import { getPins, togglePin } from "@/services/pins";
+import { getPins, initPins, togglePin } from "@/services/pins";
+import {
+  parseRecommendations,
+  recommendationsPath,
+  RecommendationMap,
+  serializeRecommendations,
+  suggestionsFor,
+  Suggestion,
+  upsertRecommendations,
+} from "@/services/recommendations";
 import { validateSetting } from "@/services/validate";
 import { consumeGoto } from "@/services/gotoSetting";
 import { notifyInfo, notifySuccess, notifyWarning } from "@/utils/notify";
@@ -157,6 +166,10 @@ export function ConfigEditor({
   const [showReview, setShowReview] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   const [pins, setPins] = useState<Set<string>>(new Set());
+  const [recMap, setRecMap] = useState<RecommendationMap>({});
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [bundled, setBundled] = useState<{ relativePath: string; content: string }[]>([]);
+  const [showDiff, setShowDiff] = useState(false);
   configsRef.current = configs;
   const diskRef = useRef<Map<string, string>>(new Map()); // what each file looked like when we last read/wrote it
   const [hasBak, setHasBak] = useState(false);
@@ -185,8 +198,46 @@ export function ConfigEditor({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   useEffect(() => {
-    setPins(getPins(modId));
-  }, [modId]);
+    let cancelled = false;
+    initPins(instancePath).then(() => !cancelled && setPins(getPins(modId)));
+    window.api.readFile(recommendationsPath(instancePath)).then((res) => {
+      if (cancelled) return;
+      try {
+        setRecMap(res.success && res.content ? parseRecommendations(res.content) : {});
+      } catch {
+        setRecMap({});
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [modId, instancePath]);
+
+  const suggestions = suggestionsFor(configs, recMap[modId]);
+
+  const applySuggestion = (s: Suggestion) => {
+    historyRef.current.push({ path: s.path, key: s.key, before: s.current, after: s.value });
+    bumpHistory((n) => n + 1);
+    applyValue(s.path, s.key, s.value);
+    setHasUnsavedChanges(true);
+  };
+
+  /** Turn the current file's changes from default into shared recommendations for this pack. */
+  const saveAsRecommendations = async () => {
+    if (!selectedConfig) return;
+    const items = selectedConfig.settings
+      .filter((st) => isModified(st))
+      .map((st) => ({ file: selectedConfig.name, key: st.key, value: st.value }));
+    if (items.length === 0) return;
+    const next = upsertRecommendations(recMap, modId, items);
+    const res = await window.api.writeFile(recommendationsPath(instancePath), serializeRecommendations(next));
+    if (res.success) {
+      setRecMap(next);
+      notifySuccess("Saved", `${items.length} setting(s) saved as recommendations in .mced/recommendations.json`);
+    } else {
+      notifyWarning("Not saved", "Could not write .mced/recommendations.json");
+    }
+  };
   selectedConfigRef.current = selectedConfig;
 
   /** Warn (not block) when raw text has a syntax error, so a broken config never gets saved by accident. */
@@ -246,10 +297,14 @@ export function ConfigEditor({
         });
         loadedConfigs = modId === "__other_configs__" ? other : (byMod.get(modId) ?? []);
       }
+      setBundled([]);
       if (selectedMod?.jarPath && !modId.startsWith("__")) {
         try {
           const res = await window.api.getConfigHints(selectedMod.jarPath, selectedMod.modId);
-          if (res?.success) await configService.applyJarInfo(loadedConfigs, res);
+          if (res?.success) {
+            await configService.applyJarInfo(loadedConfigs, res);
+            setBundled(res.bundled ?? []);
+          }
         } catch {
           /* hints are optional */
         }
@@ -514,6 +569,34 @@ export function ConfigEditor({
     ? filterSettings(selectedConfig.settings, query, filter, originalSettings, pins)
     : [];
   const groupedSettings = groupSettingsByCategory(visibleSettings);
+  const defaultText = selectedConfig ? findBundled(bundled, selectedConfig.name)?.content : undefined;
+  const monacoOptions = {
+    minimap: { enabled: false },
+    fontSize: 14,
+    lineNumbers: "on" as const,
+    scrollBeyondLastLine: false,
+    wordWrap: "on" as const,
+    automaticLayout: true,
+  };
+
+  const saveRaw = async (value: string) => {
+    const target = selectedConfigRef.current;
+    if (!target) return;
+    if (!confirmSyntax(target.name, value)) return;
+    setIsSaving(true);
+    try {
+      const result = await window.api.writeFile(target.path, value);
+      if (result.success) {
+        await loadConfigs();
+        setHasUnsavedChanges(false);
+      }
+    } catch (error) {
+      console.error("Failed to save raw content:", error);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   const modifiedCount = selectedConfig ? selectedConfig.settings.filter(isModified).length : 0;
   const unsavedCount = selectedConfig
     ? filterSettings(selectedConfig.settings, "", "unsaved", originalSettings).length
@@ -710,6 +793,14 @@ export function ConfigEditor({
               </button>
             )}
             <button
+              onClick={saveAsRecommendations}
+              disabled={modifiedCount === 0}
+              className="p-1.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:pointer-events-none"
+              title="Save this file's changed settings as recommendations for the pack (.mced/recommendations.json, shared with your team)"
+            >
+              <Lightbulb size={14} />
+            </button>
+            <button
               onClick={() => setShowHelp(true)}
               className="p-1.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted"
               title="Keyboard shortcuts (?)"
@@ -736,6 +827,42 @@ export function ConfigEditor({
               {visibleSettings.length} of {selectedConfig.settings.length} shown
             </span>
           </div>
+
+          {suggestions.length > 0 && (
+            <div className="border-b border-border bg-muted/40 px-6 py-2 text-xs">
+              <div className="flex items-center gap-3">
+                <Lightbulb size={14} className="text-primary" />
+                <span>
+                  {suggestions.length} recommended change{suggestions.length === 1 ? "" : "s"} for this mod in your pack
+                </span>
+                <button onClick={() => setShowSuggestions((v) => !v)} className="text-primary hover:underline">
+                  {showSuggestions ? "Hide" : "Show"}
+                </button>
+                <button
+                  onClick={() => suggestions.forEach(applySuggestion)}
+                  className="ml-auto rounded bg-primary px-2.5 py-1 font-medium text-primary-foreground"
+                >
+                  Apply all
+                </button>
+              </div>
+              {showSuggestions && (
+                <ul className="mt-2 space-y-1">
+                  {suggestions.map((sg) => (
+                    <li key={`${sg.path}:${sg.key}`} className="flex items-center gap-2">
+                      <span className="font-mono">{sg.label}</span>
+                      <span className="text-muted-foreground">
+                        {String(sg.current)} → <b className="text-foreground">{String(sg.value)}</b>
+                      </span>
+                      {sg.reason && <span className="truncate text-muted-foreground">· {sg.reason}</span>}
+                      <button onClick={() => applySuggestion(sg)} className="ml-auto rounded border border-border px-2 py-0.5 hover:bg-muted">
+                        Apply
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
 
           <div className="flex-1 overflow-y-auto p-6 space-y-6">
             {visibleSettings.length === 0 && (
@@ -794,48 +921,55 @@ export function ConfigEditor({
 
       {/* Raw Editor View */}
       {selectedConfig && currentViewMode === "raw" && (
-        <div className="flex-1 flex flex-col p-4">
-          <div className="h-[calc(100vh-200px)] border border-border rounded-lg overflow-hidden">
-            <Editor
-              height="100%"
-              language={monacoLanguageFor(selectedConfig.name)}
-              value={rawContent}
-              onChange={handleRawContentChange}
-              theme="vs-dark"
-              options={{
-                minimap: { enabled: false },
-                fontSize: 14,
-                lineNumbers: "on",
-                scrollBeyondLastLine: false,
-                wordWrap: "on",
-                automaticLayout: true,
-              }}
-              onMount={(editor) => {
-                // Auto-save on Ctrl+S
-                editor.addCommand(2097, async () => {
-                  const target = selectedConfigRef.current;
-                  if (!target) {
-                    return;
-                  }
-                  if (!confirmSyntax(target.name, editor.getValue())) return;
-                  setIsSaving(true);
-                  try {
-                    const result = await window.api.writeFile(
-                      target.path,
-                      editor.getValue()
-                    );
-                    if (result.success) {
-                      await loadConfigs();
-                      setHasUnsavedChanges(false);
-                    }
-                  } catch (error) {
-                    console.error("Failed to save raw content:", error);
-                  } finally {
-                    setIsSaving(false);
-                  }
-                });
-              }}
-            />
+        <div className="flex-1 flex flex-col p-4 gap-2">
+          <div className="flex items-center gap-2 text-xs">
+            <button
+              onClick={() => setShowDiff((v) => !v)}
+              disabled={!defaultText}
+              className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 border ${
+                showDiff && defaultText ? "border-primary/50 text-primary" : "border-border text-muted-foreground hover:text-foreground"
+              } disabled:opacity-40 disabled:pointer-events-none`}
+              title={
+                defaultText
+                  ? "Side-by-side view: the config this mod ships in its jar (left) against your file (right)"
+                  : "This mod's jar doesn't bundle a default for this file"
+              }
+            >
+              <GitCompare size={13} /> Compare with mod default
+            </button>
+            {showDiff && defaultText && <span className="text-muted-foreground">Left: jar default · Right: your file (editable, Ctrl+S saves)</span>}
+          </div>
+          <div className="h-[calc(100vh-232px)] border border-border rounded-lg overflow-hidden">
+            {showDiff && defaultText ? (
+              <DiffEditor
+                height="100%"
+                language={monacoLanguageFor(selectedConfig.name)}
+                original={defaultText}
+                modified={rawContent}
+                theme="vs-dark"
+                keepCurrentOriginalModel
+                keepCurrentModifiedModel
+                options={{ ...monacoOptions, renderSideBySide: true, originalEditable: false }}
+                onMount={(diffEditor) => {
+                  const modified = diffEditor.getModifiedEditor();
+                  modified.onDidChangeModelContent(() => handleRawContentChange(modified.getValue()));
+                  modified.addCommand(2097, () => void saveRaw(modified.getValue()));
+                }}
+              />
+            ) : (
+              <Editor
+                height="100%"
+                language={monacoLanguageFor(selectedConfig.name)}
+                value={rawContent}
+                onChange={handleRawContentChange}
+                theme="vs-dark"
+                options={monacoOptions}
+                onMount={(editor) => {
+                  // Auto-save on Ctrl+S
+                  editor.addCommand(2097, () => void saveRaw(editor.getValue()));
+                }}
+              />
+            )}
           </div>
         </div>
       )}
