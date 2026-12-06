@@ -1,5 +1,5 @@
 import TOML from "@iarna/toml";
-import { ConfigContent, ConfigSetting } from "@/types/config.types";
+import { ConfigContent } from "@/types/config.types";
 
 interface ParsedComment {
   description?: string;
@@ -56,8 +56,8 @@ export class TomlParser {
       // Collect comment lines
       if (line.startsWith("#")) {
         const comment = line.substring(1).trim();
-        // Skip empty comments and single dots
-        if (comment && comment !== ".") {
+        // Skip empty comments, single dots and our own user notes
+        if (comment && comment !== "." && !comment.startsWith("@MCED:")) {
           currentComments.push(comment);
         }
         continue;

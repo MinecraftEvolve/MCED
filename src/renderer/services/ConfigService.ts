@@ -1,223 +1,207 @@
-import { ConfigFile, ConfigSetting, UserComment } from "../types/config.types";
+import { CONFIG_EXTENSIONS,formatForFile } from "../../shared/configFormats";
+import { ConfigFile,ConfigSetting,UserComment } from "../types/config.types";
 import { TomlParser } from "./parsers/TomlParser";
+import { SnbtParser } from "./parsers/SnbtParser";
 import JSON5 from "json5";
+import { parseCfg,setCfgValue } from "./formats/cfg";
+import { parseProperties,setPropertiesValue } from "./formats/properties";
+import { parseYamlSettings,setYamlValue } from "./formats/yaml";
+import { setJsonValue } from "./formats/json";
+import { setTomlValue } from "./formats/toml";
+import { sameValue } from "./formats/common";
+import { readUserComments, writeUserComments, supportsInlineNotes, readSidecarNotes, writeSidecarNotes, type InlineFormat } from "./formats/userComments";
+import { notifyWarning } from "../utils/notify";
+import { bestOwner } from "./configMatching";
+import { HintMap,normalizeKey } from "../../shared/langHints";
 
 export class ConfigService {
   private tomlParser = new TomlParser();
+  private snbtParser = new SnbtParser();
   /**
-   * Load config files for a specific mod
+   * Well-known files that live in the instance/server root instead of config/.
+   * Shown under the synthetic "Server Files" entry.
+   */
+  static readonly SERVER_FILES = [
+    "server.properties",
+    "bukkit.yml",
+    "spigot.yml",
+    "paper.yml",
+    "user_jvm_args.txt",
+    "jvm.args",
+    "ops.json",
+    "whitelist.json",
+    "banned-players.json",
+    "banned-ips.json",
+  ];
+
+  async loadServerFiles(instancePath: string): Promise<ConfigFile[]> {
+    const configs: ConfigFile[] = [];
+    for (const name of ConfigService.SERVER_FILES) {
+      try {
+        const filePath = `${instancePath}/${name}`;
+        if (!(await window.api.fileExists(filePath))) continue;
+        const res = await window.api.readFile(filePath);
+        if (!res.success || typeof res.content !== "string") continue;
+        const config = await this.parseConfig(name, res.content, filePath, "server");
+        if (config) configs.push(config);
+      } catch {
+        /* skip unreadable file */
+      }
+    }
+    return configs;
+  }
+
+  /**
+   * Fill in labels and (missing) descriptions from the mod's own language file.
+   * A setting's own comment from the config file always wins over the jar tooltip.
+   */
+  applyHints(configs: ConfigFile[], hints: HintMap): ConfigFile[] {
+    if (!hints || Object.keys(hints).length === 0) return configs;
+    for (const cfg of configs) {
+      for (const setting of cfg.settings) {
+        const last = setting.key.split(/[./]/).pop() ?? setting.key;
+        const hint = hints[normalizeKey(last)];
+        if (!hint) continue;
+        // ignore labels that are just the key again
+        if (hint.label && normalizeKey(hint.label) !== normalizeKey(last)) setting.label = hint.label;
+        if (hint.tooltip && !setting.description && !setting.comment) setting.description = hint.tooltip;
+      }
+    }
+    return configs;
+  }
+
+  /**
+   * Apply everything a mod jar knows about its settings: labels/tooltips, bundled default values
+   * and annotation-declared ranges. Anything the config file itself states (comments, ranges) wins.
+   */
+  async applyJarInfo(
+    configs: ConfigFile[],
+    info: {
+      hints?: HintMap;
+      bundled?: { relativePath: string; content: string }[];
+      fields?: Record<string, { min?: number; max?: number; comment?: string }>;
+    }
+  ): Promise<ConfigFile[]> {
+    this.applyHints(configs, info.hints ?? {});
+
+    const bundled = info.bundled ?? [];
+    for (const cfg of configs) {
+      const rel = cfg.name.replace(/\\/g, "/").toLowerCase();
+      const base = rel.split("/").pop();
+      const match =
+        bundled.find((b) => b.relativePath.toLowerCase() === rel) ??
+        bundled.find((b) => b.relativePath.toLowerCase().split("/").pop() === base);
+      if (match) {
+        try {
+          const defaults = new Map(
+            (await this.parseSettingsCore(match.content, cfg.format)).map((d) => [d.key, d.value] as const)
+          );
+          for (const st of cfg.settings) {
+            const d = defaults.get(st.key);
+            // only when the file itself didn't declare a default (parsers fall back to the current value)
+            if (d !== undefined && sameValue(st.defaultValue, st.value)) st.defaultValue = d as ConfigSetting["value"];
+          }
+        } catch {
+          /* bundled file unparsable: skip */
+        }
+      }
+    }
+
+    const fields = info.fields ?? {};
+    if (Object.keys(fields).length > 0) {
+      for (const cfg of configs) {
+        for (const st of cfg.settings) {
+          if (st.range || (st.type !== "integer" && st.type !== "float" && st.type !== "number")) continue;
+          const f = fields[normalizeKey(st.key.split(/[./]/).pop() ?? st.key)];
+          if (!f) continue;
+          if (f.min !== undefined && f.max !== undefined && f.min < f.max) {
+            st.min = f.min;
+            st.max = f.max;
+            st.range = [f.min, f.max];
+            st.type = "range";
+          }
+          if (f.comment && !st.description && !st.comment) st.description = f.comment;
+        }
+      }
+    }
+    return configs;
+  }
+
+  /**
+   * Scan config/, defaultconfigs/ and serverconfig/ ONCE and assign every file to its best-matching mod.
+   * Files nobody claims are returned in `other`. Earlier sources win on identical relative paths
+   * (config > defaultconfigs > serverconfig).
+   */
+  async loadInstanceConfigs(
+    instancePath: string,
+    modIds: string[],
+    folders: { configFolder?: string; defaultConfigsFolder?: string; serverConfigFolder?: string } = {}
+  ): Promise<{ byMod: Map<string, ConfigFile[]>; other: ConfigFile[] }> {
+    const byMod = new Map<string, ConfigFile[]>();
+    const other: ConfigFile[] = [];
+    const sources: { dir: string; kind: "client" | "server" | "server-default" }[] = [
+      { dir: folders.configFolder || `${instancePath}/config`, kind: "client" },
+    ];
+    if (folders.defaultConfigsFolder) sources.push({ dir: folders.defaultConfigsFolder, kind: "server-default" });
+    if (folders.serverConfigFolder) sources.push({ dir: folders.serverConfigFolder, kind: "server" });
+
+    const seen = new Set<string>();
+    for (const { dir, kind } of sources) {
+      let listing;
+      try {
+        listing = await window.api.readdirRecursive(dir, { extensions: CONFIG_EXTENSIONS });
+      } catch {
+        continue;
+      }
+      if (!listing?.success || !listing.files) continue;
+      for (const file of listing.files) {
+        const key = file.relativePath.replace(/\\/g, "/").toLowerCase();
+        if (seen.has(key)) continue;
+        try {
+          const res = await window.api.readFile(file.path);
+          if (!res.success || typeof res.content !== "string") continue;
+          const config = await this.parseConfig(file.relativePath, res.content, file.path, kind);
+          if (!config) continue;
+          seen.add(key);
+          const owner = bestOwner(file.relativePath, modIds);
+          if (owner) {
+            const list = byMod.get(owner) ?? [];
+            list.push(config);
+            byMod.set(owner, list);
+          } else {
+            other.push(config);
+          }
+        } catch {
+          /* unreadable file */
+        }
+      }
+    }
+    return { byMod, other };
+  }
+
+  /**
+   * Config files for one mod. Pass `allModIds` so files of similarly named mods
+   * (create vs create_enchantment_industry) are not stolen.
    */
   async loadModConfigs(
     instancePath: string,
     modId: string,
     defaultConfigsFolder?: string,
-    serverConfigFolder?: string
+    serverConfigFolder?: string,
+    allModIds?: string[],
+    configFolder?: string
   ): Promise<ConfigFile[]> {
     try {
-      const configs: ConfigFile[] = [];
-
-      // Track which config files we've already loaded to avoid duplicates
-      const loadedConfigNames = new Set<string>();
-
-      // Load from main config folder (recursively)
-      const mainResult = await window.api.readdirRecursive(`${instancePath}/config`, {
-        extensions: [".toml", ".json", ".json5", ".yml", ".yaml", ".cfg", ".properties", ".txt", ".conf"],
+      const ids = allModIds && allModIds.includes(modId) ? allModIds : [...(allModIds ?? []), modId];
+      const { byMod } = await this.loadInstanceConfigs(instancePath, ids, {
+        configFolder,
+        defaultConfigsFolder,
+        serverConfigFolder,
       });
-
-      if (mainResult.success && mainResult.files) {
-        for (const file of mainResult.files) {
-          const fileName = file.relativePath.split("/").pop() || file.relativePath;
-
-          // Pass full relative path for better mod matching (supports subfolders)
-          if (this.matchesModId(file.relativePath, modId)) {
-            const fileResult = await window.api.readFile(file.path);
-
-            if (fileResult.success && fileResult.content) {
-              const config = await this.parseConfig(
-                file.relativePath, // Use relative path to show folder structure
-                fileResult.content,
-                file.path,
-                "client"
-              );
-              if (config) {
-                configs.push(config);
-                loadedConfigNames.add(fileName.toLowerCase());
-              }
-            }
-          }
-        }
-      }
-
-      // Load from defaultconfigs folder FIRST (highest priority) - recursively
-      if (defaultConfigsFolder) {
-        const defaultResult = await window.api.readdirRecursive(defaultConfigsFolder, {
-          extensions: [".toml", ".json", ".json5", ".yml", ".yaml", ".cfg", ".properties", ".conf"],
-        });
-
-        if (defaultResult.success && defaultResult.files) {
-          for (const file of defaultResult.files) {
-            const fileName = file.relativePath.split("/").pop() || file.relativePath;
-
-            // Skip if already loaded from main config folder
-            if (loadedConfigNames.has(fileName.toLowerCase())) {
-              continue;
-            }
-
-            // Pass full relative path for better mod matching (supports subfolders)
-            if (this.matchesModId(file.relativePath, modId)) {
-              const fileResult = await window.api.readFile(file.path);
-
-              if (fileResult.success && fileResult.content) {
-                const config = await this.parseConfig(
-                  file.relativePath,
-                  fileResult.content,
-                  file.path,
-                  "server-default"
-                );
-                if (config) {
-                  configs.push(config);
-                  loadedConfigNames.add(fileName.toLowerCase());
-                }
-              }
-            }
-          }
-        }
-      }
-
-      // Load from serverconfig folder (world-specific server configs) - recursively
-      // Only load if NOT already loaded from defaultconfigs or main config
-      if (serverConfigFolder) {
-        const serverResult = await window.api.readdirRecursive(serverConfigFolder, {
-          extensions: [".toml", ".json", ".json5", ".yml", ".yaml", ".cfg", ".properties", ".conf"],
-        });
-
-        if (serverResult.success && serverResult.files) {
-          for (const file of serverResult.files) {
-            const fileName = file.relativePath.split("/").pop() || file.relativePath;
-
-            // Skip if already loaded
-            if (loadedConfigNames.has(fileName.toLowerCase())) {
-              continue;
-            }
-
-            // Pass full relative path for better mod matching (supports subfolders)
-            const matches = this.matchesModId(file.relativePath, modId);
-
-            if (matches) {
-              const fileResult = await window.api.readFile(file.path);
-
-              if (fileResult.success && fileResult.content) {
-                const config = await this.parseConfig(
-                  file.relativePath,
-                  fileResult.content,
-                  file.path,
-                  "server"
-                );
-                if (config) {
-                  configs.push(config);
-                  loadedConfigNames.add(fileName.toLowerCase());
-                }
-              }
-            }
-          }
-        }
-      }
-
-      return configs;
-    } catch (error) {
+      return byMod.get(modId) ?? [];
+    } catch {
       return [];
     }
-  }
-
-  /**
-   * Match config file to mod ID with smart matching
-   * @param filePathOrName - Can be just filename or full relative path like "kubejs/myconfig.json"
-   * @param modId - The mod ID to match against
-   */
-  // Map for mods that share a parent config folder
-  // Key: parent folder name, Value: mapping of subfolder -> modId
-  private sharedFolderMappings: Record<string, Record<string, string>> = {
-    xaero: {
-      minimap: "xaerominimap",
-      "world-map": "xaeroworldmap",
-      lib: "xaerominimap", // Shared library, assign to minimap
-    },
-  };
-
-  private matchesModId(filePathOrName: string, modId: string): boolean {
-    const modIdLower = modId.toLowerCase();
-
-    // Extract both filename and folder path
-    const parts = filePathOrName.split("/");
-    const fileName = parts[parts.length - 1];
-
-    // Remove file extension for matching
-    const fileNameLower = fileName
-      .toLowerCase()
-      .replace(/\.(toml|json|json5|properties|cfg|yaml|yml|txt)$/, "");
-
-    // Normalize by replacing underscores and hyphens
-    const normalizedFileName = fileNameLower.replace(/[-_]/g, "");
-    const normalizedModId = modIdLower.replace(/[-_]/g, "");
-
-    // Check for shared folder mappings (e.g., xaero/minimap -> xaerominimap)
-    // This needs to be checked before general folder matching
-    for (let i = 0; i < parts.length - 1; i++) {
-      const parentFolder = parts[i].toLowerCase();
-      if (this.sharedFolderMappings[parentFolder]) {
-        // We found a parent folder with shared mappings
-        // Check if the next part matches a mapped subfolder
-        if (i + 1 < parts.length) {
-          const subfolder = parts[i + 1].toLowerCase();
-          const mappedModId = this.sharedFolderMappings[parentFolder][subfolder];
-          if (mappedModId && mappedModId.toLowerCase() === modIdLower) {
-            return true;
-          }
-        }
-      }
-    }
-
-    // Check all folder parts in the path (for nested structures like "betterdeserttemples/forge-1_20/config.toml")
-    const folderParts = parts.slice(0, -1); // All parts except the filename
-
-    // 1. Check if any folder in the path matches the mod ID
-    for (const folder of folderParts) {
-      const normalizedFolder = folder.toLowerCase().replace(/[-_]/g, "");
-
-      // Exact folder match
-      if (normalizedFolder === normalizedModId) {
-        return true;
-      }
-
-      // Folder might contain version info like "forge-1_20", "fabric-1.19", etc.
-      // Strip version patterns: forge-X_XX, fabric-X.XX, etc.
-      const folderWithoutVersion = normalizedFolder.replace(
-        /(?:forge|fabric|neoforge|quilt)?[-_]?\d+[-_.]\d+(?:[-_.]\d+)?/g,
-        ""
-      );
-      if (folderWithoutVersion && folderWithoutVersion === normalizedModId) {
-        return true;
-      }
-    }
-
-    // 2. Exact filename match (e.g., "create.toml" matches "create")
-    if (normalizedFileName === normalizedModId) {
-      return true;
-    }
-
-    // 3. Check if starts with mod ID followed by a variant suffix
-    // e.g., "create-common.toml" or "create_common.toml" matches "create"
-    const validSuffixes = ["client", "common", "server", "forge", "fabric", "default"];
-
-    for (const suffix of validSuffixes) {
-      const normalizedSuffix = suffix.replace(/[-_]/g, "");
-      // Check if filename is modId + suffix
-      if (normalizedFileName === normalizedModId + normalizedSuffix) {
-        return true;
-      }
-    }
-
-    return false;
   }
 
   /**
@@ -232,7 +216,7 @@ export class ConfigService {
     const format = this.detectFormat(fileName);
 
     try {
-      const settings = await this.parseSettings(content, format);
+      const settings = await this.parseSettings(content, format, fileName, filePath);
 
       return {
         name: fileName,
@@ -254,16 +238,9 @@ export class ConfigService {
    * Detect config file format
    */
   private detectFormat(fileName: string): ConfigFile["format"] {
-    const lower = fileName.toLowerCase();
-    if (lower.endsWith(".toml")) return "toml";
-    if (lower.endsWith(".json5")) return "json5";
-    if (lower.endsWith(".json")) return "json";
-    if (lower.endsWith(".yml") || lower.endsWith(".yaml")) return "yaml";
-    if (lower.endsWith(".cfg")) return "cfg";
-    if (lower.endsWith(".properties")) return "properties";
-    if (lower.endsWith(".txt")) return "properties"; // Treat .txt files as properties format
-    if (lower.endsWith(".conf")) return "cfg"; // Treat .conf files as cfg format (HOCON)
-    return "toml";
+    // JVM argument files are plain text, not key=value pairs.
+    if (/^(user_jvm_args\.txt|jvm\.args|ops\.json|whitelist\.json|banned-(players|ips)\.json|usercache\.json)$/i.test(fileName.split("/").pop() || "")) return "raw";
+    return formatForFile(fileName) ?? "toml";
   }
 
   /**
@@ -271,8 +248,15 @@ export class ConfigService {
    */
   private async parseSettings(
     content: string,
-    format: ConfigFile["format"]
+    format: ConfigFile["format"],
+    fileName = "",
+    filePath = ""
   ): Promise<ConfigSetting[]> {
+    const settings = await this.parseSettingsCore(content, format);
+    return this.withUserComments(settings, content, format, fileName, filePath);
+  }
+
+  private async parseSettingsCore(content: string, format: ConfigFile["format"]): Promise<ConfigSetting[]> {
     const settings: ConfigSetting[] = [];
 
     if (format === "toml") {
@@ -282,13 +266,36 @@ export class ConfigService {
     } else if (format === "json") {
       return this.parseJson(content);
     } else if (format === "properties") {
-      return this.parseProperties(content);
+      return parseProperties(content);
     } else if (format === "cfg") {
-      return this.parseCfg(content);
+      return parseCfg(content);
     } else if (format === "yaml") {
-      return this.parseYaml(content);
+      return parseYamlSettings(content);
+    } else if (format === "snbt") {
+      return this.snbtParser.parse(content);
     }
 
+    // "raw" formats (xml, mcmeta, zs, ...) have no form controls; they open in the text editor.
+    return settings;
+  }
+
+  /** Attach user notes (`@MCED:` lines in the file, or the sidecar store for comment-less formats). */
+  private withUserComments(
+    settings: ConfigSetting[],
+    content: string,
+    format: ConfigFile["format"],
+    fileName: string,
+    filePath: string
+  ): ConfigSetting[] {
+    const notes = supportsInlineNotes(format, fileName)
+      ? readUserComments(content, format)
+      : filePath
+        ? readSidecarNotes(filePath)
+        : new Map();
+    for (const s of settings) {
+      const found = notes.get(s.key);
+      if (found) s.userComments = found;
+    }
     return settings;
   }
 
@@ -463,7 +470,13 @@ export class ConfigService {
       // Try to extract comments from plain JSON (though standard JSON doesn't support them)
       const commentMap = this.extractJsonComments(content);
 
-      const obj = JSON.parse(content);
+      let obj: any;
+      try {
+        obj = JSON.parse(content);
+      } catch {
+        // Many mod configs are "JSON with comments" or have trailing commas - JSON5 handles both.
+        obj = JSON5.parse(content);
+      }
       this.extractSettings(obj, settings, "", commentMap);
     } catch (error) {
       // Silently fail
@@ -479,13 +492,13 @@ export class ConfigService {
     const commentMap = new Map<string, string>();
     const lines = content.split("\n");
     let lastComment = "";
-    let currentPath: string[] = [];
 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i].trim();
 
       // Single-line comment
       if (line.startsWith("//")) {
+        if (/^\/\/\s*@MCED:/.test(line)) continue; // our own user comment, not a description
         const comment = line.substring(2).trim();
         lastComment = lastComment ? `${lastComment} ${comment}` : comment;
         continue;
@@ -493,7 +506,7 @@ export class ConfigService {
 
       // Multi-line comment start
       if (line.includes("/*")) {
-        let commentText = line.substring(line.indexOf("/*") + 2);
+        const commentText = line.substring(line.indexOf("/*") + 2);
 
         // Check if comment ends on same line
         if (commentText.includes("*/")) {
@@ -503,7 +516,7 @@ export class ConfigService {
         }
 
         // Multi-line comment - collect until */
-        let commentLines = [commentText];
+        const commentLines = [commentText];
         for (let j = i + 1; j < lines.length; j++) {
           i = j;
           const nextLine = lines[j];
@@ -674,88 +687,97 @@ export class ConfigService {
    */
   async saveConfig(config: ConfigFile): Promise<boolean> {
     try {
-      // Update content with new values
-      const updatedContent = this.updateConfigContent(config);
+      const { content, failed } = await this.updateConfigContent(config);
+      if (failed.length > 0) {
+        notifyWarning(
+          "Some settings were not saved",
+          `${failed.length} setting(s) in ${config.name} couldn't be written safely (${failed
+            .slice(0, 3)
+            .join(", ")}${failed.length > 3 ? ", ..." : ""}). Use the raw editor for those.`,
+          8000
+        );
+      }
 
-      // Write file
-      const result = await window.api.writeFile(config.path, updatedContent);
-
+      const result = await window.api.writeFile(config.path, content);
       return result.success;
     } catch (error) {
       return false;
     }
   }
 
+  /** Make an edited value match the type of the original ("20" typed into a number field stays a number). */
+  private coerceLike(original: unknown, next: unknown): unknown {
+    if (typeof original === "number" && typeof next === "string" && next.trim() !== "" && Number.isFinite(Number(next))) {
+      return Number(next);
+    }
+    if (typeof original === "boolean" && typeof next === "string" && /^(true|false)$/i.test(next)) {
+      return next.toLowerCase() === "true";
+    }
+    return next;
+  }
+
+  /** Dispatch a single-value edit to the right per-format editor. null = couldn't be done safely. */
+  private writeValue(format: ConfigFile["format"], content: string, key: string, value: unknown): string | null {
+    switch (format) {
+      case "toml": return setTomlValue(content, key, value);
+      case "json":
+      case "json5": return setJsonValue(content, key, value);
+      case "yaml": return setYamlValue(content, key, value);
+      case "cfg": return setCfgValue(content, key, value);
+      case "properties": return setPropertiesValue(content, key, value);
+      default: return null;
+    }
+  }
+
   /**
    * Update config content while preserving comments and adding user comments
    */
-  private updateConfigContent(config: ConfigFile): string {
+  private async updateConfigContent(config: ConfigFile): Promise<{ content: string; failed: string[] }> {
     let content = config.rawContent || config.content;
+    const failed: string[] = [];
+
+    if (config.format === "snbt") {
+      return { content: this.snbtParser.update(content, config.settings), failed };
+    }
+    if (config.format === "raw") return { content, failed };
+
+    // Work out what actually changed by re-parsing the file as it is on disk, then patch just
+    // those values in place (comments, ordering and formatting are left alone).
+    const originals = new Map(
+      (await this.parseSettings(content, config.format, config.name, config.path)).map((s) => [s.key, s] as const)
+    );
+    const inline = supportsInlineNotes(config.format, config.name);
+    const sidecar: Record<string, UserComment[]> = {};
 
     // For each setting, update its value and comments
     for (const setting of config.settings) {
       const key = setting.key.split(".").pop() || setting.key;
-      const oldValue = this.formatValue(setting.defaultValue ?? setting.value);
-      const newValue = this.formatValue(setting.value);
-
-      // Update value if changed
-      if (oldValue !== newValue) {
-        const patterns = [
-          new RegExp(`(${this.escapeRegex(key)}\\s*=\\s*)${this.escapeRegex(oldValue)}`, "g"),
-          new RegExp(
-            `(${this.escapeRegex(setting.key)}\\s*=\\s*)${this.escapeRegex(oldValue)}`,
-            "g"
-          ),
-        ];
-
-        for (const regex of patterns) {
-          if (regex.test(content)) {
-            content = content.replace(regex, `$1${newValue}`);
-            break;
-          }
+      const original = originals.get(setting.key);
+      if (original) {
+        const next = this.coerceLike(original.value, setting.value);
+        if (!sameValue(original.value, next)) {
+          const updated = this.writeValue(config.format, content, setting.key, next);
+          if (updated === null) failed.push(setting.key);
+          else content = updated;
         }
       }
 
-      // Add/update user comments (recalculate line index after value update)
-      if (setting.userComments && setting.userComments.length > 0) {
-        const lines = content.split("\n");
-        let settingLineIndex = -1;
-
-        // Find the line with this setting
-        for (let i = 0; i < lines.length; i++) {
-          const line = lines[i].trim();
-          if (
-            line.startsWith(key + " =") ||
-            line.startsWith(key + "=") ||
-            line.startsWith(setting.key + " =") ||
-            line.startsWith(setting.key + "=")
-          ) {
-            settingLineIndex = i;
-            break;
-          }
+      // User notes: inline `@MCED:` lines where the format has comments, otherwise the sidecar store
+      if (inline) {
+        const had = (original?.userComments?.length ?? 0) > 0;
+        const has = (setting.userComments?.length ?? 0) > 0;
+        if (had || has) {
+          const updated = writeUserComments(content, config.format as InlineFormat, setting.key, setting.userComments ?? []);
+          if (updated !== null) content = updated;
+          else if (has) failed.push(`${setting.key} (note)`);
         }
-
-        if (settingLineIndex !== -1) {
-          // Remove old MCED comments for this setting
-          let insertIndex = settingLineIndex;
-          while (insertIndex > 0 && lines[insertIndex - 1].trim().startsWith("#@MCED:")) {
-            lines.splice(insertIndex - 1, 1);
-            insertIndex--;
-            settingLineIndex--;
-          }
-
-          // Add new MCED comments
-          const commentLines = setting.userComments.map(
-            (comment) => `#@MCED: ${comment.timestamp} | ${comment.text.replace(/\n/g, " ")}`
-          );
-
-          lines.splice(insertIndex, 0, ...commentLines);
-          content = lines.join("\n");
-        }
+      } else if (setting.userComments) {
+        sidecar[setting.key] = setting.userComments;
       }
     }
+    if (!inline) writeSidecarNotes(config.path, sidecar);
 
-    return content;
+    return { content, failed };
   }
 
   /**
@@ -776,234 +798,6 @@ export class ConfigService {
    */
   private escapeRegex(str: string): string {
     return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  }
-
-  /**
-   * Parse .properties file (Java properties format)
-   */
-  private parseProperties(content: string): ConfigSetting[] {
-    const settings: ConfigSetting[] = [];
-    const lines = content.split("\n");
-    let currentComments: string[] = [];
-    let currentSection = "";
-
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i].trim();
-
-      // Section marker (e.g., ##[zoom] or ##[gui])
-      if (line.startsWith("##[") && line.endsWith("]")) {
-        currentSection = line.substring(3, line.length - 1);
-        currentComments = [];
-        continue;
-      }
-
-      // Comment line
-      if (line.startsWith("#") || line.startsWith("!")) {
-        const comment = line.substring(1).trim();
-        // Don't add empty comments
-        if (comment) {
-          currentComments.push(comment);
-        }
-        continue;
-      }
-
-      // Property line
-      if (line.includes("=") || line.includes(":")) {
-        const separator = line.includes("=") ? "=" : ":";
-        const parts = line.split(separator);
-
-        if (parts.length >= 2) {
-          let keyPart = parts[0].trim();
-          let valuePart = parts.slice(1).join(separator).trim();
-
-          // Handle type prefixes (e.g., B:, F:, I:, S:, D:)
-          // B = Boolean, F = Float, I = Integer, S = String, D = Double
-          let explicitType: ConfigSetting["type"] | null = null;
-          const typeMatch = keyPart.match(/^([BIFSD]):(.*)/);
-          if (typeMatch) {
-            const typePrefix = typeMatch[1];
-            keyPart = typeMatch[2];
-
-            // Map type prefix to our type system
-            switch (typePrefix) {
-              case "B":
-                explicitType = "boolean";
-                break;
-              case "I":
-                explicitType = "integer";
-                break;
-              case "F":
-              case "D":
-                explicitType = "float";
-                break;
-              case "S":
-                explicitType = "string";
-                break;
-            }
-          }
-
-          // Remove quotes and semicolons from value
-          valuePart = valuePart.replace(/[;'"]/g, "").trim();
-
-          const comment = currentComments.join(" ");
-          const parsedValue = this.parseValue(valuePart);
-
-          // Create setting with explicit type if available
-          const setting = this.createSetting(keyPart, parsedValue, comment, currentSection);
-
-          // Override type if we detected it from prefix
-          if (explicitType) {
-            setting.type = explicitType;
-          }
-
-          settings.push(setting);
-        }
-
-        currentComments = [];
-      } else if (line !== "") {
-        // Reset comments on non-empty non-property lines
-        currentComments = [];
-      }
-    }
-
-    return settings;
-  }
-
-  /**
-   * Parse .cfg file (Forge config format - similar to properties)
-   */
-  private parseCfg(content: string): ConfigSetting[] {
-    const settings: ConfigSetting[] = [];
-    const lines = content.split("\n");
-    let currentSection = "";
-    let currentComments: string[] = [];
-
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i].trim();
-
-      // Section header
-      if (line.match(/^[A-Z_]+\s*{/)) {
-        currentSection = line.replace(/\s*{.*/, "").trim();
-        currentComments = [];
-        continue;
-      }
-
-      // End of section
-      if (line === "}") {
-        currentSection = "";
-        currentComments = [];
-        continue;
-      }
-
-      // Comment line
-      if (line.startsWith("#")) {
-        const comment = line.substring(1).trim();
-        currentComments.push(comment);
-        continue;
-      }
-
-      // Property line
-      if (line.includes("=")) {
-        const parts = line.split("=");
-
-        if (parts.length >= 2) {
-          const keyPart = parts[0].trim();
-          const valuePart = parts.slice(1).join("=").trim();
-
-          // Extract type and key (format: "I:settingName=value" or just "settingName=value")
-          let key = keyPart;
-          let value = valuePart;
-
-          const typeMatch = keyPart.match(/^([IBSFD]):(.*)/);
-          if (typeMatch) {
-            key = typeMatch[2];
-          }
-
-          const comment = currentComments.join(" ");
-          settings.push(
-            this.createSetting(
-              currentSection ? `${currentSection}.${key}` : key,
-              this.parseValue(value),
-              comment,
-              currentSection
-            )
-          );
-        }
-
-        currentComments = [];
-      } else if (line !== "") {
-        // Reset comments on non-empty non-property lines
-        currentComments = [];
-      }
-    }
-
-    return settings;
-  }
-
-  /**
-   * Parse YAML file (basic implementation)
-   */
-  private parseYaml(content: string): ConfigSetting[] {
-    const settings: ConfigSetting[] = [];
-    const lines = content.split("\n");
-    let currentComments: string[] = [];
-    let currentPath: string[] = [];
-    let indentStack: number[] = [0];
-
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-      const trimmed = line.trim();
-
-      // Comment line
-      if (trimmed.startsWith("#")) {
-        const comment = trimmed.substring(1).trim();
-        currentComments.push(comment);
-        continue;
-      }
-
-      if (trimmed === "") {
-        continue;
-      }
-
-      // Calculate indentation
-      const indent = line.search(/\S/);
-      if (indent === -1) continue;
-
-      // Adjust path based on indentation
-      while (
-        indentStack.length > 0 &&
-        indent <= indentStack[indentStack.length - 1] &&
-        currentPath.length > 0
-      ) {
-        indentStack.pop();
-        currentPath.pop();
-      }
-
-      // Key-value pair
-      if (trimmed.includes(":")) {
-        const colonIndex = trimmed.indexOf(":");
-        const key = trimmed.substring(0, colonIndex).trim();
-        const valueStr = trimmed.substring(colonIndex + 1).trim();
-
-        if (valueStr === "" || valueStr === "|" || valueStr === ">") {
-          // This is a section/object
-          currentPath.push(key);
-          indentStack.push(indent);
-        } else {
-          // This is a value
-          const fullKey = currentPath.length > 0 ? `${currentPath.join(".")}.${key}` : key;
-
-          const comment = currentComments.join(" ");
-          settings.push(
-            this.createSetting(fullKey, this.parseValue(valueStr), comment, currentPath.join("."))
-          );
-        }
-
-        currentComments = [];
-      }
-    }
-
-    return settings;
   }
 
   /**
@@ -1055,7 +849,7 @@ export class ConfigService {
       // Filter for config files
       const configFiles = serverResult.files.filter(
         (file: string) =>
-          file.endsWith(".toml") || file.endsWith(".json") || file.endsWith(".json5")
+          formatForFile(file) !== undefined
       );
 
       let movedCount = 0;

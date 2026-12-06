@@ -2,7 +2,7 @@ export interface ConfigFile {
   name: string;
   path: string;
   filename: string;
-  format: "toml" | "json" | "json5" | "yaml" | "cfg" | "properties";
+  format: "toml" | "json" | "json5" | "yaml" | "cfg" | "properties" | "snbt" | "raw";
   content: string;
   rawContent?: string;
   settings: ConfigSetting[];
@@ -18,6 +18,8 @@ export interface ConfigSetting {
   defaultValue?: ConfigValue;
   type: "string" | "integer" | "float" | "number" | "boolean" | "array" | "enum" | "list" | "range";
   description?: string;
+  /** Human-readable name from the mod's language file */
+  label?: string;
   comment?: string;
   section?: string;
   category?: string;

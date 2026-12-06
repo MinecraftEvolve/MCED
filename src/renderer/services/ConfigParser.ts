@@ -22,8 +22,15 @@ export class ConfigParser {
           return this.tomlParser.parse(content);
 
         case ".json":
+          try {
+            return this.jsonParser.parse(content);
+          } catch {
+            return this.jsonParser.parse(content, true); // JSON with comments / trailing commas
+          }
+
         case ".json5":
-          return this.jsonParser.parse(content);
+        case ".jsonc":
+          return this.jsonParser.parse(content, true);
 
         case ".yaml":
         case ".yml":
@@ -53,8 +60,11 @@ export class ConfigParser {
           return this.tomlParser.stringify(this.sectionsToContent(sections));
 
         case ".json":
-        case ".json5":
           return this.jsonParser.stringify(sections);
+
+        case ".json5":
+        case ".jsonc":
+          return this.jsonParser.stringify(sections, true);
 
         case ".yaml":
         case ".yml":
@@ -71,7 +81,8 @@ export class ConfigParser {
           return this.tomlParser.stringify(this.sectionsToContent(sections));
       }
     } catch (error) {
-      return "";
+      // Never return "" here: callers would write an empty file over the user's config.
+      throw error;
     }
   }
 
