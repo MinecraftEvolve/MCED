@@ -1,3 +1,4 @@
+import { CONFIG_EXTENSIONS, formatForFile } from "../../shared/configFormats";
 import { ConfigFile, ConfigSetting, UserComment } from "../types/config.types";
 import { TomlParser } from "./parsers/TomlParser";
 import JSON5 from "json5";
@@ -21,7 +22,7 @@ export class ConfigService {
 
       // Load from main config folder (recursively)
       const mainResult = await window.api.readdirRecursive(`${instancePath}/config`, {
-        extensions: [".toml", ".json", ".json5", ".yml", ".yaml", ".cfg", ".properties", ".txt", ".conf"],
+        extensions: [...CONFIG_EXTENSIONS, ".txt"],
       });
 
       if (mainResult.success && mainResult.files) {
@@ -51,7 +52,7 @@ export class ConfigService {
       // Load from defaultconfigs folder FIRST (highest priority) - recursively
       if (defaultConfigsFolder) {
         const defaultResult = await window.api.readdirRecursive(defaultConfigsFolder, {
-          extensions: [".toml", ".json", ".json5", ".yml", ".yaml", ".cfg", ".properties", ".conf"],
+          extensions: CONFIG_EXTENSIONS,
         });
 
         if (defaultResult.success && defaultResult.files) {
@@ -88,7 +89,7 @@ export class ConfigService {
       // Only load if NOT already loaded from defaultconfigs or main config
       if (serverConfigFolder) {
         const serverResult = await window.api.readdirRecursive(serverConfigFolder, {
-          extensions: [".toml", ".json", ".json5", ".yml", ".yaml", ".cfg", ".properties", ".conf"],
+          extensions: CONFIG_EXTENSIONS,
         });
 
         if (serverResult.success && serverResult.files) {
@@ -254,16 +255,7 @@ export class ConfigService {
    * Detect config file format
    */
   private detectFormat(fileName: string): ConfigFile["format"] {
-    const lower = fileName.toLowerCase();
-    if (lower.endsWith(".toml")) return "toml";
-    if (lower.endsWith(".json5")) return "json5";
-    if (lower.endsWith(".json")) return "json";
-    if (lower.endsWith(".yml") || lower.endsWith(".yaml")) return "yaml";
-    if (lower.endsWith(".cfg")) return "cfg";
-    if (lower.endsWith(".properties")) return "properties";
-    if (lower.endsWith(".txt")) return "properties"; // Treat .txt files as properties format
-    if (lower.endsWith(".conf")) return "cfg"; // Treat .conf files as cfg format (HOCON)
-    return "toml";
+    return formatForFile(fileName) ?? "toml";
   }
 
   /**
@@ -463,7 +455,13 @@ export class ConfigService {
       // Try to extract comments from plain JSON (though standard JSON doesn't support them)
       const commentMap = this.extractJsonComments(content);
 
-      const obj = JSON.parse(content);
+      let obj: any;
+      try {
+        obj = JSON.parse(content);
+      } catch {
+        // Many mod configs are "JSON with comments" or have trailing commas - JSON5 handles both.
+        obj = JSON5.parse(content);
+      }
       this.extractSettings(obj, settings, "", commentMap);
     } catch (error) {
       // Silently fail
@@ -1055,7 +1053,7 @@ export class ConfigService {
       // Filter for config files
       const configFiles = serverResult.files.filter(
         (file: string) =>
-          file.endsWith(".toml") || file.endsWith(".json") || file.endsWith(".json5")
+          formatForFile(file) !== undefined
       );
 
       let movedCount = 0;

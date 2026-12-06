@@ -21,6 +21,10 @@ public class InfoHandler implements HttpHandler {
     @Override
     public void handle(HttpExchange exchange) throws IOException {
         if (!auth.authenticate(exchange)) {
+            if (auth.isLockedOut(exchange)) {
+                send(exchange, 429, "{\"error\":\"Too many failed attempts\"}");
+                return;
+            }
             send(exchange, 401, "{\"error\":\"Unauthorized\"}");
             return;
         }

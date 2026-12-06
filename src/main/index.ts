@@ -2,8 +2,11 @@ import { app, BrowserWindow, ipcMain, dialog, shell, safeStorage } from "electro
 import path from "path";
 import { promises as fs } from "fs";
 import { createHash } from "crypto";
-import { exec } from "child_process";
-import { promisify } from "util";
+import { execFile } from "child_process";
+import {
+  registerRoot, assertPathAllowed, assertWritablePath, isSafeExternalUrl, parseEditorCommand,
+  allowExactFile, ALLOWED_APP_PATHS,
+} from "./security";
 import { JarScanner } from "./jar-scanner";
 import { InstanceDetector } from "./instance-detector";
 import { discordRPC } from "./DiscordRPC";
@@ -19,7 +22,13 @@ import { RemoteConnection } from "../shared/types/remote.types";
 import { MCEDMcpServer } from "./mcp-server";
 import "../shared/config"; // Import to silence console.logs in production
 
-const execAsync = promisify(exec);
+const execFileAsync = (file: string, args: string[]) =>
+  new Promise<void>((resolve, reject) =>
+    execFile(file, args, { windowsHide: true, timeout: 15000 }, (err) => (err ? reject(err) : resolve()))
+  );
+
+// The only file outside an opened instance the renderer may write: the generated changelog page.
+allowExactFile(path.join(app.getPath("temp"), "mced-changelog.html"));
 
 let mainWindow: BrowserWindow | null = null;
 
@@ -37,9 +46,25 @@ const createWindow = () => {
       preload: path.join(__dirname, "preload.js"),
       nodeIntegration: false,
       contextIsolation: true,
+      sandbox: true,
+      webSecurity: true,
+      allowRunningInsecureContent: false,
     },
     backgroundColor: "#1a1a1a",
     show: false,
+  });
+
+  // Never let the renderer open new windows or navigate away from the app.
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (isSafeExternalUrl(url)) shell.openExternal(url);
+    return { action: "deny" };
+  });
+  mainWindow.webContents.on("will-navigate", (event, url) => {
+    const allowed = isDev ? url.startsWith("http://localhost:5173") : url.startsWith("file://");
+    if (!allowed) {
+      event.preventDefault();
+      if (isSafeExternalUrl(url)) shell.openExternal(url);
+    }
   });
 
   // Remove the menu bar completely
@@ -72,6 +97,8 @@ ipcMain.handle("open-directory", async () => {
     return null;
   }
 
+  registerRoot(result.filePaths[0]);
+  registerRoot(result.filePaths[0]);
   return result.filePaths[0];
 });
 
@@ -79,6 +106,7 @@ ipcMain.handle("detect-instance", async (_event, instancePath) => {
   try {
     const detector = new InstanceDetector();
     const instance = await detector.detectInstance(instancePath);
+    registerRoot(instancePath);
 
     // Return minimal serializable object
     return {
@@ -125,6 +153,7 @@ ipcMain.handle("detect-instance", async (_event, instancePath) => {
 
 ipcMain.handle("scan-mods", async (_event, instancePath) => {
   try {
+    assertPathAllowed(instancePath);
     const scanner = new JarScanner();
     const modsPath = path.join(instancePath, "mods");
     const mods = await scanner.scanModsFolder(modsPath);
@@ -360,6 +389,7 @@ ipcMain.handle("instance:migrateAllServerConfigs", async (_event, instancePath: 
 
 ipcMain.handle("read-config", async (_event, configPath: string) => {
   try {
+    assertPathAllowed(configPath);
     const content = await fs.readFile(configPath, "utf-8");
     return { success: true, content };
   } catch (error) {
@@ -369,6 +399,7 @@ ipcMain.handle("read-config", async (_event, configPath: string) => {
 
 ipcMain.handle("write-config", async (_event, configPath: string, content: string) => {
   try {
+    assertWritablePath(configPath);
     await fs.writeFile(configPath, content, "utf-8");
     return { success: true };
   } catch (error) {
@@ -414,11 +445,13 @@ ipcMain.handle("dialog:openDirectory", async () => {
     return null;
   }
 
+  registerRoot(result.filePaths[0]);
   return result.filePaths[0];
 });
 
 ipcMain.handle("fs:readFile", async (_event, filePath: string) => {
   try {
+    assertPathAllowed(filePath);
     const content = await fs.readFile(filePath, "utf-8");
     return { success: true, content };
   } catch (error) {
@@ -428,6 +461,7 @@ ipcMain.handle("fs:readFile", async (_event, filePath: string) => {
 
 ipcMain.handle("fs:writeFile", async (_event, filePath: string, content: string) => {
   try {
+    assertWritablePath(filePath);
     await fs.writeFile(filePath, content, "utf-8");
     return { success: true };
   } catch (error) {
@@ -437,6 +471,7 @@ ipcMain.handle("fs:writeFile", async (_event, filePath: string, content: string)
 
 ipcMain.handle("fs:readdir", async (_event, dirPath: string) => {
   try {
+    assertPathAllowed(dirPath);
     const files = await fs.readdir(dirPath);
     return { success: true, files };
   } catch (error) {
@@ -448,6 +483,7 @@ ipcMain.handle("fs:readdir", async (_event, dirPath: string) => {
 ipcMain.handle(
   "fs:readdirRecursive",
   async (_event, dirPath: string, options?: { extensions?: string[]; maxDepth?: number }) => {
+    assertPathAllowed(dirPath);
     const extensions = options?.extensions || [
       ".toml",
       ".json",
@@ -456,6 +492,9 @@ ipcMain.handle(
       ".yaml",
       ".cfg",
       ".properties",
+      ".conf",
+      ".ini",
+      ".snbt",
     ];
     const maxDepth = options?.maxDepth || 5;
 
@@ -508,6 +547,7 @@ ipcMain.handle(
 
 ipcMain.handle("fs:stat", async (_event, filePath: string) => {
   try {
+    assertPathAllowed(filePath);
     const stats = await fs.stat(filePath);
     return {
       success: true,
@@ -525,6 +565,7 @@ ipcMain.handle("fs:stat", async (_event, filePath: string) => {
 
 ipcMain.handle("fs:deleteFile", async (_event, filePath: string) => {
   try {
+    assertWritablePath(filePath);
     await fs.unlink(filePath);
     return { success: true };
   } catch (error) {
@@ -544,6 +585,7 @@ ipcMain.handle("fs:joinPath", async (_event, ...paths: string[]) => {
 
 ipcMain.handle("fs:fileExists", async (_event, filePath: string) => {
   try {
+    assertPathAllowed(filePath);
     await fs.access(filePath);
     return true;
   } catch {
@@ -553,6 +595,7 @@ ipcMain.handle("fs:fileExists", async (_event, filePath: string) => {
 
 ipcMain.handle("fs:listDirectory", async (_event, dirPath: string) => {
   try {
+    assertPathAllowed(dirPath);
     const entries = await fs.readdir(dirPath, { withFileTypes: true });
     return entries
       .filter((entry) => entry.isFile() || entry.isDirectory())
@@ -568,6 +611,7 @@ ipcMain.handle("instance:detect", async (_event, instancePath: string) => {
   try {
     const detector = new InstanceDetector();
     const instance = await detector.detectInstance(instancePath);
+    registerRoot(instancePath);
 
     // Detect launcher type
     const jarService = JarLoaderService.getInstance();
@@ -614,6 +658,7 @@ ipcMain.handle("instance:detect", async (_event, instancePath: string) => {
 
 ipcMain.handle("mods:scan", async (_event, modsFolder: string) => {
   try {
+    assertPathAllowed(modsFolder);
     const scanner = new JarScanner();
     const mods = await scanner.scanModsFolder(modsFolder);
 
@@ -669,6 +714,7 @@ ipcMain.handle("mods:scan", async (_event, modsFolder: string) => {
 
 ipcMain.handle("jar:extractIcon", async (_event, jarPath: string, iconPath: string) => {
   try {
+    assertPathAllowed(jarPath);
     const scanner = new JarScanner();
     const iconData = await scanner.extractIcon(jarPath, iconPath);
     return { success: true, iconData };
@@ -679,6 +725,7 @@ ipcMain.handle("jar:extractIcon", async (_event, jarPath: string, iconPath: stri
 
 ipcMain.handle("app:getPath", async (_event, name: string) => {
   try {
+    if (!ALLOWED_APP_PATHS.has(name)) throw new Error(`Path "${name}" is not available`);
     const appPath = app.getPath(name as any);
     return { success: true, path: appPath };
   } catch (error) {
@@ -811,6 +858,7 @@ async function readBackupsFromDir(backupDir: string): Promise<object[]> {
 // Backup management
 ipcMain.handle("backup:list", async (_event, instancePath: string) => {
   try {
+    assertPathAllowed(instancePath);
     const [newBackups, legacyBackups] = await Promise.all([
       readBackupsFromDir(getInstanceBackupDir(instancePath)),
       readBackupsFromDir(getLegacyBackupDir(instancePath)),
@@ -824,6 +872,7 @@ ipcMain.handle("backup:list", async (_event, instancePath: string) => {
 
 ipcMain.handle("backup:create", async (_event, instancePath: string, name?: string) => {
   try {
+    assertPathAllowed(instancePath);
     const AdmZip = require("adm-zip");
     const zip = new AdmZip();
 
@@ -868,6 +917,7 @@ ipcMain.handle("clear-api-cache", async () => {
 
 ipcMain.handle("backup:restore", async (_event, instancePath: string, backupId: string) => {
   try {
+    assertPathAllowed(instancePath);
     const AdmZip = require("adm-zip");
     const configDir = path.join(instancePath, "config");
 
@@ -917,6 +967,7 @@ ipcMain.handle("load-config-profile", async (_event, profileId: string) => {
 
 ipcMain.handle("backup:delete", async (_event, instancePath: string, backupId: string) => {
   try {
+    assertPathAllowed(instancePath);
     // Try new location first, fall back to legacy
     const newDir = getInstanceBackupDir(instancePath);
     const legacyDir = getLegacyBackupDir(instancePath);
@@ -936,6 +987,7 @@ ipcMain.handle("backup:delete", async (_event, instancePath: string, backupId: s
 
 ipcMain.handle("backup:rename", async (_event, instancePath: string, backupId: string, newName: string) => {
   try {
+    assertPathAllowed(instancePath);
     // Try new location first, fall back to legacy
     const newDir = getInstanceBackupDir(instancePath);
     const legacyDir = getLegacyBackupDir(instancePath);
@@ -965,27 +1017,27 @@ ipcMain.handle("backup:rename", async (_event, instancePath: string, backupId: s
 // Open file in external editor
 ipcMain.handle("open-in-editor", async (_event, filePath: string, editorCommand?: string) => {
   try {
-    if (editorCommand) {
-      // Use custom editor command
-      await execAsync(`${editorCommand} "${filePath}"`);
+    assertPathAllowed(filePath);
+    // No shell: the command is split into argv and run directly, so a crafted
+    // path or editor string cannot chain extra commands.
+    if (editorCommand && editorCommand.trim()) {
+      const [bin, ...args] = parseEditorCommand(editorCommand.trim());
+      await execFileAsync(bin, [...args, filePath]);
     } else {
-      // Try to open with default editor or VS Code
       const editors = ["code", "code-insiders", "cursor", "subl", "atom", "notepad++"];
       let opened = false;
-
       for (const editor of editors) {
         try {
-          await execAsync(`${editor} "${filePath}"`);
+          await execFileAsync(editor, [filePath]);
           opened = true;
           break;
         } catch {
           continue;
         }
       }
-
       if (!opened) {
-        // Fallback to system default
-        await shell.openPath(filePath);
+        const err = await shell.openPath(filePath);
+        if (err) throw new Error(err);
       }
     }
     return { success: true };
@@ -1046,6 +1098,9 @@ ipcMain.handle("discord:clear-instance", async () => {
 // External Links
 ipcMain.handle("shell:openExternal", async (_event, url: string) => {
   try {
+    if (!isSafeExternalUrl(url, app.getPath("temp"))) {
+      throw new Error("Blocked: only http(s) links can be opened");
+    }
     await shell.openExternal(url);
     return { success: true };
   } catch (error) {
@@ -1168,6 +1223,7 @@ ipcMain.handle("kubejs:listScripts", async (_event, instancePath: string) => {
 
 ipcMain.handle("kubejs:readScript", async (_event, filePath: string) => {
   try {
+    assertPathAllowed(filePath);
     const kubeJSService = new KubeJSService(path.dirname(filePath));
     const content = await kubeJSService.readScriptFile(filePath);
     return { success: true, data: content };
@@ -1178,6 +1234,7 @@ ipcMain.handle("kubejs:readScript", async (_event, filePath: string) => {
 
 ipcMain.handle("kubejs:writeScript", async (_event, filePath: string, content: string) => {
   try {
+    assertWritablePath(filePath);
     const kubeJSService = new KubeJSService(path.dirname(filePath));
     await kubeJSService.writeScriptFile(filePath, content);
     return { success: true };
@@ -1201,6 +1258,7 @@ ipcMain.handle(
 
 ipcMain.handle("kubejs:deleteScript", async (_event, filePath: string) => {
   try {
+    assertWritablePath(filePath);
     const kubeJSService = new KubeJSService(path.dirname(filePath));
     await kubeJSService.deleteScriptFile(filePath);
     return { success: true };
@@ -2222,6 +2280,7 @@ ipcMain.handle("remote:deleteFile", async (_event, filePath: string) => {
 
 ipcMain.handle("remote:uploadFile", async (_event, localPath: string, remotePath: string) => {
   if (!activeRemoteService) throw new Error("Not connected");
+  assertPathAllowed(localPath);
   const content = await fs.readFile(localPath, "utf-8");
   return activeRemoteService.writeFile(remotePath, content);
 });

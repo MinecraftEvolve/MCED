@@ -5,6 +5,22 @@ All notable changes to MCED will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Security
+- IPC file access is scoped to the opened instance; writes limited to config-like file types
+- Fixed command injection in "open in editor" (no shell is used any more)
+- `openExternal` only allows http(s) links; sandboxed window, navigation and new-window blocking
+- Fixed XSS in the KubeJS code preview (HTML-escaped single-pass highlighter); strict production CSP
+- MCED-Remote: **now binds to loopback by default - add `bind_address=0.0.0.0` to `mced-remote.properties` for LAN/remote access**; also constant-time key check, constant-time key check, failed-auth lockout, 2 MB upload cap, symlink-safe paths, atomic writes
+- Warn when connecting to a public host over plain HTTP; MCP request bodies are size-capped
+- Updated `adm-zip` to 0.6.x and other dependencies via `npm audit fix`
+
+### Added
+- `.jsonc` and `.ini` config support; `.json` files with comments/trailing commas now parse
+- Shared list of config file types; unit tests (vitest) and a CI workflow
+
+
 ## [1.3.0] - 2026-10-22
 
 ### Added

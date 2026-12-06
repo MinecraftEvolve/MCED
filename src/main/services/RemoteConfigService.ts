@@ -40,7 +40,8 @@ async function fetchWithTimeout(
 function mapHttpError(status: number, body: string): Error {
   if (status === 401 || status === 403) return makeError("Authentication failed", "AUTH_FAILED");
   if (status === 404) return makeError("Not found", "NOT_FOUND");
-  if (status === 403) return makeError("Forbidden", "FORBIDDEN");
+  if (status === 429) return makeError("Too many failed attempts - the agent has temporarily locked this client out", "AUTH_FAILED");
+  if (status === 413) return makeError("File too large for the remote agent", "UNKNOWN");
   if (status >= 500) return makeError(`Server error: ${body}`, "INTERNAL_ERROR");
   return makeError(`HTTP ${status}: ${body}`, "UNKNOWN");
 }

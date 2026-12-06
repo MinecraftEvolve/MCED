@@ -11,9 +11,28 @@ public class PathSanitizer {
     );
 
     private final Path rootPath;
+    private final Path realRoot;
 
     public PathSanitizer(String root) {
         this.rootPath = Paths.get(root).toAbsolutePath().normalize();
+        Path real;
+        try {
+            real = this.rootPath.toRealPath();
+        } catch (IOException e) {
+            real = this.rootPath;
+        }
+        this.realRoot = real;
+    }
+
+    /** Resolve symlinks of the deepest existing ancestor so a link can't point outside the root. */
+    private Path realOfExistingPart(Path p) throws IOException {
+        Path existing = p;
+        while (existing != null && !Files.exists(existing, LinkOption.NOFOLLOW_LINKS)) {
+            existing = existing.getParent();
+        }
+        if (existing == null) return p;
+        Path real = existing.toRealPath();
+        return real.resolve(existing.relativize(p)).normalize();
     }
 
     public Path sanitize(String inputPath) throws IOException {
@@ -22,6 +41,10 @@ public class PathSanitizer {
         Path resolved = rootPath.resolve(inputPath).normalize();
         if (!resolved.startsWith(rootPath)) {
             throw new IOException("Path traversal detected: " + inputPath);
+        }
+
+        if (!realOfExistingPart(resolved).startsWith(realRoot)) {
+            throw new IOException("Path escapes root via symbolic link: " + inputPath);
         }
 
         // Validate extension on the path itself (not just when file exists)

@@ -53,7 +53,18 @@ public class FileManager {
     public void writeFile(String filePath, String content) throws IOException {
         Path path = sanitizer.sanitize(filePath);
         Files.createDirectories(path.getParent());
-        Files.writeString(path, content, StandardCharsets.UTF_8);
+        // Atomic write: a crash mid-write must never leave a truncated config behind.
+        Path tmp = Files.createTempFile(path.getParent(), ".mced-", ".tmp");
+        try {
+            Files.writeString(tmp, content, StandardCharsets.UTF_8);
+            try {
+                Files.move(tmp, path, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException e) {
+                Files.move(tmp, path, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } finally {
+            Files.deleteIfExists(tmp);
+        }
     }
 
     public void deleteFile(String filePath) throws IOException {

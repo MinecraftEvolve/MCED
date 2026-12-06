@@ -1,0 +1,19 @@
+# Security
+
+## Reporting
+Please report vulnerabilities privately via GitHub Security Advisories on this repository rather than a public issue.
+
+## Design notes
+- The renderer is treated as untrusted. Every file path sent over IPC must sit inside an instance folder the user opened
+  (native dialog or successful detection); writes/deletes are further limited to config-like extensions (`src/main/security.ts`).
+- External editors are launched without a shell; `shell.openExternal` only accepts `http(s)` links.
+- Production builds ship a strict Content-Security-Policy (no inline scripts); the window is sandboxed and cannot navigate or open new windows.
+- **MCED-Remote agent** binds to `127.0.0.1` by default over plain HTTP. If you set `bind_address=0.0.0.0`, restrict it with a
+  firewall/VPN or tunnel it (e.g. `ssh -L 25580:127.0.0.1:25580 server`). Failed API-key attempts are rate limited, uploads are capped at 2 MB,
+  and symlinks cannot escape the configured root. Treat `mced-remote.properties` (contains the API key) as a secret.
+- The MCP server listens on loopback only and requires a per-launch bearer token.
+
+## Known gaps
+- Electron is on an older major (28); upgrading needs a full manual regression pass.
+- Auto-update signature verification (`verifyUpdateCodeSignature`) is off until release builds are code-signed.
+- `dompurify` (via `monaco-editor`) has an open advisory with no non-breaking fix.
