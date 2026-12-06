@@ -1,3 +1,4 @@
+import { CONFIG_EXTENSIONS_NO_DOT } from "../../shared/configFormats";
 import { useState, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { FileDiff, X, Loader2, ArrowLeftRight, Upload, Download } from "lucide-react";
@@ -45,7 +46,7 @@ function computeDiff(a: string, b: string): DiffLine[] {
 
 interface Props { onClose: () => void; }
 
-const CONFIG_EXTS = ["toml", "json", "yaml", "yml", "properties", "cfg", "conf", "ini"];
+const CONFIG_EXTS = CONFIG_EXTENSIONS_NO_DOT;
 
 export function LocalRemoteDiff({ onClose }: Props) {
   const { currentInstance } = useAppStore();

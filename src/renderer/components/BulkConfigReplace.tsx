@@ -1,3 +1,4 @@
+import { CONFIG_EXTENSIONS_NO_DOT } from "../../shared/configFormats";
 import { useState, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Replace, X, Search, Check, AlertTriangle, Loader2 } from "lucide-react";
@@ -12,7 +13,7 @@ interface Match {
 
 interface Props { onClose: () => void; }
 
-const CONFIG_EXTS = ["toml", "json", "yaml", "yml", "properties", "cfg", "conf", "ini"];
+const CONFIG_EXTS = CONFIG_EXTENSIONS_NO_DOT;
 
 export function BulkConfigReplace({ onClose }: Props) {
   const { currentInstance } = useAppStore();

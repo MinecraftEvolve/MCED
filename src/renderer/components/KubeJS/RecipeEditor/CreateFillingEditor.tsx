@@ -1,10 +1,10 @@
-import React, { useState } from "react";
-import { Plus, ArrowRight } from "lucide-react";
+import React,{ useState } from "react";
+import { Plus,ArrowRight } from "lucide-react";
 import { ItemSlot } from "./ItemSlot";
 import { FluidSlot } from "./FluidSlot";
 import { ItemPicker } from "../ItemPicker/ItemPicker";
 import { FluidSelector } from "../ItemPicker/FluidSelector";
-import { notifySuccess, notifyError, notifyWarning, notifyInfo } from "../../../utils/notify";
+import { notifyWarning } from "../../../utils/notify";
 
 interface Item {
   id: string;

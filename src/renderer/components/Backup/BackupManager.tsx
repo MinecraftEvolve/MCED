@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from "react";
+import { useState,useEffect } from "react";
 import { useAppStore } from "@/store";
-import { FolderArchive, Download, Trash2, Clock, Edit2, AlertTriangle } from "lucide-react";
+import { FolderArchive,Download,Trash2,Clock,Edit2 } from "lucide-react";
 import { Toast } from "../ConfirmDialog";
 import "./BackupManager.css";
 

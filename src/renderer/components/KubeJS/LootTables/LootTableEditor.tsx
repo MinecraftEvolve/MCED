@@ -1,7 +1,7 @@
-import React, { useState } from "react";
-import { Package, Target, Trash2, Plus } from "lucide-react";
+import React,{ useState } from "react";
+import { Trash2,Plus } from "lucide-react";
 import { UnifiedSelector } from "../RecipeEditor/UnifiedSelector";
-import { notifySuccess, notifyError, notifyWarning, notifyInfo } from "../../../utils/notify";
+import { notifyError,notifyInfo } from "../../../utils/notify";
 
 interface LootPool {
   id: string;

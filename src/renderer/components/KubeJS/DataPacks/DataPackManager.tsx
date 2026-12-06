@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Plus, Tag, Globe, Layers } from "lucide-react";
+import React,{ useState } from "react";
+import { Tag,Globe,Layers } from "lucide-react";
 import { TagEditor } from "./TagEditor";
 import { WorldGenEditor } from "./WorldGenEditor";
 import { DimensionEditor } from "./DimensionEditor";

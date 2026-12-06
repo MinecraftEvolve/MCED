@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useCallback, useRef, useEffect } from "react";
+import React,{ useMemo,useState,useCallback,useRef } from "react";
 
 interface VirtualListProps<T> {
   items: T[];

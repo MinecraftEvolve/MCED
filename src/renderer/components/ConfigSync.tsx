@@ -1,3 +1,4 @@
+import { CONFIG_EXTENSIONS_NO_DOT } from "../../shared/configFormats";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowLeftRight, X, Upload, Download, Loader2, Check, AlertTriangle, RefreshCw } from "lucide-react";
@@ -15,7 +16,7 @@ interface SyncEntry {
 
 interface Props { onClose: () => void; }
 
-const CONFIG_EXTS = ["toml", "json", "yaml", "yml", "properties", "cfg", "conf", "ini"];
+const CONFIG_EXTS = CONFIG_EXTENSIONS_NO_DOT;
 
 export function ConfigSync({ onClose }: Props) {
   const { currentInstance } = useAppStore();
@@ -45,7 +46,7 @@ export function ConfigSync({ onClose }: Props) {
     }
 
     // Scan remote
-    let remoteFiles = new Map<string, string>();
+    const remoteFiles = new Map<string, string>();
     try {
       const remoteList = await window.api.remoteListFiles("config", true);
       for (const rf of remoteList) {

@@ -62,7 +62,7 @@ export const LauncherIcon: React.FC<LauncherIconProps> = ({ launcher, size = 24,
             viewBox="0 0 12.7 12.7"
             xmlns="http://www.w3.org/2000/svg"
           >
-            <g stroke-width=".26458">
+            <g strokeWidth=".26458">
               <g>
                 <path
                   d="m6.35 0.52917-2.5208 4.3656 2.5208 1.4552 2.5203-1.4552 0.10955-3.0996c-1.1511-0.66459-2.3388-1.2661-2.6298-1.2661z"

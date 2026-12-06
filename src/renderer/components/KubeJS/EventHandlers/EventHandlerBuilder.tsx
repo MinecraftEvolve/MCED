@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { notifySuccess, notifyError, notifyInfo } from "../../../utils/notify";
+import React,{ useState } from "react";
+import { notifyError,notifyInfo } from "../../../utils/notify";
 import { UnifiedSelector } from "../RecipeEditor/UnifiedSelector";
 
 interface EventHandlerBuilderProps {

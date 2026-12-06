@@ -1,3 +1,4 @@
+import { CONFIG_EXTENSIONS_NO_DOT } from "../../shared/configFormats";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { CheckCircle2, X, AlertCircle, Loader2, ShieldCheck, RefreshCw } from "lucide-react";
@@ -15,7 +16,7 @@ interface FileResult {
 
 interface Props { onClose: () => void; }
 
-const CONFIG_EXTS = ["toml", "json", "yaml", "yml", "properties", "cfg", "conf", "ini"];
+const CONFIG_EXTS = CONFIG_EXTENSIONS_NO_DOT;
 
 function validateContent(ext: string, content: string): { ok: boolean; error?: string; line?: number } {
   try {

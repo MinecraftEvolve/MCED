@@ -1,26 +1,23 @@
-import React, { useState, useEffect } from "react";
-import { notifySuccess, notifyError } from "../utils/notify";
+import { useState,useEffect } from "react";
+import { notifySuccess,notifyError } from "../utils/notify";
 import { useAppStore } from "@/store";
 import { useSettingsStore } from "@/store/settingsStore";
 import { BackupModal } from "./Backup/BackupModal";
 import { Settings } from "./Settings";
 import { GameConsole } from "./GameConsole";
 import {
-  Settings as SettingsIcon,
-  Search as SearchIcon,
-  FolderOpen,
-  X,
-  BarChart3,
-  History,
-  ChevronDown,
-  Folder,
-  FolderX,
-  Play,
-  Square,
-  Loader2,
-  Info,
-  Terminal,
-  Server,
+Settings as SettingsIcon,
+Search as SearchIcon,BarChart3,
+History,
+ChevronDown,
+Folder,
+FolderX,
+Play,
+Square,
+Loader2,
+Info,
+Terminal,
+Server
 } from "lucide-react";
 import { useRemoteConnectionStore } from "@/store/remoteConnectionStore";
 import { CrashAnalyzer } from "./CrashAnalyzer";

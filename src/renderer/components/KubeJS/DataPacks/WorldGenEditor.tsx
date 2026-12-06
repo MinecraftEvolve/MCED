@@ -1,6 +1,6 @@
-import React, { useState } from "react";
-import { Save, Globe } from "lucide-react";
-import { notifySuccess, notifyError, notifyWarning, notifyInfo } from "../../../utils/notify";
+import React,{ useState } from "react";
+import { Save,Globe } from "lucide-react";
+import { notifyError,notifyInfo } from "../../../utils/notify";
 
 interface WorldGenEditorProps {
   instancePath: string;

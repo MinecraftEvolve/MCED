@@ -1,8 +1,8 @@
 import { create } from "zustand";
 import {
-  RemoteConnection,
-  RemoteConnectionStatus,
-  RemoteServerInfo,
+RemoteConnection,
+RemoteConnectionStatus,
+RemoteServerInfo,
 } from "../../shared/types/remote.types";
 
 interface RemoteConnectionState {

@@ -1,15 +1,13 @@
-import React, { useState } from "react";
+import React,{ useState } from "react";
 import {
-  FolderOpen,
-  FileCode,
-  Download,
-  Upload,
-  Archive,
-  AlertCircle,
-  HelpCircle,
-  Edit,
+FolderOpen,
+FileCode,
+Download,
+Upload,
+Archive,HelpCircle,
+Edit
 } from "lucide-react";
-import { notifyError, notifySuccess } from "../../utils/notify";
+import { notifyError,notifySuccess } from "../../utils/notify";
 import { CodeEditor } from "./ScriptEditor/CodeEditor";
 
 interface ScriptFile {

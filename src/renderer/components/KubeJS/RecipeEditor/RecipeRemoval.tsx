@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from "react";
-import { Search, Trash2, AlertTriangle, X, Plus, Minus } from "lucide-react";
-import { notifySuccess, notifyError, notifyWarning } from "../../../utils/notify";
+import React,{ useState,useEffect } from "react";
+import { Trash2,AlertTriangle,X,Plus,Minus } from "lucide-react";
+import { notifySuccess,notifyError,notifyWarning } from "../../../utils/notify";
 
 interface RecipeRemovalProps {
   instancePath: string;
