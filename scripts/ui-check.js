@@ -31,6 +31,7 @@ tags = ["a", "b"]
 #Range: 1 ~ 10
 level = 99
 `);
+fs.writeFileSync(path.join(dir, 'config', 'removedmod-common.toml'), 'old = 1\n');
 fs.mkdirSync(path.join(dir, '.mced'), { recursive: true });
 fs.writeFileSync(path.join(dir, '.mced', 'recommendations.json'), JSON.stringify({ version: 1, mods: { testmod: [{ file: 'testmod-common.toml', key: 'maxPower', value: 400, reason: 'pack balance' }] } }));
 fs.writeFileSync(path.join(dir, 'mmc-pack.json'), JSON.stringify({ formatVersion: 1, components: [{ uid: 'net.minecraft', version: '1.21.1' }, { uid: 'net.neoforged', version: '21.1.1' }] }));
@@ -116,6 +117,12 @@ makeInstance(INST);
   console.log('pins file:', fs.existsSync(INST + '/.mced/pins.json') && fs.readFileSync(INST + '/.mced/pins.json', 'utf8').replace(/\s+/g, ' '));
   await page.getByText('Tools').click(); await page.getByText('Pinned Settings').click(); await page.waitForTimeout(800);
   await page.screenshot({ path: OUT + '/15-pinned.png' });
+  await page.mouse.click(5, 450); await page.waitForTimeout(400);
+  await page.getByText('Tools').click(); await page.getByText('Leftover Configs').click(); await page.waitForTimeout(2500);
+  await page.screenshot({ path: OUT + '/16-leftover.png' });
+  await page.getByText('removedmod-common.toml').click();
+  await page.getByText('Archive selected').click(); await page.waitForTimeout(2500);
+  console.log('leftover archived:', fs.existsSync(INST + '/.mced/archive/removedmod-common.toml'), 'original gone:', !fs.existsSync(INST + '/config/removedmod-common.toml'));
   console.log(errors.filter(e => !/modrinth/.test(e)).join('\n') || 'no errors');
   await app.close();
 })().catch(e => { console.error('FAIL', e.message); process.exit(1); });

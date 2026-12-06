@@ -33,6 +33,8 @@ The purple stays, but muted: gradients, glows and hover-zoom effects are gone in
 - **Modpack update assistant**: snapshot before updating, see what changed upstream afterwards, re-apply your changes.
 - **Compare with mod default** side-by-side in the raw editor.
 - **Config profiles**: save and switch between named sets of settings ("low-end", "server"), stored with the instance.
+- **Leftover configs**: archive config files left behind by removed mods (copy kept in `.mced/archive/`).
+- The command palette opens all the pack tools.
 - **Pinned settings overview** across all mods.
 - **Pack changes**: all non-default settings in one list, copyable as a Markdown changelog.
 - **Auto-fix** for out-of-range values in Pack problems.

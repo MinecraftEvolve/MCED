@@ -18,7 +18,8 @@ interface Props {
 }
 
 export function CommandPalette({ onClose, onOpenSettings }: Props) {
-  const { mods, setSelectedMod, setViewMode } = useAppStore();
+  const { mods, setSelectedMod, setViewMode, currentInstance } = useAppStore();
+  const currentToolsAvailable = !!currentInstance;
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -62,6 +63,27 @@ export function CommandPalette({ onClose, onOpenSettings }: Props) {
         category: "action",
         action: () => { setViewMode("kubejs"); onClose(); },
       },
+      ...(currentToolsAvailable
+        ? [
+            ["updateAssistant", "Modpack Update Assistant", "Snapshot, compare and re-apply after an update"],
+            ["packValidator", "Pack Problems", "Scan every mod's config for bad values"],
+            ["packChanges", "Pack Changes", "Everything that differs from the defaults"],
+            ["profiles", "Config Profiles", "Save and apply named sets of settings"],
+            ["pinned", "Pinned Settings", "All starred settings"],
+            ["leftoverConfigs", "Leftover Configs", "Configs no installed mod claims"],
+            ["configPatch", "Config Patch", "Export or apply your changes as a file"],
+          ].map(([id, label, sublabel]) => ({
+            id: `tool:${id}`,
+            label,
+            sublabel,
+            icon: <Zap className="w-4 h-4 text-primary" />,
+            category: "action" as const,
+            action: () => {
+              window.dispatchEvent(new CustomEvent("mced:tool", { detail: id }));
+              onClose();
+            },
+          }))
+        : []),
       ...mods.map((mod) => ({
         id: `mod:${mod.modId}`,
         label: mod.name || mod.modId,
@@ -80,7 +102,7 @@ export function CommandPalette({ onClose, onOpenSettings }: Props) {
       })),
     ];
     return items;
-  }, [mods, setSelectedMod, setViewMode, onClose, onOpenSettings]);
+  }, [mods, setSelectedMod, setViewMode, onClose, onOpenSettings, currentToolsAvailable]);
 
   const allItems = buildItems();
 

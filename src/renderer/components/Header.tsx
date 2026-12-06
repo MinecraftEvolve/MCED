@@ -31,6 +31,7 @@ import { ConfigPatch } from "./ConfigPatch";
 import { PackValidator } from "./PackValidator";
 import { PackChanges } from "./PackChanges";
 import { Profiles } from "./Profiles";
+import { LeftoverConfigs } from "./LeftoverConfigs";
 import { PinnedOverview } from "./PinnedOverview";
 import { UpdateAssistant } from "./UpdateAssistant";
 import { JvmOptimizer } from "./JvmOptimizer";
@@ -82,6 +83,7 @@ export function Header({
   const [showPackValidator, setShowPackValidator] = useState(false);
   const [showPackChanges, setShowPackChanges] = useState(false);
   const [showProfiles, setShowProfiles] = useState(false);
+  const [showLeftover, setShowLeftover] = useState(false);
   const [showPinned, setShowPinned] = useState(false);
   const [showUpdateAssistant, setShowUpdateAssistant] = useState(false);
   const [showJvmOptimizer, setShowJvmOptimizer] = useState(false);
@@ -153,6 +155,44 @@ export function Header({
     if (!currentInstance) return;
     await window.api.killGame(currentInstance.path);
   };
+
+  const openTool = (id: string) => {
+
+        switch (id) {
+          case "configTemplates": setShowConfigTemplates(true); break;
+          case "bulkReplace": setShowBulkReplace(true); break;
+          case "configReset": setShowConfigReset(true); break;
+          case "configPatch": setShowConfigPatch(true); break;
+          case "leftoverConfigs": setShowLeftover(true); break;
+          case "profiles": setShowProfiles(true); break;
+          case "pinned": setShowPinned(true); break;
+          case "packChanges": setShowPackChanges(true); break;
+          case "packValidator": setShowPackValidator(true); break;
+          case "updateAssistant": setShowUpdateAssistant(true); break;
+          case "configValidator": setShowConfigValidator(true); break;
+          case "configSync": setShowConfigSync(true); break;
+          case "localRemoteDiff": setShowLocalRemoteDiff(true); break;
+          case "jvmOptimizer": setShowJvmOptimizer(true); break;
+          case "modNotes": setShowModNotes(true); break;
+          case "perfQuickApply": setShowPerfQuickApply(true); break;
+          case "crashAnalyzer": setShowCrashAnalyzer(true); break;
+          case "startupLog": setShowStartupLog(true); break;
+          case "instanceDiff": setShowInstanceDiff(true); break;
+          case "dependencyGraph": setShowDependencyGraph(true); break;
+          case "backups": setShowBackups(true); break;
+          case "modInstaller": setShowModInstaller(true); break;
+          case "changelogFeed": setShowChangelogFeed(true); break;
+          case "modUpdateChecker": setShowModUpdateChecker(true); break;
+          case "exportModpack": handleExportModpack(); break;
+        }
+  };
+
+  // other parts of the app (the command palette) can open a tool by id
+  useEffect(() => {
+    const h = (e: Event) => openTool((e as CustomEvent<string>).detail);
+    window.addEventListener("mced:tool", h);
+    return () => window.removeEventListener("mced:tool", h);
+  });
 
   const handleExportModpack = async () => {
     if (!currentInstance || isExporting) return;
@@ -408,34 +448,7 @@ export function Header({
           {/* Tools dropdown */}
           <ToolsMenu
             hasInstance={!!currentInstance}
-            onTool={(id) => {
-              switch (id) {
-                case "configTemplates": setShowConfigTemplates(true); break;
-                case "bulkReplace": setShowBulkReplace(true); break;
-                case "configReset": setShowConfigReset(true); break;
-                case "configPatch": setShowConfigPatch(true); break;
-                case "profiles": setShowProfiles(true); break;
-                case "pinned": setShowPinned(true); break;
-                case "packChanges": setShowPackChanges(true); break;
-                case "packValidator": setShowPackValidator(true); break;
-                case "updateAssistant": setShowUpdateAssistant(true); break;
-                case "configValidator": setShowConfigValidator(true); break;
-                case "configSync": setShowConfigSync(true); break;
-                case "localRemoteDiff": setShowLocalRemoteDiff(true); break;
-                case "jvmOptimizer": setShowJvmOptimizer(true); break;
-                case "modNotes": setShowModNotes(true); break;
-                case "perfQuickApply": setShowPerfQuickApply(true); break;
-                case "crashAnalyzer": setShowCrashAnalyzer(true); break;
-                case "startupLog": setShowStartupLog(true); break;
-                case "instanceDiff": setShowInstanceDiff(true); break;
-                case "dependencyGraph": setShowDependencyGraph(true); break;
-                case "backups": setShowBackups(true); break;
-                case "modInstaller": setShowModInstaller(true); break;
-                case "changelogFeed": setShowChangelogFeed(true); break;
-                case "modUpdateChecker": setShowModUpdateChecker(true); break;
-                case "exportModpack": handleExportModpack(); break;
-              }
-            }}
+            onTool={openTool}
           />
         </div>
       </div>
@@ -453,6 +466,7 @@ export function Header({
       {showBulkReplace && <BulkConfigReplace onClose={() => setShowBulkReplace(false)} />}
       {showConfigReset && <ConfigReset onClose={() => setShowConfigReset(false)} />}
       {showConfigPatch && <ConfigPatch onClose={() => setShowConfigPatch(false)} />}
+      {showLeftover && <LeftoverConfigs onClose={() => setShowLeftover(false)} />}
       {showProfiles && <Profiles onClose={() => setShowProfiles(false)} />}
       {showPinned && <PinnedOverview onClose={() => setShowPinned(false)} />}
       {showPackChanges && <PackChanges onClose={() => setShowPackChanges(false)} />}
