@@ -31,6 +31,7 @@ import { ConfigPatch } from "./ConfigPatch";
 import { PackValidator } from "./PackValidator";
 import { PackChanges } from "./PackChanges";
 import { Profiles } from "./Profiles";
+import { RecentChanges } from "./RecentChanges";
 import { RecommendationsManager } from "./RecommendationsManager";
 import { ProblemsBadge } from "./ProblemsBadge";
 import { LeftoverConfigs } from "./LeftoverConfigs";
@@ -85,6 +86,7 @@ export function Header({
   const [showPackValidator, setShowPackValidator] = useState(false);
   const [showPackChanges, setShowPackChanges] = useState(false);
   const [showProfiles, setShowProfiles] = useState(false);
+  const [showRecent, setShowRecent] = useState(false);
   const [showRecs, setShowRecs] = useState(false);
   const [showLeftover, setShowLeftover] = useState(false);
   const [showPinned, setShowPinned] = useState(false);
@@ -168,6 +170,7 @@ export function Header({
           case "configPatch": setShowConfigPatch(true); break;
           case "leftoverConfigs": setShowLeftover(true); break;
           case "recommendations": setShowRecs(true); break;
+    case "recentChanges": setShowRecent(true); break;
     case "profiles": setShowProfiles(true); break;
           case "pinned": setShowPinned(true); break;
           case "packChanges": setShowPackChanges(true); break;
@@ -473,6 +476,7 @@ export function Header({
       {showConfigPatch && <ConfigPatch onClose={() => setShowConfigPatch(false)} />}
       {showLeftover && <LeftoverConfigs onClose={() => setShowLeftover(false)} />}
       {showRecs && <RecommendationsManager onClose={() => setShowRecs(false)} />}
+      {showRecent && <RecentChanges onClose={() => setShowRecent(false)} />}
       {showProfiles && <Profiles onClose={() => setShowProfiles(false)} />}
       {showPinned && <PinnedOverview onClose={() => setShowPinned(false)} />}
       {showPackChanges && <PackChanges onClose={() => setShowPackChanges(false)} />}

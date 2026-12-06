@@ -4,7 +4,7 @@ import {
   Wand2, Replace, RotateCcw, ShieldCheck, ArrowLeftRight, FileDiff,
   Cpu, StickyNote, Zap, AlertTriangle, Activity, GitCompare, GitBranch, Database,
   PackagePlus, Rss, RefreshCw,
-  Download, GitPullRequestArrow, PackageCheck, ListChecks, Diff, Layers, Star, Archive, Lightbulb,
+  Download, GitPullRequestArrow, PackageCheck, ListChecks, Diff, Layers, Star, Archive, Lightbulb, Clock,
 } from "lucide-react";
 
 interface ToolItem {
@@ -24,6 +24,7 @@ const SECTIONS: { label: string; items: ToolItem[] }[] = [
       { id: "configPatch", label: "Config Patch (export / apply)", icon: GitPullRequestArrow, needsInstance: true, color: "text-primary" },
       { id: "updateAssistant", label: "Modpack Update Assistant", icon: PackageCheck, needsInstance: true, color: "text-primary" },
       { id: "recommendations", label: "Recommendations", icon: Lightbulb, needsInstance: true, color: "text-yellow-400" },
+      { id: "recentChanges", label: "Recently Changed Configs", icon: Clock, needsInstance: true, color: "text-blue-400" },
       { id: "leftoverConfigs", label: "Leftover Configs", icon: Archive, needsInstance: true, color: "text-orange-400" },
       { id: "profiles", label: "Config Profiles", icon: Layers, needsInstance: true, color: "text-primary" },
       { id: "pinned", label: "Pinned Settings", icon: Star, needsInstance: true, color: "text-yellow-400" },

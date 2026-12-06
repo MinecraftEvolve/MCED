@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 import { scanPack } from "@/services/packValidation";
+import { sameValue } from "@/services/formats/common";
 import { ModInfo } from "@shared/types/mod.types";
 import { useSettingsStore } from "@/store/settingsStore";
 import { useUpdateStore } from "@/store/updateStore";
@@ -19,6 +20,17 @@ export const ModListItem = React.memo(function ModListItem({
   const isCompact = settings.compactMode;
   const getUpdate = useUpdateStore((s) => s.getUpdate);
   const hasUpdate = !!getUpdate(mod.modId);
+  const counts = useMemo(() => {
+    let total = 0;
+    let changed = 0;
+    for (const cfg of (mod as unknown as { configFiles?: { settings: { value: unknown; defaultValue?: unknown }[] }[] }).configFiles ?? []) {
+      for (const st of cfg.settings) {
+        total++;
+        if (st.defaultValue !== undefined && !sameValue(st.value, st.defaultValue)) changed++;
+      }
+    }
+    return { total, changed };
+  }, [mod]);
   const problems = useMemo(
     () => scanPack([mod as unknown as Parameters<typeof scanPack>[0][number]]).filter((i) => i.severity === "error").length,
     [mod]
@@ -83,7 +95,11 @@ export const ModListItem = React.memo(function ModListItem({
               </span>
             )}
           </div>
-          {!isCompact && <p className="truncate text-xs text-muted-foreground">v{mod.version}</p>}
+          {!isCompact && <p className="truncate text-xs text-muted-foreground">
+              v{mod.version}
+              {counts.total > 0 && ` · ${counts.total} setting${counts.total === 1 ? "" : "s"}`}
+              {counts.changed > 0 && ` · ${counts.changed} changed`}
+            </p>}
         </div>
 
         {isSelected && (

@@ -1,5 +1,6 @@
 import { ConfigFile, ConfigSetting } from "@/types/config.types";
 import { sameValue } from "./formats/common";
+import { ConfigPatch } from "./configPatch";
 
 /**
  * Recommended settings: values a pack maker wants for this pack, stored in `<instance>/.mced/recommendations.json`
@@ -104,4 +105,29 @@ export function removeRecommendation(map: RecommendationMap, modId: string, file
   if (left.length) next[modId] = left;
   else delete next[modId];
   return next;
+}
+
+interface ModWithFiles {
+  modId: string;
+  configFiles?: ConfigFile[];
+}
+
+/**
+ * Turn the pack's recommendations into a config patch for the mods as they are now, so they can be applied pack-wide.
+ * A recommendation without a file is expanded to every file of the mod that has that key.
+ */
+export function recommendationsToPatch(map: RecommendationMap, mods: ModWithFiles[], now = new Date()): ConfigPatch {
+  const out: ConfigPatch["mods"] = {};
+  for (const [modId, recs] of Object.entries(map)) {
+    const mod = mods.find((m) => m.modId === modId);
+    for (const r of recs) {
+      const files = r.file ? [r.file] : (mod?.configFiles ?? []).filter((c) => c.settings.some((s) => s.key === r.key)).map((c) => c.name);
+      for (const f of files) {
+        out[modId] ??= {};
+        out[modId][f] ??= {};
+        out[modId][f][r.key] = r.value;
+      }
+    }
+  }
+  return { format: "mced-config-patch", version: 1, createdAt: now.toISOString(), mods: out };
 }

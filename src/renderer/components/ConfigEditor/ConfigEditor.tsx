@@ -994,6 +994,21 @@ export function ConfigEditor({
                 Use mod default
               </button>
             )}
+            {selectedConfig.name.toLowerCase().endsWith(".json") && baselineText === undefined && (
+              <button
+                onClick={() => {
+                  try {
+                    handleRawContentChange(JSON.stringify(JSON.parse(rawContent), null, 2) + "\n");
+                  } catch (e) {
+                    notifyWarning("Can't format", `Not valid JSON: ${e instanceof Error ? e.message : e}`);
+                  }
+                }}
+                className="rounded border border-border px-2.5 py-1 text-muted-foreground hover:text-foreground"
+                title="Re-indent this JSON file (not saved until you save)"
+              >
+                Format JSON
+              </button>
+            )}
             {baselineText !== undefined && (
               <span className="text-muted-foreground">
                 Left: {diffSource === "backup" ? ".bak backup" : "jar default"} · Right: your file (editable, Ctrl+S saves)

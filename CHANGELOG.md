@@ -26,6 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Unsaved-changes guard**: closing the window or the instance with unsaved edits now asks first.
 - **Recommendations manager** (Tools menu) to review and remove the pack's shared recommendations; **Save .md** in Pack changes writes the changelog to a file.
 - Shortcuts: `Ctrl+Shift+P` Pack problems, `Ctrl+Shift+G` Pack changes, `Ctrl+Shift+L` Config profiles.
+- **Recently changed configs** (Tools menu): config files newest-first by last write time, with a relative time and a jump into the editor, to see what the game or a mod rewrote.
+- **Apply all to pack** in the Recommendations manager: sets every recommended value across all mods in one go (counts shown and confirmed first, `.bak` backups kept).
+- The mod list shows each mod's setting count and how many differ from their defaults; **Format JSON** in the raw editor re-indents strict JSON files.
 - **Command palette** now also opens the pack tools (update assistant, pack problems, pack changes, profiles, pinned, leftover configs, config patch).
 - **Auto-fix in Pack problems**: out-of-range numbers can be clamped to the nearest allowed value per setting or all at once (originals kept as `.bak`).
 - **Undo / redo** for setting edits (Ctrl+Z, Ctrl+Shift+Z or the toolbar); quick consecutive edits of one setting count as one step.

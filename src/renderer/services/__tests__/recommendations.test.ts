@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { removeRecommendation, parseRecommendations, serializeRecommendations, suggestionsFor, upsertRecommendations } from "../recommendations";
+import { recommendationsToPatch, removeRecommendation, parseRecommendations, serializeRecommendations, suggestionsFor, upsertRecommendations } from "../recommendations";
 import { ConfigFile } from "@/types/config.types";
 
 const cfg = (name: string, settings: Partial<ConfigFile["settings"][number]>[]): ConfigFile =>
@@ -49,5 +49,11 @@ describe("recommendations", () => {
     map = removeRecommendation(map, "m", "a.toml", "x");
     expect(map.m.map((r) => r.key)).toEqual(["y"]);
     expect(removeRecommendation(map, "m", undefined, "y")).toEqual({});
+  });
+
+  it("expands file-less recommendations into a patch for the files that have the key", () => {
+    const mods = [{ modId: "m", configFiles: [cfg("a.toml", [{ key: "x" }]), cfg("b.toml", [{ key: "y" }])] }];
+    const patch = recommendationsToPatch({ m: [{ key: "x", value: 5 }, { file: "b.toml", key: "y", value: 6 }], gone: [{ key: "q", value: 1 }] }, mods);
+    expect(patch.mods).toEqual({ m: { "a.toml": { x: 5 }, "b.toml": { y: 6 } } });
   });
 });

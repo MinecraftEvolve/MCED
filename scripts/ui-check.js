@@ -138,6 +138,12 @@ makeInstance(INST);
   await page.getByText('Tools').click(); await page.getByText('Recommendations', { exact: true }).click(); await page.waitForTimeout(800);
   await page.screenshot({ path: OUT + '/18-recommendations.png' });
   console.log(errors.filter(e => !/modrinth/.test(e)).join('\n') || 'no errors');
+  await page.mouse.click(5, 450); await page.waitForTimeout(400);
+  await page.getByText('Tools').click(); await page.getByText('Recently Changed Configs').click(); await page.waitForTimeout(2500);
+  console.log('recent rows:', await page.getByText(/ago$|just now/).count());
+  await page.screenshot({ path: OUT + '/19-recent.png' });
+  await page.mouse.click(5, 450); await page.waitForTimeout(400);
+  console.log('mod subtitle:', await page.getByText(/settings/).first().textContent().catch(() => 'none'));
   // closing with unsaved edits now asks first (by design), so end the process directly
   app.process().kill(); process.exit(0);
 })().catch(e => { console.error('FAIL', e.message); process.exit(1); });
