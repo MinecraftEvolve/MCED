@@ -1,6 +1,7 @@
 import { BrowserWindow,dialog,ipcMain } from "electron";
 import path from "path";
 import { promises as fs } from "fs";
+import AdmZip from "adm-zip";
 import { registerRoot,assertPathAllowed,assertWritablePath } from "../security";
 
 export function registerFileHandlers(getWindow: () => BrowserWindow | null): void {
@@ -181,6 +182,53 @@ ipcMain.handle("fs:listDirectory", async (_event, dirPath: string) => {
     throw new Error(
       `Failed to list directory: ${error instanceof Error ? error.message : String(error)}`
     );
+  }
+});
+
+// Bundle the instance's configs into one zip (for sharing or bug reports). Folders only, no symlinks, no huge files.
+ipcMain.handle("export:configsZip", async (_event, instancePath: string) => {
+  const win = getWindow();
+  if (!win) return { success: false, error: "No window" };
+  const result = await dialog.showSaveDialog(win, {
+    title: "Export configs",
+    defaultPath: path.join(path.dirname(instancePath), "mced-configs.zip"),
+    filters: [{ name: "Zip archive", extensions: ["zip"] }],
+  });
+  if (result.canceled || !result.filePath) return { success: false, canceled: true };
+
+  const MAX_FILE = 5 * 1024 * 1024;
+  const zip = new AdmZip();
+  let count = 0;
+  let skipped = 0;
+  async function walk(dir: string, rel: string): Promise<void> {
+    let entries;
+    try {
+      entries = await fs.readdir(dir, { withFileTypes: true });
+    } catch {
+      return; // folder doesn't exist
+    }
+    for (const entry of entries) {
+      const full = path.join(dir, entry.name);
+      const zipPath = `${rel}/${entry.name}`;
+      if (entry.isSymbolicLink()) continue;
+      if (entry.isDirectory()) await walk(full, zipPath);
+      else if (entry.isFile()) {
+        const stat = await fs.stat(full);
+        if (stat.size > MAX_FILE) {
+          skipped++;
+          continue;
+        }
+        zip.addFile(zipPath, await fs.readFile(full));
+        count++;
+      }
+    }
+  }
+  try {
+    for (const folder of ["config", "defaultconfigs", ".mced"]) await walk(path.join(instancePath, folder), folder);
+    zip.writeZip(result.filePath);
+    return { success: true, path: result.filePath, count, skipped };
+  } catch (error) {
+    return { success: false, error: error instanceof Error ? error.message : String(error) };
   }
 });
 }

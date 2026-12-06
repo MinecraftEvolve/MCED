@@ -170,6 +170,14 @@ export function Header({
           case "configPatch": setShowConfigPatch(true); break;
           case "leftoverConfigs": setShowLeftover(true); break;
           case "recommendations": setShowRecs(true); break;
+    case "exportConfigsZip":
+      if (currentInstance && window.confirm("Bundle the config, defaultconfigs and .mced folders into a zip?\n\nConfig files can contain private values such as server addresses, API keys or passwords. Check them before sharing the archive.")) {
+        window.api.exportConfigsZip(currentInstance.path).then((r) => {
+          if (r.success) notifySuccess("Exported", `${r.count} file(s) written to ${r.path}${r.skipped ? ` (${r.skipped} over 5 MB skipped)` : ""}`);
+          else if (!r.canceled) notifyError("Export failed", r.error ?? "Unknown error");
+        });
+      }
+      break;
     case "recentChanges": setShowRecent(true); break;
     case "profiles": setShowProfiles(true); break;
           case "pinned": setShowPinned(true); break;

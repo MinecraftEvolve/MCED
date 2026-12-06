@@ -77,7 +77,7 @@ export function SmartSearch({ isOpen, onClose, onSelect, initialQuery = "" }: Sm
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={onKeyDown}
-              placeholder="Search every setting… e.g. render distance, mod:create, value:true"
+              placeholder="Search every setting… e.g. render distance, mod:create is:changed, file:server type:boolean"
               className="w-full rounded-lg border border-border bg-secondary/60 px-4 py-3 pl-12 text-lg text-foreground outline-none focus:border-primary/50"
             />
             <Search className="absolute left-4 top-3.5 h-6 w-6 text-muted-foreground" />

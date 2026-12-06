@@ -34,6 +34,7 @@ The purple stays, but muted: gradients, glows and hover-zoom effects are gone in
 - **Compare with mod default** side-by-side in the raw editor.
 - **Config profiles**: save and switch between named sets of settings ("low-end", "server"), stored with the instance.
 - **Editor extras**: diff against the `.bak` or the mod default, reset a whole section, collapse all, show in folder, a problem dot in the mod list, and a warning before closing with unsaved edits.
+- **Search operators** (`mod:`, `file:`, `type:`, `value:`, `is:changed`, `is:problem`), **Export Configs as .zip** and notes in the Markdown changelog.
 - **Recently changed configs** list, **Apply all to pack** for recommendations, setting counts in the mod list and a **Format JSON** button.
 - **Recommendations manager**, **Save .md** for pack changes and `Ctrl+Shift+P/G/L` shortcuts.
 - **Profile preview** and a header **problems badge** that opens Pack problems.

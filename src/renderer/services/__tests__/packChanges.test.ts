@@ -25,4 +25,11 @@ describe("pack changes", () => {
     const map = changesToRecommendations(collectChanges(mods));
     expect(map.b).toEqual([{ file: "b.toml", key: "x", value: 2 }]);
   });
+
+  it("adds a Why column when settings carry your notes", () => {
+    const withNote = [{ modId: "a", name: "Alpha", configFiles: [{ ...file("a.toml", [["x", 2, 1]]), settings: [{ key: "x", value: 2, defaultValue: 1, type: "integer", userComments: [{ id: "1", text: "balance | pass", timestamp: "" }] }] } as ConfigFile] }];
+    const md = changesMarkdown(collectChanges(withNote));
+    expect(md).toContain("| Setting | Default | Now | Why |");
+    expect(md).toContain("| `x` | 1 | 2 | balance \\| pass |");
+  });
 });

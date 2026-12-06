@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld("api", {
   stat: (path: string) => ipcRenderer.invoke("fs:stat", path),
   deleteFile: (path: string) => ipcRenderer.invoke("fs:deleteFile", path),
   showInFolder: (path: string) => ipcRenderer.invoke("show-in-folder", path),
+  exportConfigsZip: (instancePath: string) => ipcRenderer.invoke("export:configsZip", instancePath),
   joinPath: (...paths: string[]) => ipcRenderer.invoke("fs:joinPath", ...paths),
   fileExists: (path: string) => ipcRenderer.invoke("fs:fileExists", path),
   listDirectory: (path: string) => ipcRenderer.invoke("fs:listDirectory", path),
@@ -248,6 +249,9 @@ declare global {
       stat: (path: string) => Promise<{ success: boolean; stats?: any; error?: string }>;
       deleteFile: (path: string) => Promise<{ success: boolean; error?: string }>;
       showInFolder: (path: string) => Promise<{ success: boolean; error?: string }>;
+      exportConfigsZip: (
+        instancePath: string
+      ) => Promise<{ success: boolean; canceled?: boolean; path?: string; count?: number; skipped?: number; error?: string }>;
       joinPath: (...paths: string[]) => Promise<string>;
       fileExists: (path: string) => Promise<boolean>;
       listDirectory: (path: string) => Promise<string[]>;

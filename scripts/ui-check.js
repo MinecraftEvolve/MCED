@@ -144,6 +144,15 @@ makeInstance(INST);
   await page.screenshot({ path: OUT + '/19-recent.png' });
   await page.mouse.click(5, 450); await page.waitForTimeout(400);
   console.log('mod subtitle:', await page.getByText(/settings/).first().textContent().catch(() => 'none'));
+  await app.evaluate(({ dialog }, p) => { dialog.showSaveDialog = async () => ({ canceled: false, filePath: p }); }, OUT + '/configs-export.zip');
+  page.once('dialog', (d) => d.accept());
+  await page.getByText('Tools').click(); await page.getByText('Export Configs as .zip').click(); await page.waitForTimeout(2500);
+  console.log('zip exported:', fs.existsSync(OUT + '/configs-export.zip'), fs.existsSync(OUT + '/configs-export.zip') && fs.statSync(OUT + '/configs-export.zip').size);
+  await page.keyboard.press('Control+f'); await page.waitForTimeout(400);
+  await page.keyboard.type('mod:testmod type:boolean'); await page.waitForTimeout(700);
+  console.log('operator search rows:', await page.getByText('enableFog').count());
+  await page.screenshot({ path: OUT + '/20-operators.png' });
+  await page.keyboard.press('Escape');
   // closing with unsaved edits now asks first (by design), so end the process directly
   app.process().kill(); process.exit(0);
 })().catch(e => { console.error('FAIL', e.message); process.exit(1); });

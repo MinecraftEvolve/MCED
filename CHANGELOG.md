@@ -27,6 +27,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Recommendations manager** (Tools menu) to review and remove the pack's shared recommendations; **Save .md** in Pack changes writes the changelog to a file.
 - Shortcuts: `Ctrl+Shift+P` Pack problems, `Ctrl+Shift+G` Pack changes, `Ctrl+Shift+L` Config profiles.
 - **Recently changed configs** (Tools menu): config files newest-first by last write time, with a relative time and a jump into the editor, to see what the game or a mod rewrote.
+- **Search operators** that combine with each other and with free text in global search: `mod:`, `file:`, `type:`, `value:`, `is:changed`, `is:problem` (quote values with spaces: `mod:"better foliage"`).
+- **Export Configs as .zip** (Tools menu): bundles `config/`, `defaultconfigs/` and `.mced/` for sharing or bug reports (symlinks and files over 5 MB are skipped; you're reminded that configs can hold private values).
+- The Markdown changelog from Pack changes gets a **Why** column when settings have your notes.
 - **Apply all to pack** in the Recommendations manager: sets every recommended value across all mods in one go (counts shown and confirmed first, `.bak` backups kept).
 - The mod list shows each mod's setting count and how many differ from their defaults; **Format JSON** in the raw editor re-indents strict JSON files.
 - **Command palette** now also opens the pack tools (update assistant, pack problems, pack changes, profiles, pinned, leftover configs, config patch).

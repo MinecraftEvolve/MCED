@@ -25,6 +25,7 @@ const SECTIONS: { label: string; items: ToolItem[] }[] = [
       { id: "updateAssistant", label: "Modpack Update Assistant", icon: PackageCheck, needsInstance: true, color: "text-primary" },
       { id: "recommendations", label: "Recommendations", icon: Lightbulb, needsInstance: true, color: "text-yellow-400" },
       { id: "recentChanges", label: "Recently Changed Configs", icon: Clock, needsInstance: true, color: "text-blue-400" },
+      { id: "exportConfigsZip", label: "Export Configs as .zip", icon: Archive, needsInstance: true },
       { id: "leftoverConfigs", label: "Leftover Configs", icon: Archive, needsInstance: true, color: "text-orange-400" },
       { id: "profiles", label: "Config Profiles", icon: Layers, needsInstance: true, color: "text-primary" },
       { id: "pinned", label: "Pinned Settings", icon: Star, needsInstance: true, color: "text-yellow-400" },
