@@ -126,7 +126,7 @@ export const SmeltingEditor: React.FC<SmeltingEditorProps> = ({
           <div className="inline-block bg-muted/50 border border-border rounded-lg p-4">
             <div
               onClick={handleInputSlotClick}
-              className="relative w-20 h-20 bg-secondary border-2 border-border rounded cursor-pointer hover:border-primary transition-colors group"
+              className="relative w-20 h-20 bg-secondary border border-border rounded cursor-pointer hover:border-primary transition-colors group"
             >
               {input ? (
                 <>
@@ -188,7 +188,7 @@ export const SmeltingEditor: React.FC<SmeltingEditorProps> = ({
           <div className="inline-block bg-muted/50 border border-border rounded-lg p-4">
             <div
               onClick={handleOutputSlotClick}
-              className="relative w-20 h-20 bg-secondary border-2 border-border rounded cursor-pointer hover:border-primary transition-colors group"
+              className="relative w-20 h-20 bg-secondary border border-border rounded cursor-pointer hover:border-primary transition-colors group"
             >
               {output ? (
                 <>

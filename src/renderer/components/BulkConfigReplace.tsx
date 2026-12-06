@@ -101,10 +101,10 @@ export function BulkConfigReplace({ onClose }: Props) {
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
-      <div className="w-full max-w-3xl mx-4 bg-card rounded-2xl border border-primary/30 shadow-2xl flex flex-col max-h-[85vh]" onClick={e => e.stopPropagation()}>
-        <div className="flex items-center gap-3 px-5 py-3.5 border-b border-primary/15 shrink-0">
-          <div className="p-1.5 rounded-lg bg-primary/10 border border-primary/20">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 " onClick={onClose}>
+      <div className="w-full max-w-3xl mx-4 bg-card rounded-lg border border-primary/30 shadow-lg flex flex-col max-h-[85vh]" onClick={e => e.stopPropagation()}>
+        <div className="flex items-center gap-3 px-5 py-3.5 border-b border-border shrink-0">
+          <div className="p-1.5 rounded-lg bg-primary/10 border border-border">
             <Replace className="w-4 h-4 text-primary" />
           </div>
           <span className="font-semibold text-sm">Bulk Find & Replace</span>
@@ -112,13 +112,13 @@ export function BulkConfigReplace({ onClose }: Props) {
           <button onClick={onClose} className="ml-auto p-1.5 rounded-lg hover:bg-primary/10 text-muted-foreground"><X className="w-4 h-4" /></button>
         </div>
 
-        <div className="px-5 py-3 border-b border-primary/10 space-y-2 shrink-0">
+        <div className="px-5 py-3 border-b border-border space-y-2 shrink-0">
           <div className="flex gap-2">
-            <div className="flex-1 flex items-center gap-2 px-3 py-2 rounded-xl border border-primary/20 bg-background/50">
+            <div className="flex-1 flex items-center gap-2 px-3 py-2 rounded-lg border border-border bg-background/50">
               <Search className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
               <input className="flex-1 bg-transparent outline-none text-sm placeholder:text-muted-foreground" placeholder="Find text…" value={findText} onChange={e => setFindText(e.target.value)} onKeyDown={e => e.key === "Enter" && handleSearch()} />
             </div>
-            <div className="flex-1 flex items-center gap-2 px-3 py-2 rounded-xl border border-primary/20 bg-background/50">
+            <div className="flex-1 flex items-center gap-2 px-3 py-2 rounded-lg border border-border bg-background/50">
               <Replace className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
               <input className="flex-1 bg-transparent outline-none text-sm placeholder:text-muted-foreground" placeholder="Replace with…" value={replaceText} onChange={e => setReplaceText(e.target.value)} />
             </div>
@@ -143,7 +143,7 @@ export function BulkConfigReplace({ onClose }: Props) {
             matches.length === 0
               ? <div className="flex items-center justify-center py-16 text-muted-foreground text-sm opacity-60">No matches found</div>
               : <>
-                  <div className="flex items-center gap-3 px-5 py-2.5 border-b border-primary/10 text-xs text-muted-foreground sticky top-0 bg-card/90 backdrop-blur-sm">
+                  <div className="flex items-center gap-3 px-5 py-2.5 border-b border-border text-xs text-muted-foreground sticky top-0 bg-card/90 ">
                     <input type="checkbox" checked={selected.size === matches.length} onChange={toggleAll} className="rounded" />
                     <span>{matches.length} match{matches.length !== 1 ? "es" : ""} in {new Set(matches.map(m => m.filePath)).size} file{new Set(matches.map(m => m.filePath)).size !== 1 ? "s" : ""}</span>
                     <span className="ml-auto">{selected.size} selected</span>
@@ -167,11 +167,11 @@ export function BulkConfigReplace({ onClose }: Props) {
         </div>
 
         {phase === "found" && matches.length > 0 && (
-          <div className="flex items-center justify-between px-5 py-3 border-t border-primary/15 shrink-0">
+          <div className="flex items-center justify-between px-5 py-3 border-t border-border shrink-0">
             <div className="flex items-center gap-1.5 text-xs text-orange-400/80">
               <AlertTriangle className="w-3.5 h-3.5" />Changes are written directly to disk
             </div>
-            <button onClick={handleApply} disabled={selected.size === 0} className="flex items-center gap-1.5 text-sm px-4 py-2 rounded-xl bg-primary text-primary-foreground disabled:opacity-40 font-semibold">
+            <button onClick={handleApply} disabled={selected.size === 0} className="flex items-center gap-1.5 text-sm px-4 py-2 rounded-lg bg-primary text-primary-foreground disabled:opacity-40 font-semibold">
               <Replace className="w-3.5 h-3.5" />Replace {selected.size} match{selected.size !== 1 ? "es" : ""}
             </button>
           </div>

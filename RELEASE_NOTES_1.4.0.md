@@ -24,6 +24,9 @@ ranges straight out of the mod jars. It also brings a much newer Electron and a 
 - Syntax is checked before saving raw edits, and `ops.json` / `whitelist.json` / ban lists are shape-checked.
 - **Server Files** entry for `server.properties`, `bukkit.yml`, `spigot.yml`, `paper.yml`, JVM args and player lists.
 
+### A calmer interface
+The purple gradients, glows and hover-zoom effects are gone. The app now uses a flat graphite theme with one blue accent, tighter corners and quieter animations.
+
 ### Editor improvements
 - **Search** (Ctrl/Cmd+F) across names, descriptions and values, with filters for *Changed from default* and *Unsaved*.
 - **Global search** across every setting of every mod (names, descriptions, values), opening the match directly in the editor. It silently returned nothing in earlier versions; that is fixed.

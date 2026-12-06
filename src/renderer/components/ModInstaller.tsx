@@ -157,10 +157,10 @@ export function ModInstaller({ onClose }: Props) {
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
-      <div className="w-full max-w-2xl mx-4 bg-card rounded-2xl border border-primary/30 shadow-2xl flex flex-col max-h-[85vh]" onClick={e => e.stopPropagation()}>
-        <div className="flex items-center gap-3 px-5 py-3.5 border-b border-primary/15 shrink-0">
-          <div className="p-1.5 rounded-lg bg-primary/10 border border-primary/20">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 " onClick={onClose}>
+      <div className="w-full max-w-2xl mx-4 bg-card rounded-lg border border-primary/30 shadow-lg flex flex-col max-h-[85vh]" onClick={e => e.stopPropagation()}>
+        <div className="flex items-center gap-3 px-5 py-3.5 border-b border-border shrink-0">
+          <div className="p-1.5 rounded-lg bg-primary/10 border border-border">
             <PackagePlus className="w-4 h-4 text-primary" />
           </div>
           <span className="font-semibold text-sm">Mod Installer</span>
@@ -173,7 +173,7 @@ export function ModInstaller({ onClose }: Props) {
             <button
               key={s}
               onClick={() => { setSource(s); setResults([]); }}
-              className={`text-xs px-3 py-1.5 rounded-lg border transition-colors font-medium ${source === s ? "bg-primary/20 border-primary/40 text-primary" : "border-primary/15 text-muted-foreground hover:border-primary/30"}`}
+              className={`text-xs px-3 py-1.5 rounded-lg border transition-colors font-medium ${source === s ? "bg-primary/20 border-primary/40 text-primary" : "border-border text-muted-foreground hover:border-primary/30"}`}
             >
               {s === "github" && <Github className="w-3 h-3 inline mr-1" />}
               {SOURCE_LABELS[s]}
@@ -183,7 +183,7 @@ export function ModInstaller({ onClose }: Props) {
 
         {/* Search bar */}
         <div className="flex gap-2 px-5 pb-3 shrink-0">
-          <div className="flex-1 flex items-center gap-2 px-3 py-2 rounded-xl border border-primary/20 bg-background/50">
+          <div className="flex-1 flex items-center gap-2 px-3 py-2 rounded-lg border border-border bg-background/50">
             <Search className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
             <input
               className="flex-1 bg-transparent outline-none text-sm placeholder:text-muted-foreground"
@@ -194,7 +194,7 @@ export function ModInstaller({ onClose }: Props) {
               autoFocus
             />
           </div>
-          <button onClick={handleSearch} disabled={!query.trim() || loading} className="flex items-center gap-1.5 text-sm px-4 py-2 rounded-xl bg-primary text-primary-foreground disabled:opacity-40 font-medium">
+          <button onClick={handleSearch} disabled={!query.trim() || loading} className="flex items-center gap-1.5 text-sm px-4 py-2 rounded-lg bg-primary text-primary-foreground disabled:opacity-40 font-medium">
             {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
             Search
           </button>
@@ -216,9 +216,9 @@ export function ModInstaller({ onClose }: Props) {
           {results.map(mod => (
             <div key={mod.id} className="flex items-start gap-3 px-5 py-3 hover:bg-primary/5">
               {mod.iconUrl ? (
-                <img src={mod.iconUrl} alt="" className="w-10 h-10 rounded-lg object-cover shrink-0 border border-primary/15" />
+                <img src={mod.iconUrl} alt="" className="w-10 h-10 rounded-lg object-cover shrink-0 border border-border" />
               ) : (
-                <div className="w-10 h-10 rounded-lg bg-primary/10 border border-primary/15 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-lg bg-primary/10 border border-border flex items-center justify-center shrink-0">
                   {source === "github" ? <Github className="w-4 h-4 text-muted-foreground" /> : <PackagePlus className="w-4 h-4 text-muted-foreground" />}
                 </div>
               )}

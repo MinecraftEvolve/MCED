@@ -531,7 +531,7 @@ export function ConfigEditor({
   return (
     <div className="flex flex-col h-full bg-background">
       {/* Config Tabs with View Mode Toggle */}
-      <div className="flex items-center border-b border-primary/20 bg-muted/30">
+      <div className="flex items-center border-b border-border bg-muted/30">
         {configs.length > 1 && (
           <div className="flex flex-1 overflow-x-auto scrollbar-thin">
             {configs.map((config) => (
@@ -576,7 +576,7 @@ export function ConfigEditor({
               {showPresetMenu && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setShowPresetMenu(false)} />
-                  <div className="absolute right-0 top-full mt-1 w-48 bg-card border border-primary/20 rounded-lg shadow-xl z-50 py-1">
+                  <div className="absolute right-0 top-full mt-1 w-48 bg-card border border-border rounded-lg shadow-lg z-50 py-1">
                     <button
                       onClick={savePreset}
                       className="w-full px-3 py-2 text-xs text-left hover:bg-primary/10 flex items-center gap-2 text-primary"
@@ -636,7 +636,7 @@ export function ConfigEditor({
       {selectedConfig && currentViewMode === "visual" && (
         <div className="flex-1 flex flex-col min-h-0">
           {/* Search + filters */}
-          <div className="flex flex-wrap items-center gap-2 px-6 pt-4 pb-2 border-b border-primary/10">
+          <div className="flex flex-wrap items-center gap-2 px-6 pt-4 pb-2 border-b border-border">
             <div className="relative flex-1 min-w-[200px] max-w-md">
               <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <input
@@ -645,7 +645,7 @@ export function ConfigEditor({
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => e.key === "Escape" && setQuery("")}
                 placeholder="Search settings (name, description, value)…"
-                className="w-full pl-8 pr-8 py-1.5 text-sm rounded-md bg-muted/40 border border-primary/20 focus:outline-none focus:border-primary"
+                className="w-full pl-8 pr-8 py-1.5 text-sm rounded-md bg-muted/40 border border-border focus:outline-none focus:border-primary"
               />
               {query && (
                 <button
@@ -670,7 +670,7 @@ export function ConfigEditor({
                 className={`px-2.5 py-1 text-xs rounded-full border transition-colors ${
                   filter === id
                     ? "bg-primary text-primary-foreground border-primary"
-                    : "text-muted-foreground border-primary/20 hover:text-foreground hover:bg-muted"
+                    : "text-muted-foreground border-border hover:text-foreground hover:bg-muted"
                 }`}
               >
                 {label} <span className="opacity-70">{count}</span>
@@ -751,7 +751,7 @@ export function ConfigEditor({
                 <div key={category} className="space-y-4">
                   <button
                     onClick={() => toggleCategory(category)}
-                    className="flex w-full items-center gap-2 text-sm font-semibold text-foreground border-b border-primary/20 pb-2 text-left"
+                    className="flex w-full items-center gap-2 text-sm font-semibold text-foreground border-b border-border pb-2 text-left"
                   >
                     {isCollapsed ? <ChevronRight size={16} /> : <ChevronDown size={16} />}
                     {category}
@@ -795,7 +795,7 @@ export function ConfigEditor({
       {/* Raw Editor View */}
       {selectedConfig && currentViewMode === "raw" && (
         <div className="flex-1 flex flex-col p-4">
-          <div className="h-[calc(100vh-200px)] border border-primary/20 rounded-lg overflow-hidden">
+          <div className="h-[calc(100vh-200px)] border border-border rounded-lg overflow-hidden">
             <Editor
               height="100%"
               language={monacoLanguageFor(selectedConfig.name)}

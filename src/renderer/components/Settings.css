@@ -10,7 +10,7 @@
   align-items: center !important;
   justify-content: center !important;
   z-index: 2147483647 !important; /* Maximum possible z-index */
-  backdrop-filter: blur(20px);
+  
   animation: fadeIn 0.2s ease-out;
   padding: 40px;
 }
@@ -153,7 +153,7 @@
 
 .setting-row:hover {
   background: var(--bg-hover);
-  border-color: rgba(147, 51, 234, 0.5);
+  border-color: rgba(59, 130, 246, 0.5);
 }
 
 .setting-info {
@@ -205,15 +205,15 @@
 .setting-select:hover,
 .setting-input:hover,
 .setting-input-small:hover {
-  border-color: rgba(147, 51, 234, 0.6);
+  border-color: rgba(59, 130, 246, 0.6);
   background: var(--bg-hover);
 }
 
 .setting-select:focus,
 .setting-input:focus,
 .setting-input-small:focus {
-  border-color: #9333ea;
-  box-shadow: 0 0 0 4px rgba(147, 51, 234, 0.2);
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
   background: var(--bg-secondary);
 }
 
@@ -266,15 +266,15 @@
 }
 
 .toggle input:checked + .toggle-slider {
-  background: #9333ea;
-  border-color: #a855f7;
-  box-shadow: 0 0 12px rgba(147, 51, 234, 0.5);
+  background: #3b82f6;
+  border-color: #60a5fa;
+  box-shadow: 0 0 12px rgba(59, 130, 246, 0.5);
 }
 
 .toggle input:checked + .toggle-slider:before {
   transform: translateX(24px);
   background: #ffffff;
-  box-shadow: 0 2px 8px rgba(147, 51, 234, 0.6);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
 :root.light .toggle input:checked + .toggle-slider:before {
@@ -282,7 +282,7 @@
 }
 
 .toggle input:focus + .toggle-slider {
-  box-shadow: 0 0 0 4px rgba(147, 51, 234, 0.3);
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.3);
 }
 
 /* Recent Instances List */
@@ -386,7 +386,7 @@
 
 .version-badge {
   display: inline-block;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #3b82f6;
   color: white;
   padding: 4px 12px;
   border-radius: 20px;
@@ -397,7 +397,7 @@
 
 .update-badge {
   display: inline-block;
-  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  background: #3b82f6;
   color: white;
   padding: 4px 12px;
   border-radius: 20px;
@@ -432,7 +432,7 @@
 
 .about-links a,
 .about-links .link-button {
-  color: #667eea;
+  color: #3b82f6;
   text-decoration: none;
   font-size: 14px;
   font-weight: 600;
@@ -482,7 +482,7 @@
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #3b82f6;
   color: white;
   box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
 }
@@ -514,7 +514,7 @@
 
 .btn-danger {
   padding: 10px 20px;
-  background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+  background: #dc2626;
   color: white;
   border: none;
   border-radius: 8px;

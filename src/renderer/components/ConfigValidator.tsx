@@ -93,9 +93,9 @@ export function ConfigValidator({ onClose }: Props) {
   const visible = filter === "errors" ? results.filter(r => !r.ok) : results;
 
   return createPortal(
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
-      <div className="w-full max-w-2xl mx-4 bg-card rounded-2xl border border-primary/30 shadow-2xl flex flex-col max-h-[85vh]" onClick={e => e.stopPropagation()}>
-        <div className="flex items-center gap-3 px-5 py-3.5 border-b border-primary/15 shrink-0">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 " onClick={onClose}>
+      <div className="w-full max-w-2xl mx-4 bg-card rounded-lg border border-primary/30 shadow-lg flex flex-col max-h-[85vh]" onClick={e => e.stopPropagation()}>
+        <div className="flex items-center gap-3 px-5 py-3.5 border-b border-border shrink-0">
           <div className="p-1.5 rounded-lg bg-green-500/10 border border-green-500/20">
             <ShieldCheck className="w-4 h-4 text-green-400" />
           </div>
@@ -110,7 +110,7 @@ export function ConfigValidator({ onClose }: Props) {
               <ShieldCheck className="w-10 h-10 text-muted-foreground opacity-20" />
               <p className="text-sm text-muted-foreground opacity-60">Parse all config files and report syntax errors</p>
               {!currentInstance && <p className="text-xs text-orange-400/80">Open an instance first.</p>}
-              <button onClick={handleScan} disabled={!currentInstance} className="flex items-center gap-2 text-sm px-4 py-2 rounded-xl bg-primary text-primary-foreground font-medium disabled:opacity-40">
+              <button onClick={handleScan} disabled={!currentInstance} className="flex items-center gap-2 text-sm px-4 py-2 rounded-lg bg-primary text-primary-foreground font-medium disabled:opacity-40">
                 <ShieldCheck className="w-3.5 h-3.5" />Validate All Configs
               </button>
             </div>
@@ -124,13 +124,13 @@ export function ConfigValidator({ onClose }: Props) {
 
           {phase === "done" && (
             <>
-              <div className="flex items-center gap-2 px-5 py-2.5 border-b border-primary/10 sticky top-0 bg-card/90 backdrop-blur-sm shrink-0">
+              <div className="flex items-center gap-2 px-5 py-2.5 border-b border-border sticky top-0 bg-card/90 shrink-0">
                 {errorCount === 0
                   ? <span className="flex items-center gap-1.5 text-xs text-green-400 font-medium"><CheckCircle2 className="w-3.5 h-3.5" />All {results.length} files valid</span>
                   : <span className="flex items-center gap-1.5 text-xs text-red-400 font-medium"><AlertCircle className="w-3.5 h-3.5" />{errorCount} error{errorCount !== 1 ? "s" : ""} in {results.length} files</span>}
                 <div className="ml-auto flex items-center gap-1">
                   {["errors", "all"].map(f => (
-                    <button key={f} onClick={() => setFilter(f as any)} className={`text-[11px] px-2.5 py-0.5 rounded-full border transition-colors ${filter === f ? "bg-primary/20 border-primary/40 text-primary" : "border-primary/15 text-muted-foreground hover:border-primary/30"}`}>
+                    <button key={f} onClick={() => setFilter(f as any)} className={`text-[11px] px-2.5 py-0.5 rounded-full border transition-colors ${filter === f ? "bg-primary/20 border-primary/40 text-primary" : "border-border text-muted-foreground hover:border-primary/30"}`}>
                       {f === "errors" ? `Errors (${errorCount})` : `All (${results.length})`}
                     </button>
                   ))}

@@ -119,20 +119,20 @@ export const TagEditor: React.FC<TagEditorProps> = ({ instancePath }) => {
   return (
     <div className="flex h-full">
       {/* Tags List */}
-      <div className="w-64 border-r border-primary/20 bg-secondary/20 flex flex-col">
-        <div className="p-3 border-b border-primary/20">
+      <div className="w-64 border-r border-border bg-secondary/20 flex flex-col">
+        <div className="p-3 border-b border-border">
           <div className="space-y-2">
             <input
               type="text"
               value={newTagId}
               onChange={(e) => setNewTagId(e.target.value)}
               placeholder="Tag ID (e.g., forge:ores/copper)"
-              className="w-full px-3 py-2 bg-background border border-primary/20 rounded text-sm text-foreground"
+              className="w-full px-3 py-2 bg-background border border-border rounded text-sm text-foreground"
             />
             <select
               value={newTagType}
               onChange={(e) => setNewTagType(e.target.value as TagData["type"])}
-              className="w-full px-3 py-2 bg-background border border-primary/20 rounded text-sm text-foreground"
+              className="w-full px-3 py-2 bg-background border border-border rounded text-sm text-foreground"
             >
               {tagTypes.map((type) => (
                 <option key={type.value} value={type.value}>
@@ -157,7 +157,7 @@ export const TagEditor: React.FC<TagEditorProps> = ({ instancePath }) => {
               className={`p-3 mb-2 rounded cursor-pointer transition-colors flex items-start justify-between gap-2 ${
                 selectedTag?.id === tag.id
                   ? "bg-primary/20 border border-primary"
-                  : "bg-secondary/40 hover:bg-secondary/60 border border-primary/20"
+                  : "bg-secondary/40 hover:bg-secondary/60 border border-border"
               }`}
               onClick={() => setSelectedTag(tag)}
             >
@@ -186,7 +186,7 @@ export const TagEditor: React.FC<TagEditorProps> = ({ instancePath }) => {
       <div className="flex-1 flex flex-col bg-background">
         {selectedTag ? (
           <>
-            <div className="p-4 border-b border-primary/20 bg-secondary/20">
+            <div className="p-4 border-b border-border bg-secondary/20">
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <h3 className="text-lg font-semibold text-foreground">{selectedTag.id}</h3>
@@ -210,7 +210,7 @@ export const TagEditor: React.FC<TagEditorProps> = ({ instancePath }) => {
                     setTags(tags.map((t) => (t.id === selectedTag.id ? updated : t)));
                     setSelectedTag(updated);
                   }}
-                  className="rounded border-primary/20"
+                  className="rounded border-border"
                 />
                 <label className="text-sm text-foreground">Replace existing tag values</label>
               </div>
@@ -225,7 +225,7 @@ export const TagEditor: React.FC<TagEditorProps> = ({ instancePath }) => {
                     onChange={(e) => setNewValue(e.target.value)}
                     onKeyPress={(e) => e.key === "Enter" && addValue()}
                     placeholder="Item/Block ID (e.g., minecraft:copper_ore)"
-                    className="flex-1 px-3 py-2 bg-background border border-primary/20 rounded text-sm text-foreground"
+                    className="flex-1 px-3 py-2 bg-background border border-border rounded text-sm text-foreground"
                   />
                   <button
                     onClick={addValue}
@@ -244,7 +244,7 @@ export const TagEditor: React.FC<TagEditorProps> = ({ instancePath }) => {
                 {selectedTag.values.map((value, index) => (
                   <div
                     key={index}
-                    className="flex items-center justify-between p-3 bg-secondary/40 border border-primary/20 rounded"
+                    className="flex items-center justify-between p-3 bg-secondary/40 border border-border rounded"
                   >
                     <code className="text-sm text-foreground">{value}</code>
                     <button

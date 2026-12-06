@@ -54,7 +54,7 @@ export class ErrorBoundary extends Component<Props, State> {
           <button
             onClick={this.handleReload}
             style={{
-              background: "#9333ea",
+              background: "#3b82f6",
               color: "white",
               border: "none",
               borderRadius: "8px",

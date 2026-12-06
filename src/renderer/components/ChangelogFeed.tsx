@@ -99,10 +99,10 @@ export function ChangelogFeed({ onClose }: Props) {
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
-      <div className="w-full max-w-2xl mx-4 bg-card rounded-2xl border border-primary/30 shadow-2xl flex flex-col max-h-[85vh]" onClick={e => e.stopPropagation()}>
-        <div className="flex items-center gap-3 px-5 py-3.5 border-b border-primary/15 shrink-0">
-          <div className="p-1.5 rounded-lg bg-primary/10 border border-primary/20">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 " onClick={onClose}>
+      <div className="w-full max-w-2xl mx-4 bg-card rounded-lg border border-primary/30 shadow-lg flex flex-col max-h-[85vh]" onClick={e => e.stopPropagation()}>
+        <div className="flex items-center gap-3 px-5 py-3.5 border-b border-border shrink-0">
+          <div className="p-1.5 rounded-lg bg-primary/10 border border-border">
             <Rss className="w-4 h-4 text-primary" />
           </div>
           <span className="font-semibold text-sm">Changelog Feed</span>
@@ -121,7 +121,7 @@ export function ChangelogFeed({ onClose }: Props) {
               {!settings.curseForgeApiKey && (
                 <p className="text-xs text-orange-400/80">Set a CurseForge API key in Settings to also fetch CurseForge changelogs.</p>
               )}
-              <button onClick={fetchChangelogs} className="flex items-center gap-2 text-sm px-4 py-2 rounded-xl bg-primary text-primary-foreground font-medium">
+              <button onClick={fetchChangelogs} className="flex items-center gap-2 text-sm px-4 py-2 rounded-lg bg-primary text-primary-foreground font-medium">
                 <Rss className="w-3.5 h-3.5" />Fetch Changelogs
               </button>
             </div>

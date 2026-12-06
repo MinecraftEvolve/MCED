@@ -118,7 +118,7 @@ export const EventHandlerBuilder: React.FC<EventHandlerBuilderProps> = ({
   };
 
   return (
-    <div className="bg-card rounded-lg p-6 border border-primary/20">
+    <div className="bg-card rounded-lg p-6 border border-border">
       <h2 className="text-xl font-semibold text-foreground mb-4">Build Event Handler</h2>
 
       {/* Event Type Selection */}
@@ -127,7 +127,7 @@ export const EventHandlerBuilder: React.FC<EventHandlerBuilderProps> = ({
         <select
           value={eventType}
           onChange={(e) => setEventType(e.target.value)}
-          className="w-full bg-background text-foreground px-3 py-2 rounded border border-primary/20 focus:border-primary focus:outline-none"
+          className="w-full bg-background text-foreground px-3 py-2 rounded border border-border focus:border-primary focus:outline-none"
         >
           <option value="">Select an event...</option>
           {EVENT_TYPES.map((event) => (
@@ -158,12 +158,12 @@ export const EventHandlerBuilder: React.FC<EventHandlerBuilderProps> = ({
             {conditions.map((condition, index) => (
               <div
                 key={index}
-                className="bg-background p-3 rounded border border-primary/20 flex gap-2"
+                className="bg-background p-3 rounded border border-border flex gap-2"
               >
                 <select
                   value={condition.type}
                   onChange={(e) => handleUpdateCondition(index, "type", e.target.value)}
-                  className="flex-1 bg-card text-foreground px-3 py-2 rounded border border-primary/20 focus:border-primary focus:outline-none"
+                  className="flex-1 bg-card text-foreground px-3 py-2 rounded border border-border focus:border-primary focus:outline-none"
                 >
                   {CONDITION_TYPES.map((ct) => (
                     <option key={ct.id} value={ct.id}>
@@ -191,7 +191,7 @@ export const EventHandlerBuilder: React.FC<EventHandlerBuilderProps> = ({
                     placeholder={
                       CONDITION_TYPES.find((ct) => ct.id === condition.type)?.valueLabel || "Value"
                     }
-                    className="flex-1 bg-card text-foreground px-3 py-2 rounded border border-primary/20 focus:border-primary focus:outline-none"
+                    className="flex-1 bg-card text-foreground px-3 py-2 rounded border border-border focus:border-primary focus:outline-none"
                   />
                 )}
                 <button
@@ -226,12 +226,12 @@ export const EventHandlerBuilder: React.FC<EventHandlerBuilderProps> = ({
             {actions.map((action, index) => (
               <div
                 key={index}
-                className="bg-background p-3 rounded border border-primary/20 flex gap-2"
+                className="bg-background p-3 rounded border border-border flex gap-2"
               >
                 <select
                   value={action.type}
                   onChange={(e) => handleUpdateAction(index, "type", e.target.value)}
-                  className="flex-1 bg-card text-foreground px-3 py-2 rounded border border-primary/20 focus:border-primary focus:outline-none"
+                  className="flex-1 bg-card text-foreground px-3 py-2 rounded border border-border focus:border-primary focus:outline-none"
                 >
                   {ACTION_TYPES.map((at) => (
                     <option key={at.id} value={at.id}>
@@ -272,7 +272,7 @@ export const EventHandlerBuilder: React.FC<EventHandlerBuilderProps> = ({
                       placeholder={
                         ACTION_TYPES.find((at) => at.id === action.type)?.valueLabel || "Value"
                       }
-                      className="flex-1 bg-card text-foreground px-3 py-2 rounded border border-primary/20 focus:border-primary focus:outline-none"
+                      className="flex-1 bg-card text-foreground px-3 py-2 rounded border border-border focus:border-primary focus:outline-none"
                     />
                   ))}
                 <button
@@ -289,7 +289,7 @@ export const EventHandlerBuilder: React.FC<EventHandlerBuilderProps> = ({
 
       {/* Preview */}
       {eventType && actions.length > 0 && (
-        <div className="mb-6 bg-muted/50 p-4 rounded border border-primary/20">
+        <div className="mb-6 bg-muted/50 p-4 rounded border border-border">
           <h3 className="text-sm font-semibold text-foreground mb-2">Preview:</h3>
           <pre className="text-xs text-primary overflow-x-auto">
             {`ServerEvents.${eventType}(event => {

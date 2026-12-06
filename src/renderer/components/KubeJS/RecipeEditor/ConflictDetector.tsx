@@ -84,7 +84,7 @@ export const ConflictDetector: React.FC<ConflictDetectorProps> = ({ instancePath
   if (isScanning) {
     return (
       <div className="p-6">
-        <div className="bg-muted/50 border border-primary/20 rounded-lg p-6">
+        <div className="bg-muted/50 border border-border rounded-lg p-6">
           <div className="flex items-center justify-center gap-3">
             <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary"></div>
             <span className="text-foreground">Scanning for conflicts...</span>
@@ -97,7 +97,7 @@ export const ConflictDetector: React.FC<ConflictDetectorProps> = ({ instancePath
   if (!report) {
     return (
       <div className="p-6">
-        <div className="bg-muted/50 border border-primary/20 rounded-lg p-6 text-center">
+        <div className="bg-muted/50 border border-border rounded-lg p-6 text-center">
           <p className="text-muted-foreground mb-4">No conflict scan performed yet</p>
           <button
             onClick={scanForConflicts}
@@ -116,7 +116,7 @@ export const ConflictDetector: React.FC<ConflictDetectorProps> = ({ instancePath
     <div className="p-6">
       <div className="max-w-6xl mx-auto space-y-4">
         {/* Summary Card */}
-        <div className="bg-muted/50 border border-primary/20 rounded-lg p-6">
+        <div className="bg-muted/50 border border-border rounded-lg p-6">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
               {report.conflicts.length === 0 ? (
@@ -159,7 +159,7 @@ export const ConflictDetector: React.FC<ConflictDetectorProps> = ({ instancePath
               )}
               <button
                 onClick={scanForConflicts}
-                className="px-4 py-2 bg-secondary hover:bg-secondary/80 border border-primary/20 text-foreground rounded transition-colors"
+                className="px-4 py-2 bg-secondary hover:bg-secondary/80 border border-border text-foreground rounded transition-colors"
               >
                 Rescan
               </button>
@@ -168,7 +168,7 @@ export const ConflictDetector: React.FC<ConflictDetectorProps> = ({ instancePath
 
           {/* Statistics */}
           {report.conflicts.length > 0 && (
-            <div className="grid grid-cols-3 gap-4 pt-4 border-t border-primary/20">
+            <div className="grid grid-cols-3 gap-4 pt-4 border-t border-border">
               <div className="text-center">
                 <div className="text-2xl font-bold text-destructive">
                   {report.conflicts.filter((c) => c.severity === "error").length}
@@ -226,7 +226,7 @@ export const ConflictDetector: React.FC<ConflictDetectorProps> = ({ instancePath
                       {conflict.recipes.map((recipeId) => (
                         <span
                           key={recipeId}
-                          className="text-xs px-2 py-1 bg-background border border-primary/20 rounded font-mono"
+                          className="text-xs px-2 py-1 bg-background border border-border rounded font-mono"
                         >
                           {recipeId}
                         </span>

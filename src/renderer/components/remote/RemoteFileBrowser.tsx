@@ -265,12 +265,12 @@ export function RemoteFileBrowser() {
     <div className="flex h-full">
       {/* File tree */}
       <div
-        className={`w-64 flex-shrink-0 border-r border-primary/20 flex flex-col overflow-hidden transition-colors ${dragOver ? "bg-primary/10" : ""}`}
+        className={`w-64 flex-shrink-0 border-r border-border flex flex-col overflow-hidden transition-colors ${dragOver ? "bg-primary/10" : ""}`}
         onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
         onDragLeave={() => setDragOver(false)}
         onDrop={handleDrop}
       >
-        <div className="flex items-center justify-between px-3 py-2 border-b border-primary/20">
+        <div className="flex items-center justify-between px-3 py-2 border-b border-border">
           <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Files</span>
           {loadingTree && <Loader2 className="w-3.5 h-3.5 animate-spin text-muted-foreground" />}
         </div>
@@ -294,7 +294,7 @@ export function RemoteFileBrowser() {
       {/* Editor */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Toolbar */}
-        <div className="flex items-center gap-2 px-3 py-2 border-b border-primary/20 bg-card/50">
+        <div className="flex items-center gap-2 px-3 py-2 border-b border-border bg-card/50">
           {selectedPath && (
             <button
               onClick={() => {

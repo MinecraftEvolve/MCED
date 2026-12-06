@@ -16,12 +16,12 @@ interface Props {
 export function ReviewDialog({ changes, onSave, onClose }: Props) {
   const files = Array.from(new Set(changes.map((c) => c.file)));
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 " onClick={onClose}>
       <div
-        className="w-full max-w-2xl max-h-[80vh] flex flex-col rounded-xl border border-primary/30 bg-card shadow-2xl"
+        className="w-full max-w-2xl max-h-[80vh] flex flex-col rounded-lg border border-primary/30 bg-card shadow-lg"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-4 py-3 border-b border-primary/20">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-border">
           <h2 className="text-sm font-semibold">
             Review {changes.length} change{changes.length === 1 ? "" : "s"} in {files.length} file{files.length === 1 ? "" : "s"}
           </h2>
@@ -51,10 +51,10 @@ export function ReviewDialog({ changes, onSave, onClose }: Props) {
             </div>
           ))}
         </div>
-        <div className="flex items-center justify-between gap-2 px-4 py-3 border-t border-primary/20">
+        <div className="flex items-center justify-between gap-2 px-4 py-3 border-t border-border">
           <span className="text-xs text-muted-foreground">A backup of the original is kept as <code>file.bak</code>.</span>
           <div className="flex gap-2">
-            <button onClick={onClose} className="px-3 py-1.5 text-xs rounded border border-primary/20 hover:bg-muted">Cancel</button>
+            <button onClick={onClose} className="px-3 py-1.5 text-xs rounded border border-border hover:bg-muted">Cancel</button>
             <button
               onClick={onSave}
               disabled={changes.length === 0}

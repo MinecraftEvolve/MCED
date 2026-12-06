@@ -74,7 +74,7 @@ export const FluidSlot: React.FC<FluidSlotProps> = ({
 
   return (
     <div
-      className={`relative ${sizeClasses} bg-secondary border-2 border-primary/30 rounded ${onClick ? "cursor-pointer hover:border-primary" : ""} transition-colors group`}
+      className={`relative ${sizeClasses} bg-secondary border border-primary/30 rounded ${onClick ? "cursor-pointer hover:border-primary" : ""} transition-colors group`}
       onClick={onClick}
       title={
         normalizedFluid ? `${normalizedFluid.name}\n${normalizedFluid.id}` : "Click to select fluid"
@@ -123,7 +123,7 @@ export const FluidSlot: React.FC<FluidSlotProps> = ({
 
           {/* Amount Badge */}
           {amount && amount > 0 && !allowAmount && (
-            <div className="absolute bottom-1 right-1 bg-background text-foreground text-xs font-bold px-1.5 py-0.5 rounded shadow-lg border border-primary/20">
+            <div className="absolute bottom-1 right-1 bg-background text-foreground text-xs font-bold px-1.5 py-0.5 rounded shadow-lg border border-border">
               {amount} mB
             </div>
           )}
@@ -136,7 +136,7 @@ export const FluidSlot: React.FC<FluidSlotProps> = ({
               value={amount || 1000}
               onChange={(e) => onAmountChange(Math.max(1, parseInt(e.target.value) || 1000))}
               onClick={(e) => e.stopPropagation()}
-              className="absolute bottom-1 right-1 w-16 h-6 bg-background text-foreground text-xs font-bold px-1 rounded shadow-lg border border-primary/20 text-center"
+              className="absolute bottom-1 right-1 w-16 h-6 bg-background text-foreground text-xs font-bold px-1 rounded shadow-lg border border-border text-center"
             />
           )}
         </>

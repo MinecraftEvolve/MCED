@@ -48,14 +48,14 @@ export const BulkRecipeEditor: React.FC<BulkRecipeEditorProps> = ({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-card rounded-lg p-6 w-full max-w-2xl border border-primary/20">
+      <div className="bg-card rounded-lg p-6 w-full max-w-2xl border border-border">
         <h2 className="text-xl font-bold text-foreground mb-4">Bulk Edit {recipes.length} Recipes</h2>
 
         <div className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-foreground mb-2">Operation</label>
             <select
-              className="w-full px-3 py-2 bg-secondary border border-primary/20 rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full px-3 py-2 bg-secondary border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
               value={operation}
               onChange={(e) => setOperation(e.target.value as any)}
             >
@@ -71,7 +71,7 @@ export const BulkRecipeEditor: React.FC<BulkRecipeEditorProps> = ({
               <label className="block text-sm font-medium text-foreground mb-2">Text</label>
               <input
                 type="text"
-                className="w-full px-3 py-2 bg-secondary border border-primary/20 rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full px-3 py-2 bg-secondary border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
                 value={textValue}
                 onChange={(e) => setTextValue(e.target.value)}
                 placeholder={operation === "replace" ? "Text to remove" : "Text to add"}
@@ -86,7 +86,7 @@ export const BulkRecipeEditor: React.FC<BulkRecipeEditorProps> = ({
                 type="number"
                 min="0.1"
                 step="0.1"
-                className="w-full px-3 py-2 bg-secondary border border-primary/20 rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full px-3 py-2 bg-secondary border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
                 value={multiplier}
                 onChange={(e) => setMultiplier(parseFloat(e.target.value))}
               />

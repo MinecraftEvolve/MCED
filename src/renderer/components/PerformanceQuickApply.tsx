@@ -138,9 +138,9 @@ export function PerformanceQuickApply({ onClose }: Props) {
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
-      <div className="w-full max-w-xl mx-4 bg-card rounded-2xl border border-primary/30 shadow-2xl flex flex-col max-h-[80vh]" onClick={e => e.stopPropagation()}>
-        <div className="flex items-center gap-3 px-5 py-3.5 border-b border-primary/15 shrink-0">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 " onClick={onClose}>
+      <div className="w-full max-w-xl mx-4 bg-card rounded-lg border border-primary/30 shadow-lg flex flex-col max-h-[80vh]" onClick={e => e.stopPropagation()}>
+        <div className="flex items-center gap-3 px-5 py-3.5 border-b border-border shrink-0">
           <div className="p-1.5 rounded-lg bg-yellow-500/10 border border-yellow-500/20">
             <Zap className="w-4 h-4 text-yellow-400" />
           </div>
@@ -186,11 +186,11 @@ export function PerformanceQuickApply({ onClose }: Props) {
         </div>
 
         {phase === "idle" && applicable.length > 0 && (
-          <div className="flex items-center justify-between px-5 py-3 border-t border-primary/15 shrink-0">
+          <div className="flex items-center justify-between px-5 py-3 border-t border-border shrink-0">
             <div className="flex items-center gap-1.5 text-xs text-orange-400/80">
               <AlertTriangle className="w-3.5 h-3.5" />Merges into existing config files
             </div>
-            <button onClick={handleApply} disabled={selected.size === 0 || !currentInstance} className="flex items-center gap-1.5 text-sm px-4 py-2 rounded-xl bg-yellow-500/20 text-yellow-400 border border-yellow-500/30 disabled:opacity-40 font-semibold hover:bg-yellow-500/30">
+            <button onClick={handleApply} disabled={selected.size === 0 || !currentInstance} className="flex items-center gap-1.5 text-sm px-4 py-2 rounded-lg bg-yellow-500/20 text-yellow-400 border border-yellow-500/30 disabled:opacity-40 font-semibold hover:bg-yellow-500/30">
               <Zap className="w-3.5 h-3.5" />Apply {selected.size}
             </button>
           </div>

@@ -11,7 +11,7 @@
   align-items: center;
   gap: 8px;
   padding: 12px 20px;
-  background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--primary) / 0.8) 100%);
+  background: hsl(var(--primary));
   color: hsl(var(--primary-foreground));
   border: none;
   border-radius: 10px;
@@ -98,7 +98,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: linear-gradient(135deg, hsl(var(--card)) 0%, hsl(var(--card) / 0.8) 100%);
+  background: hsl(var(--card));
   border: 1px solid hsl(var(--border));
   border-radius: 12px;
   padding: 16px;
@@ -167,7 +167,7 @@
 }
 
 .btn-restore {
-  background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--primary) / 0.85) 100%);
+  background: hsl(var(--primary));
   color: hsl(var(--primary-foreground));
   box-shadow: 0 2px 4px hsl(var(--primary) / 0.2);
 }
@@ -211,7 +211,7 @@
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(4px);
+  
   z-index: 10000;
   display: flex;
   align-items: center;
@@ -340,11 +340,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(
-    135deg,
-    hsl(var(--destructive) / 0.1) 0%,
-    hsl(var(--destructive) / 0.05) 100%
-  );
+  background: hsl(var(--destructive) / 0.12);
   border: 2px solid hsl(var(--destructive) / 0.2);
   border-radius: 50%;
   color: hsl(var(--destructive));
@@ -376,11 +372,7 @@
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
-  background: linear-gradient(
-    135deg,
-    hsl(var(--destructive)) 0%,
-    hsl(var(--destructive) / 0.85) 100%
-  );
+  background: hsl(var(--destructive));
   color: hsl(var(--destructive-foreground));
   box-shadow: 0 2px 8px hsl(var(--destructive) / 0.3);
 }

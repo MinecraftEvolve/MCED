@@ -122,14 +122,14 @@ export function ModList() {
         )}
       </div>
 
-      <div className="space-y-3 border-t border-primary/20 bg-card/30 p-4 backdrop-blur-sm">
+      <div className="space-y-3 border-t border-border bg-card/30 p-4 ">
         {kubeJSDetected && (
           <button
             onClick={handleKubeJSClick}
-            className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold shadow-md transition-all duration-200 ${
+            className={`flex w-full items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold shadow-md transition-all duration-200 ${
               viewMode === "kubejs"
-                ? "scale-[1.01] bg-gradient-to-r from-purple-600 to-purple-700 text-white shadow-purple-500/30"
-                : "border-2 border-purple-500/20 bg-purple-600/10 text-purple-400 hover:border-purple-500/40 hover:bg-purple-600/20 hover:scale-[1.01]"
+                ? "bg-primary text-primary-foreground "
+                : "border border-border bg-primary/10 text-primary hover:border-primary/40 hover:bg-primary/20 "
             }`}
             title="Open KubeJS Editor"
           >
@@ -141,7 +141,7 @@ export function ModList() {
         <button
           onClick={handleMigrateAll}
           disabled={isMigrating || !currentInstance}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary/10 px-4 py-3 text-sm font-semibold text-primary transition-all duration-200 hover:bg-primary/20 hover:scale-[1.01] disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary/10 px-4 py-3 text-sm font-semibold text-primary transition-all duration-200 hover:bg-primary/20 disabled:cursor-not-allowed disabled:opacity-50"
           title="Move all server configs to defaultconfigs folder"
         >
           <FolderSync size={16} />

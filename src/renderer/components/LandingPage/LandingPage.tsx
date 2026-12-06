@@ -123,7 +123,7 @@ export function LandingPage({ onSelectInstance, onLaunchInstance, recentInstance
                         e.stopPropagation();
                         onLaunchInstance(instance.path, instance.launcher, instance.minecraftVersion, instance.loader);
                       }}
-                      className="absolute top-1/2 right-3 -translate-y-1/2 p-1.5 bg-green-500/20 hover:bg-green-500/40 text-green-400 rounded-lg opacity-0 group-hover/lcard:opacity-100 transition-all border border-green-500/30 hover:scale-110"
+                      className="absolute top-1/2 right-3 -translate-y-1/2 p-1.5 bg-green-500/20 hover:bg-green-500/40 text-green-400 rounded-lg opacity-0 group-hover/lcard:opacity-100 transition-all border border-green-500/30 "
                       title="Launch Minecraft"
                     >
                       <Play className="w-3.5 h-3.5" />

@@ -21,11 +21,11 @@ export const DataPackManager: React.FC<DataPackManagerProps> = ({ instancePath }
 
   return (
     <div className="flex flex-col h-full bg-background">
-      <div className="flex items-center gap-2 px-4 py-3 border-b border-primary/20 bg-secondary/30">
+      <div className="flex items-center gap-2 px-4 py-3 border-b border-border bg-secondary/30">
         <h3 className="text-lg font-semibold text-foreground">Data Pack Integration</h3>
       </div>
 
-      <div className="flex border-b border-primary/20 bg-secondary/20">
+      <div className="flex border-b border-border bg-secondary/20">
         {tabs.map(({ id, label, icon: Icon }) => (
           <button
             key={id}

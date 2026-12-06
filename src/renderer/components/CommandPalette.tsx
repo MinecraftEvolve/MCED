@@ -50,7 +50,7 @@ export function CommandPalette({ onClose, onOpenSettings }: Props) {
         id: "action:mods",
         label: "Mod List",
         sublabel: "Browse all mods",
-        icon: <Box className="w-4 h-4 text-purple-400" />,
+        icon: <Box className="w-4 h-4 text-primary" />,
         category: "action",
         action: () => { setViewMode("mods"); onClose(); },
       },
@@ -131,16 +131,16 @@ export function CommandPalette({ onClose, onOpenSettings }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-start justify-center pt-[15vh] bg-black/60 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-start justify-center pt-[15vh] bg-black/60 "
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl mx-4 bg-card rounded-2xl border border-primary/30 shadow-2xl shadow-primary/10 overflow-hidden"
+        className="w-full max-w-xl mx-4 bg-card rounded-lg border border-primary/30 shadow-lg overflow-hidden"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKey}
       >
         {/* Search input */}
-        <div className="flex items-center gap-3 px-4 py-3 border-b border-primary/15">
+        <div className="flex items-center gap-3 px-4 py-3 border-b border-border">
           <Search className="w-4 h-4 text-muted-foreground shrink-0" />
           <input
             ref={inputRef}
@@ -151,7 +151,7 @@ export function CommandPalette({ onClose, onOpenSettings }: Props) {
             autoComplete="off"
             spellCheck={false}
           />
-          <kbd className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-muted-foreground font-mono border border-primary/20">
+          <kbd className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-muted-foreground font-mono border border-border">
             ESC
           </kbd>
         </div>
@@ -203,7 +203,7 @@ export function CommandPalette({ onClose, onOpenSettings }: Props) {
         </div>
 
         {/* Footer hint */}
-        <div className="flex items-center gap-3 px-4 py-2 border-t border-primary/10 text-[10px] text-muted-foreground opacity-50">
+        <div className="flex items-center gap-3 px-4 py-2 border-t border-border text-[10px] text-muted-foreground opacity-50">
           <span><kbd className="font-mono">↑↓</kbd> navigate</span>
           <span><kbd className="font-mono">↵</kbd> select</span>
           <span><kbd className="font-mono">Esc</kbd> close</span>

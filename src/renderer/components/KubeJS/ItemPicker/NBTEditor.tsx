@@ -30,7 +30,7 @@ export const NBTEditor: React.FC<NBTEditorProps> = ({ nbt, onChange }) => {
     <div className="space-y-2">
       <label className="block text-sm font-medium text-foreground">NBT Data (JSON)</label>
       <textarea
-        className="w-full h-32 px-3 py-2 bg-secondary border border-primary/20 rounded-lg text-foreground font-mono text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+        className="w-full h-32 px-3 py-2 bg-secondary border border-border rounded-lg text-foreground font-mono text-sm focus:outline-none focus:ring-2 focus:ring-primary"
         value={jsonInput}
         onChange={(e) => handleChange(e.target.value)}
         placeholder='{"Enchantments":[{"id":"minecraft:sharpness","lvl":5}]}'

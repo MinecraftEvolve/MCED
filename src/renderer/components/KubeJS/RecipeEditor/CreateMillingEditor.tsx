@@ -217,7 +217,7 @@ export const CreateMillingEditor: React.FC<CreateMillingEditorProps> = ({
                             Math.max(1, Math.min(64, parseInt(e.target.value) || 1))
                           )
                         }
-                        className="w-16 px-2 py-1 bg-secondary border border-primary/20 rounded text-sm text-foreground focus:outline-none focus:border-primary"
+                        className="w-16 px-2 py-1 bg-secondary border border-border rounded text-sm text-foreground focus:outline-none focus:border-primary"
                       />
                     </div>
                     <div>
@@ -237,7 +237,7 @@ export const CreateMillingEditor: React.FC<CreateMillingEditorProps> = ({
                             Math.max(0, Math.min(100, parseInt(e.target.value) || 100)) / 100
                           )
                         }
-                        className="w-16 px-2 py-1 bg-secondary border border-primary/20 rounded text-sm text-foreground focus:outline-none focus:border-primary"
+                        className="w-16 px-2 py-1 bg-secondary border border-border rounded text-sm text-foreground focus:outline-none focus:border-primary"
                       />
                     </div>
                   </div>
@@ -248,13 +248,13 @@ export const CreateMillingEditor: React.FC<CreateMillingEditorProps> = ({
         </div>
       </div>
 
-      <div className="flex items-center justify-end gap-3 pt-4 border-t border-primary/20">
+      <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
         <button
           onClick={() => {
             setInput(null);
             setOutputs([null, null, null]);
           }}
-          className="px-4 py-2 bg-secondary hover:bg-secondary/80 border border-primary/20 rounded text-sm text-foreground transition-colors"
+          className="px-4 py-2 bg-secondary hover:bg-secondary/80 border border-border rounded text-sm text-foreground transition-colors"
         >
           Clear
         </button>
@@ -269,12 +269,12 @@ export const CreateMillingEditor: React.FC<CreateMillingEditorProps> = ({
 
       {/* Code Preview */}
       {input && outputs.some((o) => o !== null) && (
-        <div className="bg-muted/30 border border-primary/20 rounded-lg p-4">
+        <div className="bg-muted/30 border border-border rounded-lg p-4">
           <h3 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-2">
             <span className="text-primary">{"</>"}</span>
             Generated Code
           </h3>
-          <pre className="text-xs font-mono text-foreground bg-background/50 p-3 rounded border border-primary/20 overflow-x-auto">
+          <pre className="text-xs font-mono text-foreground bg-background/50 p-3 rounded border border-border overflow-x-auto">
             {`event.recipes.create.milling([
 ${outputs
   .filter((o) => o !== null)

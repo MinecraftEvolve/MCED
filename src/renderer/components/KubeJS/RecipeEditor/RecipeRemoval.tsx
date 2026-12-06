@@ -101,7 +101,7 @@ export const RecipeRemoval: React.FC<RecipeRemovalProps> = ({ instancePath, onCl
   return (
     <div className="p-4 h-full flex flex-col bg-background">
       {/* Header */}
-      <div className="flex items-center justify-between mb-4 pb-3 border-b border-primary/20">
+      <div className="flex items-center justify-between mb-4 pb-3 border-b border-border">
         <h2 className="text-xl font-semibold text-foreground">Remove Recipes</h2>
         <button onClick={onClose} className="p-1.5 hover:bg-secondary rounded transition-colors">
           <X className="w-5 h-5 text-muted-foreground" />
@@ -123,7 +123,7 @@ export const RecipeRemoval: React.FC<RecipeRemovalProps> = ({ instancePath, onCl
               </button>
             </div>
 
-            <div className="bg-muted/50 border border-primary/20 rounded p-2 mb-3">
+            <div className="bg-muted/50 border border-border rounded p-2 mb-3">
               <p className="text-xs text-muted-foreground">
                 Build your recipe removal filters. Use tags with # prefix (e.g., #minecraft:wool).
                 Multiple filters are combined with AND logic.
@@ -136,13 +136,13 @@ export const RecipeRemoval: React.FC<RecipeRemovalProps> = ({ instancePath, onCl
             {filters.map((filter, _index) => (
               <div
                 key={filter.id}
-                className="flex gap-2 items-start bg-secondary/50 p-3 rounded border border-primary/20"
+                className="flex gap-2 items-start bg-secondary/50 p-3 rounded border border-border"
               >
                 <div className="flex-1 space-y-2">
                   <select
                     value={filter.type}
                     onChange={(e) => updateFilter(filter.id, "type", e.target.value)}
-                    className="w-full px-2 py-1.5 bg-background border border-primary/20 rounded text-sm text-foreground focus:outline-none focus:border-primary"
+                    className="w-full px-2 py-1.5 bg-background border border-border rounded text-sm text-foreground focus:outline-none focus:border-primary"
                   >
                     {filterTypes.map((ft) => (
                       <option key={ft.value} value={ft.value}>
@@ -168,7 +168,7 @@ export const RecipeRemoval: React.FC<RecipeRemovalProps> = ({ instancePath, onCl
                                 ? "minecraft:crafting_shaped"
                                 : "Enter value..."
                     }
-                    className="w-full px-2 py-1.5 bg-background border border-primary/20 rounded text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary"
+                    className="w-full px-2 py-1.5 bg-background border border-border rounded text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary"
                   />
                 </div>
 
@@ -197,7 +197,7 @@ export const RecipeRemoval: React.FC<RecipeRemovalProps> = ({ instancePath, onCl
         {/* Right: Code Preview */}
         <div className="flex-1 flex flex-col min-w-0">
           <h3 className="text-sm font-medium text-foreground mb-2">Generated Code Preview</h3>
-          <div className="flex-1 bg-secondary/30 border border-primary/20 rounded p-3 overflow-auto">
+          <div className="flex-1 bg-secondary/30 border border-border rounded p-3 overflow-auto">
             <pre className="text-xs text-foreground font-mono whitespace-pre-wrap">
               {previewCode || "// Configure filters to see preview..."}
             </pre>
@@ -206,7 +206,7 @@ export const RecipeRemoval: React.FC<RecipeRemovalProps> = ({ instancePath, onCl
       </div>
 
       {/* Actions */}
-      <div className="flex items-center justify-end gap-2 mt-4 pt-3 border-t border-primary/20">
+      <div className="flex items-center justify-end gap-2 mt-4 pt-3 border-t border-border">
         <button
           onClick={onClose}
           className="px-4 py-2 bg-secondary text-foreground rounded text-sm font-medium hover:bg-secondary/80 transition-colors"

@@ -65,12 +65,12 @@ export function SmartSearch({ isOpen, onClose, onSelect, initialQuery = "" }: Sm
   const indexed = smartSearchService.getIndexedCount();
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 pt-20 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 pt-20 " onClick={onClose}>
       <div
-        className="w-full max-w-2xl rounded-2xl border-2 border-primary/30 bg-card shadow-2xl shadow-black/50"
+        className="w-full max-w-2xl rounded-lg border border-primary/30 bg-card shadow-lg shadow-black/50"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="border-b-2 border-primary/20 p-4">
+        <div className="border-b-2 border-border p-4">
           <div className="relative">
             <input
               ref={inputRef}
@@ -78,7 +78,7 @@ export function SmartSearch({ isOpen, onClose, onSelect, initialQuery = "" }: Sm
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={onKeyDown}
               placeholder="Search every setting… e.g. render distance, mod:create, value:true"
-              className="w-full rounded-xl border-2 border-primary/20 bg-secondary/60 px-4 py-3 pl-12 text-lg text-foreground outline-none focus:border-primary/50"
+              className="w-full rounded-lg border border-border bg-secondary/60 px-4 py-3 pl-12 text-lg text-foreground outline-none focus:border-primary/50"
             />
             <Search className="absolute left-4 top-3.5 h-6 w-6 text-muted-foreground" />
           </div>
@@ -88,7 +88,7 @@ export function SmartSearch({ isOpen, onClose, onSelect, initialQuery = "" }: Sm
               className={`rounded-full border px-2 py-0.5 transition-colors ${
                 changedOnly
                   ? "border-primary bg-primary text-primary-foreground"
-                  : "border-primary/20 hover:border-primary/50"
+                  : "border-border hover:border-primary/50"
               }`}
             >
               Changed from default
@@ -144,9 +144,9 @@ export function SmartSearch({ isOpen, onClose, onSelect, initialQuery = "" }: Sm
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-primary/10 px-4 py-3 text-xs text-muted-foreground">
+        <div className="flex items-center justify-between border-t border-border px-4 py-3 text-xs text-muted-foreground">
           <span>↑↓ to move · Enter to open · Esc to close</span>
-          <button onClick={onClose} className="inline-flex items-center gap-1 rounded-lg border border-primary/20 px-2 py-1 hover:bg-primary/10">
+          <button onClick={onClose} className="inline-flex items-center gap-1 rounded-lg border border-border px-2 py-1 hover:bg-primary/10">
             <X className="h-3.5 w-3.5" /> Close
           </button>
         </div>

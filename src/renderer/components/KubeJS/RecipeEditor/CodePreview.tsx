@@ -39,7 +39,7 @@ export const CodePreview: React.FC<CodePreviewProps> = ({
           : m[2]
             ? "text-yellow-400"
             : m[3]
-              ? "text-purple-400"
+              ? "text-primary"
               : m[4]
                 ? "text-green-400"
                 : m[5]
@@ -58,7 +58,7 @@ export const CodePreview: React.FC<CodePreviewProps> = ({
         if (m[1]) {
           out += span(m[2] ? "text-blue-400" : "text-yellow-400", m[1]) + escapeHtml(m[2] ?? "");
         } else if (m[3]) {
-          out += span("text-purple-400", m[3]);
+          out += span("text-primary", m[3]);
         } else {
           out += span("text-orange-400", m[4]);
         }
@@ -70,8 +70,8 @@ export const CodePreview: React.FC<CodePreviewProps> = ({
   };
 
   return (
-    <div className="bg-background rounded-lg border border-primary/20 overflow-hidden">
-      <div className="flex items-center justify-between px-4 py-2 bg-muted border-b border-primary/20">
+    <div className="bg-background rounded-lg border border-border overflow-hidden">
+      <div className="flex items-center justify-between px-4 py-2 bg-muted border-b border-border">
         <div className="flex items-center gap-2 text-foreground">
           <Code className="w-4 h-4" />
           <span className="text-sm font-medium">{title}</span>

@@ -108,7 +108,7 @@ export const KubeJSEditor: React.FC<KubeJSEditorProps> = ({ instancePath }) => {
           <p className="text-destructive mb-4">{error}</p>
           <button
             onClick={detectKubeJS}
-            className="px-4 py-2 bg-secondary hover:bg-secondary/80 border border-primary/20 text-foreground rounded transition-colors"
+            className="px-4 py-2 bg-secondary hover:bg-secondary/80 border border-border text-foreground rounded transition-colors"
           >
             Retry
           </button>
@@ -143,7 +143,7 @@ export const KubeJSEditor: React.FC<KubeJSEditorProps> = ({ instancePath }) => {
   return (
     <div className="h-full flex flex-col bg-background overflow-hidden">
       {/* Header */}
-      <div className="flex-shrink-0 px-6 py-2 border-b border-primary/20 bg-muted/30">
+      <div className="flex-shrink-0 px-6 py-2 border-b border-border bg-muted/30">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-lg font-semibold flex items-center gap-2 text-foreground">
@@ -158,7 +158,7 @@ export const KubeJSEditor: React.FC<KubeJSEditorProps> = ({ instancePath }) => {
           </div>
           <button
             onClick={detectKubeJS}
-            className="px-3 py-1.5 bg-secondary hover:bg-secondary/80 border border-primary/20 rounded text-sm flex items-center gap-2 transition-colors text-foreground"
+            className="px-3 py-1.5 bg-secondary hover:bg-secondary/80 border border-border rounded text-sm flex items-center gap-2 transition-colors text-foreground"
           >
             <RefreshCw className="w-4 h-4" />
             Refresh
@@ -168,16 +168,16 @@ export const KubeJSEditor: React.FC<KubeJSEditorProps> = ({ instancePath }) => {
 
       {/* Addons List */}
       {kubeJSInfo.addons.length > 0 && (
-        <div className="flex-shrink-0 px-6 py-2 border-b border-primary/20 bg-muted/30">
+        <div className="flex-shrink-0 px-6 py-2 border-b border-border bg-muted/30">
           <h3 className="text-xs font-semibold mb-2 text-foreground flex items-center gap-2">
-            <Code className="w-3 h-3 text-purple-500" />
+            <Code className="w-3 h-3 text-primary" />
             Detected Addons
           </h3>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2 max-h-32 overflow-y-auto pr-2">
             {kubeJSInfo.addons.map((addon) => (
               <div
                 key={addon.id}
-                className="bg-secondary hover:bg-secondary/80 p-2 rounded border border-primary/20 hover:border-primary/20/80 transition-all"
+                className="bg-secondary hover:bg-secondary/80 p-2 rounded border border-border hover:border-border/80 transition-all"
               >
                 <div className="flex items-center justify-between mb-1">
                   <h4 className="font-medium text-foreground text-xs truncate flex-1">
@@ -191,7 +191,7 @@ export const KubeJSEditor: React.FC<KubeJSEditorProps> = ({ instancePath }) => {
                   {addon.features.slice(0, 1).map((feature) => (
                     <span
                       key={feature}
-                      className="text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 rounded border border-primary/20"
+                      className="text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 rounded border border-border"
                     >
                       {feature.replace(/_/g, " ")}
                     </span>
@@ -209,7 +209,7 @@ export const KubeJSEditor: React.FC<KubeJSEditorProps> = ({ instancePath }) => {
       )}
 
       {/* Tab Navigation */}
-      <div className="flex-shrink-0 px-6 border-b border-primary/20 bg-background">
+      <div className="flex-shrink-0 px-6 border-b border-border bg-background">
         <div className="flex gap-1 -mb-px overflow-x-auto">
           <button
             onClick={() => setActiveTab("recipes")}

@@ -192,7 +192,7 @@ export const SmithingEditor: React.FC<SmithingEditorProps> = ({
             </span>
           </div>
 
-          <Hammer className="text-purple-500" size={32} />
+          <Hammer className="text-primary" size={32} />
 
           {/* Result */}
           <div className="flex flex-col items-center">

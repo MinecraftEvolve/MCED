@@ -100,17 +100,17 @@ export const ToastNotification: React.FC<Notification> = ({ type, title, message
   };
 
   const typeStyles = {
-    success: "bg-gradient-to-r from-green-500 to-green-600 border-2 border-green-400/30 shadow-xl shadow-green-500/20",
-    error: "bg-gradient-to-r from-red-500 to-red-600 border-2 border-red-400/30 shadow-xl shadow-red-500/20",
-    warning: "bg-gradient-to-r from-amber-500 to-amber-600 border-2 border-amber-400/30 shadow-xl shadow-amber-500/20",
-    info: "bg-gradient-to-r from-primary to-purple-600 border-2 border-primary/30 shadow-xl shadow-primary/20",
+    success: "bg-green-600 border border-green-500 shadow-md",
+    error: "bg-red-600 border border-red-500 shadow-md",
+    warning: "bg-amber-600 border border-amber-500 shadow-md",
+    info: "bg-primary border border-primary shadow-md",
   };
 
   return (
     <div
       className={`
       fixed bottom-4 right-4 z-50 max-w-sm animate-in slide-in-from-right duration-300
-      ${typeStyles[type]} text-white px-5 py-4 rounded-xl flex items-start gap-3 hover:scale-105 transition-transform
+      ${typeStyles[type]} text-white px-5 py-4 rounded-lg flex items-start gap-3 transition-transform
       ${!duration ? "cursor-pointer" : ""}
     `}
     >

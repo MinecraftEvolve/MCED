@@ -9,11 +9,11 @@ export function Sidebar() {
 
   return (
     <aside
-      className={`${isCollapsed ? "w-12" : compactView ? "w-64" : "w-80"} flex flex-col border-r border-primary/20 bg-gradient-to-b from-card/30 to-background shadow-lg transition-all duration-300`}
+      className={`${isCollapsed ? "w-12" : compactView ? "w-64" : "w-80"} flex flex-col border-r border-border bg-card/50 transition-all duration-300`}
     >
       <button
         onClick={() => setIsCollapsed(!isCollapsed)}
-        className="absolute -right-3 top-4 z-10 h-6 w-6 rounded-full border border-primary/30 bg-card shadow-md transition-all hover:border-purple-500/40 hover:bg-purple-500/10"
+        className="absolute -right-3 top-4 z-10 h-6 w-6 rounded-full border border-primary/30 bg-card shadow-md transition-all hover:border-primary/40 hover:bg-primary/10"
         title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
       >
         {isCollapsed ? (

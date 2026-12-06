@@ -42,7 +42,7 @@ export const TagCycler: React.FC<TagCyclerProps> = ({ tagId, instancePath }) => 
       ) : (
         <Tag className="w-5 h-5 text-muted-foreground opacity-60" />
       )}
-      <div className="absolute -top-1 -left-1 bg-purple-600 text-white text-[8px] font-bold px-0.5 rounded leading-tight z-10">
+      <div className="absolute -top-1 -left-1 bg-primary text-white text-[8px] font-bold px-0.5 rounded leading-tight z-10">
         #
       </div>
     </div>

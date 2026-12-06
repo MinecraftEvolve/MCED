@@ -86,7 +86,7 @@ export const RecipeConditionsBuilder: React.FC<RecipeConditionsBuilderProps> = (
               <select
                 value={condition.type}
                 onChange={(e) => updateCondition(index, "type", e.target.value)}
-                className="flex-1 px-3 py-2 bg-secondary border border-primary/20 rounded-lg text-foreground focus:outline-none focus:border-primary"
+                className="flex-1 px-3 py-2 bg-secondary border border-border rounded-lg text-foreground focus:outline-none focus:border-primary"
               >
                 {conditionTypes.map((ct) => (
                   <option key={ct.id} value={ct.id}>
@@ -101,7 +101,7 @@ export const RecipeConditionsBuilder: React.FC<RecipeConditionsBuilderProps> = (
                   value={condition.value}
                   onChange={(e) => updateCondition(index, "value", e.target.value)}
                   placeholder={conditionTypes.find((ct) => ct.id === condition.type)?.placeholder}
-                  className="flex-1 px-3 py-2 bg-secondary border border-primary/20 rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary"
+                  className="flex-1 px-3 py-2 bg-secondary border border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary"
                 />
               )}
 

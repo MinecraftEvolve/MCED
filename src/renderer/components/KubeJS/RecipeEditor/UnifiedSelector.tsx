@@ -91,8 +91,8 @@ export const UnifiedSelector: React.FC<UnifiedSelectorProps> = ({
         );
       case "tag":
         return (
-          <div className="w-8 h-8 bg-purple-500/20 rounded flex items-center justify-center">
-            <Tag className="w-5 h-5 text-purple-400" />
+          <div className="w-8 h-8 bg-primary/20 rounded flex items-center justify-center">
+            <Tag className="w-5 h-5 text-primary" />
           </div>
         );
     }
@@ -133,7 +133,7 @@ export const UnifiedSelector: React.FC<UnifiedSelectorProps> = ({
 
       {isOpen && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-card rounded-lg shadow-xl w-full max-w-4xl max-h-[80vh] flex flex-col">
+          <div className="bg-card rounded-lg shadow-lg w-full max-w-4xl max-h-[80vh] flex flex-col">
             {/* Type Selector */}
             {allowedTypes.length > 1 && (
               <div className="p-4 border-b border">

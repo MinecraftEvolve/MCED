@@ -310,7 +310,7 @@ export function BackupManager() {
               className="delete-dialog-icon"
               style={{
                 background:
-                  "linear-gradient(135deg, hsl(var(--primary) / 0.1) 0%, hsl(var(--primary) / 0.05) 100%)",
+                  "hsl(var(--primary) / 0.1)",
                 borderColor: "hsl(var(--primary) / 0.2)",
               }}
             >
@@ -336,7 +336,7 @@ export function BackupManager() {
                 className="btn-delete-confirm"
                 style={{
                   background:
-                    "linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--primary) / 0.85) 100%)",
+                    "hsl(var(--primary))",
                   boxShadow: "0 2px 8px hsl(var(--primary) / 0.3)",
                 }}
               >

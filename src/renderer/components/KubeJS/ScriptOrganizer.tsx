@@ -147,7 +147,7 @@ export const ScriptOrganizer: React.FC<ScriptOrganizerProps> = ({
 
             <div className="flex gap-2">
               <button
-                className="px-3 py-1.5 bg-secondary hover:bg-secondary/80 border border-primary/20 rounded text-sm flex items-center gap-2 transition-colors text-foreground disabled:opacity-50"
+                className="px-3 py-1.5 bg-secondary hover:bg-secondary/80 border border-border rounded text-sm flex items-center gap-2 transition-colors text-foreground disabled:opacity-50"
                 onClick={createBackup}
                 disabled={backingUp}
               >
@@ -156,7 +156,7 @@ export const ScriptOrganizer: React.FC<ScriptOrganizerProps> = ({
               </button>
 
               <button
-                className="px-3 py-1.5 bg-secondary hover:bg-secondary/80 border border-primary/20 rounded text-sm flex items-center gap-2 transition-colors text-foreground"
+                className="px-3 py-1.5 bg-secondary hover:bg-secondary/80 border border-border rounded text-sm flex items-center gap-2 transition-colors text-foreground"
                 onClick={exportScripts}
               >
                 <Download className="w-4 h-4" />
@@ -164,7 +164,7 @@ export const ScriptOrganizer: React.FC<ScriptOrganizerProps> = ({
               </button>
 
               <button
-                className="px-3 py-1.5 bg-secondary hover:bg-secondary/80 border border-primary/20 rounded text-sm flex items-center gap-2 transition-colors text-foreground"
+                className="px-3 py-1.5 bg-secondary hover:bg-secondary/80 border border-border rounded text-sm flex items-center gap-2 transition-colors text-foreground"
                 onClick={importScripts}
               >
                 <Upload className="w-4 h-4" />

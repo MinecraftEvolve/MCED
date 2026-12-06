@@ -4,20 +4,20 @@
 
 :root {
   /* Background Colors - Pure Black Theme */
-  --bg-primary: #0a0a0a;
-  --bg-secondary: #0f0f0f;
-  --bg-tertiary: #1a1a1a;
-  --bg-quaternary: #252525;
+  --bg-primary: #14171c;
+  --bg-secondary: #171a20;
+  --bg-tertiary: #1f2329;
+  --bg-quaternary: #292e36;
 
   /* Surface Colors - Slightly Elevated Black */
-  --surface: #0f0f0f;
-  --surface-hover: #1a1a1a;
-  --surface-active: #252525;
+  --surface: #171a20;
+  --surface-hover: #1f2329;
+  --surface-active: #292e36;
 
   /* Border Colors - Subtle Purple Tints */
-  --border: #2d1b69;
-  --border-hover: #3d1b69;
-  --border-focus: #7c3aed;
+  --border: #2a2f3a;
+  --border-hover: #363c49;
+  --border-focus: #3b82f6;
 
   /* Text Colors - High Contrast */
   --text-primary: #fafafa;
@@ -26,12 +26,12 @@
   --text-muted: #6b7280;
 
   /* Brand Colors - Purple Accent */
-  --primary: #7c3aed;
-  --primary-hover: #6d28d9;
-  --primary-active: #5b21b6;
+  --primary: #3b82f6;
+  --primary-hover: #2563eb;
+  --primary-active: #1d4ed8;
 
-  --secondary: #8b5cf6;
-  --secondary-hover: #7c3aed;
+  --secondary: #60a5fa;
+  --secondary-hover: #3b82f6;
 
   /* State Colors */
   --destructive: #ef4444;
@@ -53,7 +53,7 @@
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -4px rgba(0, 0, 0, 0.3);
-  --shadow-purple: 0 4px 6px -1px rgba(124, 58, 237, 0.3);
+  --shadow-purple: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
 
   /* Animations */
   --transition-fast: 150ms ease-in-out;
@@ -134,7 +134,7 @@
   --item-bg: var(--surface);
   --item-hover: var(--surface-hover);
   --item-selected: var(--primary);
-  --item-selected-bg: rgba(124, 58, 237, 0.1);
+  --item-selected-bg: rgba(59, 130, 246, 0.12);
   --item-selected-shadow: var(--shadow-purple);
 
   /* KubeJS Specific */

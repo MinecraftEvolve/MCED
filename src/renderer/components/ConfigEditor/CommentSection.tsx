@@ -80,7 +80,7 @@ export function CommentSection({
                 value={commentText}
                 onChange={(e) => setCommentText(e.target.value)}
                 placeholder="Add your comment... (e.g., why you changed this value)"
-                className="w-full px-2 py-1 text-sm bg-background border border-primary/20 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
+                className="w-full px-2 py-1 text-sm bg-background border border-border rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
                 rows={3}
                 autoFocus
               />

@@ -66,7 +66,7 @@ export const FluidSelector: React.FC<FluidSelectorProps> = ({ onSelect, onClose 
 
   return (
     <>
-      <div className="p-4 border-b border-primary/20">
+      <div className="p-4 border-b border-border">
         <div className="flex items-center justify-between mb-2">
           <h3 className="text-lg font-semibold text-foreground">Select Fluid</h3>
           <div className="flex gap-2">
@@ -89,7 +89,7 @@ export const FluidSelector: React.FC<FluidSelectorProps> = ({ onSelect, onClose 
             placeholder="Search fluids..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-secondary border border-primary/20 rounded text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary"
+            className="w-full pl-10 pr-4 py-2 bg-secondary border border-border rounded text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary"
             autoFocus
           />
         </div>
@@ -106,9 +106,9 @@ export const FluidSelector: React.FC<FluidSelectorProps> = ({ onSelect, onClose 
               <button
                 key={fluid.id}
                 onClick={() => onSelect(fluid)}
-                className="flex items-center gap-3 p-3 bg-secondary hover:bg-secondary/80 border border-primary/20 rounded transition-colors text-left"
+                className="flex items-center gap-3 p-3 bg-secondary hover:bg-secondary/80 border border-border rounded transition-colors text-left"
               >
-                <div className="w-10 h-10 bg-secondary border border-primary/20 rounded flex items-center justify-center">
+                <div className="w-10 h-10 bg-secondary border border-border rounded flex items-center justify-center">
                   {fluid.texture ? (
                     <img
                       src={

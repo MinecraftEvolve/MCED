@@ -140,7 +140,7 @@ export function ConfigSync({ onClose }: Props) {
     "same": "text-muted-foreground opacity-40",
     "local-newer": "text-blue-400",
     "remote-newer": "text-green-400",
-    "local-only": "text-purple-400",
+    "local-only": "text-primary",
     "remote-only": "text-orange-400",
     "unknown": "text-muted-foreground",
   };
@@ -155,10 +155,10 @@ export function ConfigSync({ onClose }: Props) {
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
-      <div className="w-full max-w-2xl mx-4 bg-card rounded-2xl border border-primary/30 shadow-2xl flex flex-col max-h-[85vh]" onClick={e => e.stopPropagation()}>
-        <div className="flex items-center gap-3 px-5 py-3.5 border-b border-primary/15 shrink-0">
-          <div className="p-1.5 rounded-lg bg-primary/10 border border-primary/20">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 " onClick={onClose}>
+      <div className="w-full max-w-2xl mx-4 bg-card rounded-lg border border-primary/30 shadow-lg flex flex-col max-h-[85vh]" onClick={e => e.stopPropagation()}>
+        <div className="flex items-center gap-3 px-5 py-3.5 border-b border-border shrink-0">
+          <div className="p-1.5 rounded-lg bg-primary/10 border border-border">
             <ArrowLeftRight className="w-4 h-4 text-primary" />
           </div>
           <span className="font-semibold text-sm">Server Config Sync</span>
@@ -179,7 +179,7 @@ export function ConfigSync({ onClose }: Props) {
               {phase === "idle" && (
                 <div className="flex items-center justify-center py-16 flex-col gap-4">
                   <p className="text-sm text-muted-foreground opacity-60">Compare local and remote config folders</p>
-                  <button onClick={handleScan} className="flex items-center gap-2 text-sm px-4 py-2 rounded-xl bg-primary text-primary-foreground font-medium">
+                  <button onClick={handleScan} className="flex items-center gap-2 text-sm px-4 py-2 rounded-lg bg-primary text-primary-foreground font-medium">
                     <RefreshCw className="w-3.5 h-3.5" />Scan Files
                   </button>
                 </div>
@@ -196,7 +196,7 @@ export function ConfigSync({ onClose }: Props) {
               {(phase === "ready") && (
                 <>
                   {error && <div className="px-5 py-2 text-xs text-red-400">{error}</div>}
-                  <div className="flex items-center gap-3 px-5 py-2.5 border-b border-primary/10 text-xs text-muted-foreground sticky top-0 bg-card/90 backdrop-blur-sm">
+                  <div className="flex items-center gap-3 px-5 py-2.5 border-b border-border text-xs text-muted-foreground sticky top-0 bg-card/90 ">
                     <input type="checkbox" checked={selected.size > 0} onChange={toggleAll} className="rounded" />
                     <span>{entries.length} files — {entries.filter(e => e.status !== "same").length} differ</span>
                   </div>
@@ -214,14 +214,14 @@ export function ConfigSync({ onClose }: Props) {
             </div>
 
             {phase === "ready" && (
-              <div className="flex items-center gap-2 px-5 py-3 border-t border-primary/15 shrink-0">
-                <button onClick={() => setSyncDir("pull")} className={`flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border transition-colors ${syncDir === "pull" ? "bg-primary/20 border-primary/40 text-primary" : "border-primary/20 text-muted-foreground"}`}>
+              <div className="flex items-center gap-2 px-5 py-3 border-t border-border shrink-0">
+                <button onClick={() => setSyncDir("pull")} className={`flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border transition-colors ${syncDir === "pull" ? "bg-primary/20 border-primary/40 text-primary" : "border-border text-muted-foreground"}`}>
                   <Download className="w-3.5 h-3.5" />Pull from remote
                 </button>
-                <button onClick={() => setSyncDir("push")} className={`flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border transition-colors ${syncDir === "push" ? "bg-primary/20 border-primary/40 text-primary" : "border-primary/20 text-muted-foreground"}`}>
+                <button onClick={() => setSyncDir("push")} className={`flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border transition-colors ${syncDir === "push" ? "bg-primary/20 border-primary/40 text-primary" : "border-border text-muted-foreground"}`}>
                   <Upload className="w-3.5 h-3.5" />Push to remote
                 </button>
-                <button onClick={handleSync} disabled={selected.size === 0} className="ml-auto flex items-center gap-1.5 text-sm px-4 py-2 rounded-xl bg-primary text-primary-foreground disabled:opacity-40 font-semibold">
+                <button onClick={handleSync} disabled={selected.size === 0} className="ml-auto flex items-center gap-1.5 text-sm px-4 py-2 rounded-lg bg-primary text-primary-foreground disabled:opacity-40 font-semibold">
                   <ArrowLeftRight className="w-3.5 h-3.5" />Sync {selected.size} file{selected.size !== 1 ? "s" : ""}
                 </button>
               </div>

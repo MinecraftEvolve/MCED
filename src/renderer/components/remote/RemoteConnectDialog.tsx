@@ -92,7 +92,7 @@ export function RemoteConnectDialog({ existing, onSave, onClose }: Props) {
       <div className="p-6 space-y-5">
         {/* Setup hint (new connections only) */}
         {!isEdit && (
-          <div className="flex gap-3 p-3 rounded-xl bg-primary/5 border border-primary/20">
+          <div className="flex gap-3 p-3 rounded-lg bg-primary/5 border border-border">
             <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
             <div className="text-xs text-muted-foreground leading-relaxed">
               Run{" "}
@@ -115,7 +115,7 @@ export function RemoteConnectDialog({ existing, onSave, onClose }: Props) {
           <div className="relative">
             <Server className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <input
-              className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-background/60 border border-primary/20 hover:border-primary/40 focus:border-primary outline-none text-sm transition-colors"
+              className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-background/60 border border-border hover:border-primary/40 focus:border-primary outline-none text-sm transition-colors"
               placeholder="My Minecraft Server"
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -131,14 +131,14 @@ export function RemoteConnectDialog({ existing, onSave, onClose }: Props) {
           </label>
           <div className="flex gap-2">
             <input
-              className="flex-1 px-3 py-2.5 rounded-xl bg-background/60 border border-primary/20 hover:border-primary/40 focus:border-primary outline-none text-sm transition-colors"
+              className="flex-1 px-3 py-2.5 rounded-lg bg-background/60 border border-border hover:border-primary/40 focus:border-primary outline-none text-sm transition-colors"
               placeholder="192.168.1.100  or  play.example.com"
               value={host}
               onChange={(e) => setHost(e.target.value)}
             />
             <div className="flex flex-col gap-0.5">
               <input
-                className="w-24 px-3 py-2.5 rounded-xl bg-background/60 border border-primary/20 hover:border-primary/40 focus:border-primary outline-none text-sm text-center transition-colors"
+                className="w-24 px-3 py-2.5 rounded-lg bg-background/60 border border-border hover:border-primary/40 focus:border-primary outline-none text-sm text-center transition-colors"
                 type="number"
                 min={1}
                 max={65535}
@@ -169,7 +169,7 @@ export function RemoteConnectDialog({ existing, onSave, onClose }: Props) {
           <div className="relative">
             <Key className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <input
-              className="w-full pl-9 pr-10 py-2.5 rounded-xl bg-background/60 border border-primary/20 hover:border-primary/40 focus:border-primary outline-none text-sm font-mono transition-colors"
+              className="w-full pl-9 pr-10 py-2.5 rounded-lg bg-background/60 border border-border hover:border-primary/40 focus:border-primary outline-none text-sm font-mono transition-colors"
               type={showKey ? "text" : "password"}
               placeholder={isEdit ? "•••••••• (unchanged)" : "Paste key from mced-remote.properties"}
               value={apiKey}
@@ -188,7 +188,7 @@ export function RemoteConnectDialog({ existing, onSave, onClose }: Props) {
         {/* Test result */}
         {testResult && (
           <div
-            className={`flex items-center gap-2.5 text-xs px-4 py-2.5 rounded-xl border ${
+            className={`flex items-center gap-2.5 text-xs px-4 py-2.5 rounded-lg border ${
               testResult.ok
                 ? "bg-green-500/10 text-green-400 border-green-500/30"
                 : "bg-red-500/10 text-red-400 border-red-500/30"
@@ -204,11 +204,11 @@ export function RemoteConnectDialog({ existing, onSave, onClose }: Props) {
         )}
 
         {/* Actions */}
-        <div className="flex items-center justify-between pt-1 gap-3 border-t border-primary/10">
+        <div className="flex items-center justify-between pt-1 gap-3 border-t border-border">
           <button
             onClick={handleTest}
             disabled={testing || !host.trim()}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl border border-primary/30 hover:bg-primary/10 text-sm disabled:opacity-40 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg border border-primary/30 hover:bg-primary/10 text-sm disabled:opacity-40 transition-colors"
           >
             {testing ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -221,14 +221,14 @@ export function RemoteConnectDialog({ existing, onSave, onClose }: Props) {
           <div className="flex gap-2">
             <button
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-primary/20 hover:bg-primary/10 text-sm transition-colors"
+              className="px-4 py-2 rounded-lg border border-border hover:bg-primary/10 text-sm transition-colors"
             >
               Cancel
             </button>
             <button
               onClick={handleSave}
               disabled={saving || !valid}
-              className="flex items-center gap-2 px-5 py-2 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-semibold disabled:opacity-40 transition-colors shadow-lg shadow-primary/20"
+              className="flex items-center gap-2 px-5 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-semibold disabled:opacity-40 transition-colors shadow-lg "
             >
               {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               {isEdit ? "Save & Reconnect" : "Save & Connect"}

@@ -5,7 +5,7 @@
   right: 0;
   bottom: 0;
   background: rgba(0, 0, 0, 0.95);
-  backdrop-filter: blur(20px);
+  
   display: flex;
   align-items: center;
   justify-content: center;
@@ -52,7 +52,7 @@
 }
 
 .changelog-btn {
-  background: #9333ea;
+  background: #3b82f6;
   color: white;
   border: none;
   border-radius: 8px;
@@ -67,7 +67,7 @@
 }
 
 .changelog-btn:hover {
-  background: #7c3aed;
+  background: #3b82f6;
   transform: translateY(-1px);
 }
 
@@ -137,7 +137,7 @@
 
 .changelog-session-count {
   font-size: 13px;
-  color: #9333ea;
+  color: #3b82f6;
   font-weight: 600;
 }
 
@@ -180,7 +180,7 @@
 
 .changelog-setting {
   font-size: 13px;
-  color: #9333ea;
+  color: #3b82f6;
   margin-bottom: 8px;
   font-family: "Courier New", monospace;
 }

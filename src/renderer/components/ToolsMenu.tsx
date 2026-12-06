@@ -21,7 +21,7 @@ const SECTIONS: { label: string; items: ToolItem[] }[] = [
     items: [
       { id: "configTemplates", label: "Config Templates", icon: Wand2 },
       { id: "bulkReplace", label: "Bulk Find & Replace", icon: Replace, needsInstance: true },
-      { id: "configPatch", label: "Config Patch (export / apply)", icon: GitPullRequestArrow, needsInstance: true, color: "text-purple-400" },
+      { id: "configPatch", label: "Config Patch (export / apply)", icon: GitPullRequestArrow, needsInstance: true, color: "text-primary" },
       { id: "configReset", label: "Reset to Defaults", icon: RotateCcw, needsInstance: true, color: "text-orange-400" },
       { id: "configValidator", label: "Validate Config Files", icon: ShieldCheck, needsInstance: true, color: "text-green-400" },
       { id: "configSync", label: "Server Config Sync", icon: ArrowLeftRight, needsInstance: true, color: "text-green-400" },
@@ -37,7 +37,7 @@ const SECTIONS: { label: string; items: ToolItem[] }[] = [
       { id: "crashAnalyzer", label: "Crash Log Analyzer", icon: AlertTriangle, color: "text-orange-400" },
       { id: "startupLog", label: "Startup Log Analyzer", icon: Activity, needsInstance: true, color: "text-green-400" },
       { id: "instanceDiff", label: "Instance Diff", icon: GitCompare, needsInstance: true, color: "text-blue-400" },
-      { id: "dependencyGraph", label: "Dependency Graph", icon: GitBranch, needsInstance: true, color: "text-purple-400" },
+      { id: "dependencyGraph", label: "Dependency Graph", icon: GitBranch, needsInstance: true, color: "text-primary" },
       { id: "backups", label: "Instance Backup", icon: Database },
     ],
   },
@@ -74,7 +74,7 @@ export function ToolsMenu({ hasInstance, onTool }: Props) {
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen(o => !o)}
-        className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium transition-all hover:scale-105 border ${
+        className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all border ${
           open
             ? "bg-primary/20 border-primary/40 text-primary"
             : "bg-secondary/60 hover:bg-secondary border-border/50 text-muted-foreground hover:text-foreground"
@@ -86,7 +86,7 @@ export function ToolsMenu({ hasInstance, onTool }: Props) {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full mt-1.5 w-56 bg-card border border-primary/20 rounded-xl shadow-2xl shadow-black/30 z-[100] overflow-hidden">
+        <div className="absolute right-0 top-full mt-1.5 w-56 bg-card border border-border rounded-lg shadow-lg shadow-black/30 z-[100] overflow-hidden">
           {SECTIONS.map((section, si) => (
             <div key={section.label}>
               {si > 0 && <div className="h-px bg-primary/10 mx-2" />}

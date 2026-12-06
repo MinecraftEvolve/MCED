@@ -147,7 +147,7 @@ export const RecipeList: React.FC<RecipeListProps> = ({
             className={`bg-muted/50 border rounded-lg p-3.5 transition-colors ${
               selectionMode && selectedRecipes.has(recipe.id)
                 ? "border-primary bg-primary/5"
-                : "border-primary/20 hover:border-primary/20/80"
+                : "border-border hover:border-border/80"
             }`}
           >
             <div className="flex items-center justify-between">
@@ -167,7 +167,7 @@ export const RecipeList: React.FC<RecipeListProps> = ({
                 <div className="flex-1 cursor-pointer" onClick={() => onViewRecipe?.(recipe)}>
                   <div className="flex items-center gap-2.5 mb-1.5">
                     <h4 className="font-medium text-foreground">{recipe.id}</h4>
-                    <span className="text-xs px-2 py-0.5 bg-purple-500/10 text-purple-400 rounded border border-purple-500/20">
+                    <span className="text-xs px-2 py-0.5 bg-primary/10 text-primary rounded border border-border">
                       {recipe.type}
                     </span>
                   </div>
@@ -190,7 +190,7 @@ export const RecipeList: React.FC<RecipeListProps> = ({
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => onDuplicateRecipe?.(recipe)}
-                  className="p-2 bg-secondary hover:bg-secondary/80 border border-primary/20 rounded transition-colors"
+                  className="p-2 bg-secondary hover:bg-secondary/80 border border-border rounded transition-colors"
                   title="Duplicate Recipe"
                 >
                   <Copy className="w-4 h-4 text-foreground" />

@@ -323,7 +323,7 @@ export const RecipeEditorMain: React.FC<RecipeEditorMainProps> = ({ instancePath
   return (
     <div className="h-full flex flex-col bg-background">
       {/* Header with Create/List/Conflicts Toggle */}
-      <div className="flex-shrink-0 px-3 py-2 border-b border-primary/20 bg-muted/30">
+      <div className="flex-shrink-0 px-3 py-2 border-b border-border bg-muted/30">
         <div className="flex flex-col lg:flex-row items-start lg:items-center gap-2">
           <div className="flex items-center gap-1.5 flex-wrap">
             <button
@@ -392,7 +392,7 @@ export const RecipeEditorMain: React.FC<RecipeEditorMainProps> = ({ instancePath
                       // Bulk disable (comment out)
                       notifyInfo("Coming Soon", `Bulk disable for ${selectedRecipes.size} recipes is not yet implemented`);
                     }}
-                    className="px-2 py-1 bg-secondary hover:bg-secondary/80 border border-primary/20 rounded text-xs transition-colors"
+                    className="px-2 py-1 bg-secondary hover:bg-secondary/80 border border-border rounded text-xs transition-colors"
                   >
                     Disable
                   </button>
@@ -417,7 +417,7 @@ export const RecipeEditorMain: React.FC<RecipeEditorMainProps> = ({ instancePath
                 className={`px-2.5 py-1.5 rounded text-xs font-medium transition-colors ${
                   selectionMode
                     ? "bg-primary text-primary-foreground"
-                    : "bg-secondary text-foreground hover:bg-secondary/80 border border-primary/20"
+                    : "bg-secondary text-foreground hover:bg-secondary/80 border border-border"
                 }`}
               >
                 {selectionMode ? "Cancel" : "Select Multiple"}
@@ -429,7 +429,7 @@ export const RecipeEditorMain: React.FC<RecipeEditorMainProps> = ({ instancePath
                   placeholder="Search..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-8 pr-3 py-1.5 w-32 lg:w-40 bg-secondary border border-primary/20 rounded text-xs text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary"
+                  className="pl-8 pr-3 py-1.5 w-32 lg:w-40 bg-secondary border border-border rounded text-xs text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary"
                 />
               </div>
               <div className="relative">
@@ -437,7 +437,7 @@ export const RecipeEditorMain: React.FC<RecipeEditorMainProps> = ({ instancePath
                 <select
                   value={recipeTypeFilter}
                   onChange={(e) => setRecipeTypeFilter(e.target.value)}
-                  className="pl-8 pr-6 py-1.5 bg-secondary border border-primary/20 rounded text-xs text-foreground focus:outline-none focus:border-primary appearance-none cursor-pointer"
+                  className="pl-8 pr-6 py-1.5 bg-secondary border border-border rounded text-xs text-foreground focus:outline-none focus:border-primary appearance-none cursor-pointer"
                 >
                   <option value="all">All Types</option>
                   {availableRecipeTypes.map((type) => (
@@ -454,7 +454,7 @@ export const RecipeEditorMain: React.FC<RecipeEditorMainProps> = ({ instancePath
 
       {/* Recipe Type Selector (when creating) */}
       {view === "create" && (
-        <div className="flex-shrink-0 px-3 py-2 border-b border-primary/20 bg-muted/30">
+        <div className="flex-shrink-0 px-3 py-2 border-b border-border bg-muted/30">
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-thin">
             {availableRecipeTypes.map((type) => (
               <button
@@ -463,7 +463,7 @@ export const RecipeEditorMain: React.FC<RecipeEditorMainProps> = ({ instancePath
                 className={`flex-shrink-0 px-3 py-1.5 rounded text-xs font-medium transition-colors ${
                   selectedRecipeType === type.id
                     ? "bg-primary text-primary-foreground"
-                    : "bg-secondary text-foreground hover:bg-secondary/80 border border-primary/20"
+                    : "bg-secondary text-foreground hover:bg-secondary/80 border border-border"
                 }`}
               >
                 <span className="mr-1.5">{type.icon}</span>
@@ -495,7 +495,7 @@ export const RecipeEditorMain: React.FC<RecipeEditorMainProps> = ({ instancePath
         ) : (
           <div className="p-3 lg:p-6">
             <div className="max-w-7xl mx-auto">
-              <div className="bg-muted/50 border border-primary/20 rounded-lg p-3 lg:p-6">
+              <div className="bg-muted/50 border border-border rounded-lg p-3 lg:p-6">
                 <h3 className="text-base lg:text-lg font-semibold text-foreground mb-3 lg:mb-6">
                   {editingRecipe ? "Edit" : "Create"}{" "}
                   {availableRecipeTypes.find((t) => t.id === selectedRecipeType)?.name} Recipe

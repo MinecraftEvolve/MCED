@@ -91,7 +91,7 @@ export const RecipeModifier: React.FC<RecipeModifierProps> = ({ recipe, onSave, 
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-card border border-primary/20 rounded-lg p-6 w-full max-w-2xl shadow-xl">
+      <div className="bg-card border border-border rounded-lg p-6 w-full max-w-2xl shadow-lg">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-bold text-foreground">Modify Recipe: {recipe.id}</h2>
           <button onClick={onCancel} className="p-1 hover:bg-secondary rounded transition-colors">
@@ -103,7 +103,7 @@ export const RecipeModifier: React.FC<RecipeModifierProps> = ({ recipe, onSave, 
           <div>
             <label className="block text-sm font-medium text-foreground mb-2">Operation</label>
             <select
-              className="w-full px-3 py-2 bg-secondary border border-primary/20 rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full px-3 py-2 bg-secondary border border-border rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
               value={operation}
               onChange={(e) => setOperation(e.target.value as any)}
             >
@@ -122,7 +122,7 @@ export const RecipeModifier: React.FC<RecipeModifierProps> = ({ recipe, onSave, 
               </label>
               <input
                 type="text"
-                className="w-full px-3 py-2 bg-secondary border border-primary/20 rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full px-3 py-2 bg-secondary border border-border rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
                 value={modifications.replaceId || recipe.id}
                 onChange={(e) => setModifications({ ...modifications, replaceId: e.target.value })}
                 placeholder="new_recipe_id"
@@ -137,7 +137,7 @@ export const RecipeModifier: React.FC<RecipeModifierProps> = ({ recipe, onSave, 
               </label>
               <input
                 type="text"
-                className="w-full px-3 py-2 bg-secondary border border-primary/20 rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full px-3 py-2 bg-secondary border border-border rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
                 value={modifications.removeInput || ""}
                 onChange={(e) =>
                   setModifications({ ...modifications, removeInput: e.target.value })
@@ -153,7 +153,7 @@ export const RecipeModifier: React.FC<RecipeModifierProps> = ({ recipe, onSave, 
                 <label className="block text-sm font-medium text-foreground mb-2">Old Input</label>
                 <input
                   type="text"
-                  className="w-full px-3 py-2 bg-secondary border border-primary/20 rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-3 py-2 bg-secondary border border-border rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
                   value={modifications.replaceInput?.old || ""}
                   onChange={(e) =>
                     setModifications({
@@ -171,7 +171,7 @@ export const RecipeModifier: React.FC<RecipeModifierProps> = ({ recipe, onSave, 
                 <label className="block text-sm font-medium text-foreground mb-2">New Input</label>
                 <input
                   type="text"
-                  className="w-full px-3 py-2 bg-secondary border border-primary/20 rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-3 py-2 bg-secondary border border-border rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
                   value={modifications.replaceInput?.new || ""}
                   onChange={(e) =>
                     setModifications({
@@ -193,7 +193,7 @@ export const RecipeModifier: React.FC<RecipeModifierProps> = ({ recipe, onSave, 
               <label className="block text-sm font-medium text-foreground mb-2">New Output</label>
               <input
                 type="text"
-                className="w-full px-3 py-2 bg-secondary border border-primary/20 rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full px-3 py-2 bg-secondary border border-border rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
                 value={modifications.changeOutput || ""}
                 onChange={(e) =>
                   setModifications({ ...modifications, changeOutput: e.target.value })
@@ -212,7 +212,7 @@ export const RecipeModifier: React.FC<RecipeModifierProps> = ({ recipe, onSave, 
                 type="number"
                 min="0.1"
                 step="0.1"
-                className="w-full px-3 py-2 bg-secondary border border-primary/20 rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full px-3 py-2 bg-secondary border border-border rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
                 value={modifications.multiplyOutput || 1}
                 onChange={(e) =>
                   setModifications({ ...modifications, multiplyOutput: parseFloat(e.target.value) })
@@ -230,7 +230,7 @@ export const RecipeModifier: React.FC<RecipeModifierProps> = ({ recipe, onSave, 
             </button>
             <button
               onClick={onCancel}
-              className="px-4 py-2 bg-secondary hover:bg-secondary/80 border border-primary/20 text-foreground rounded-md transition-colors"
+              className="px-4 py-2 bg-secondary hover:bg-secondary/80 border border-border text-foreground rounded-md transition-colors"
             >
               Cancel
             </button>

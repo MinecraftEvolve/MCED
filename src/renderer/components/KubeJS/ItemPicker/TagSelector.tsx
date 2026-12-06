@@ -79,7 +79,7 @@ export const TagSelector: React.FC<TagSelectorProps> = ({ onSelect, onClose: _on
 
   return (
     <>
-      <div className="p-4 border-b border-primary/20">
+      <div className="p-4 border-b border-border">
         <div className="space-y-3">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
@@ -88,7 +88,7 @@ export const TagSelector: React.FC<TagSelectorProps> = ({ onSelect, onClose: _on
               placeholder="Search tags..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 bg-secondary border border-primary/20 rounded text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary"
+              className="w-full pl-10 pr-4 py-2 bg-secondary border border-border rounded text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary"
               autoFocus
             />
           </div>
@@ -104,7 +104,7 @@ export const TagSelector: React.FC<TagSelectorProps> = ({ onSelect, onClose: _on
                   handleCustomTag();
                 }
               }}
-              className="flex-1 px-4 py-2 bg-secondary border border-primary/20 rounded text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary"
+              className="flex-1 px-4 py-2 bg-secondary border border-border rounded text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary"
             />
             <button
               onClick={handleCustomTag}
@@ -122,10 +122,10 @@ export const TagSelector: React.FC<TagSelectorProps> = ({ onSelect, onClose: _on
             <button
               key={tag.id}
               onClick={() => onSelect(tag)}
-              className="flex items-center gap-3 p-3 bg-secondary hover:bg-secondary/80 border border-primary/20 rounded transition-colors text-left"
+              className="flex items-center gap-3 p-3 bg-secondary hover:bg-secondary/80 border border-border rounded transition-colors text-left"
             >
-              <div className="w-8 h-8 bg-purple-500/20 rounded flex items-center justify-center">
-                <TagIcon className="w-4 h-4 text-purple-400" />
+              <div className="w-8 h-8 bg-primary/20 rounded flex items-center justify-center">
+                <TagIcon className="w-4 h-4 text-primary" />
               </div>
               <div className="flex-1">
                 <div className="text-sm font-medium text-foreground">{tag.name}</div>

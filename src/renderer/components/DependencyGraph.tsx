@@ -127,17 +127,17 @@ export function DependencyGraph({ onClose }: Props) {
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
-      <div className="w-full max-w-4xl mx-4 bg-card rounded-2xl border border-primary/30 shadow-2xl flex flex-col" style={{ height: "85vh" }} onClick={e => e.stopPropagation()}>
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 " onClick={onClose}>
+      <div className="w-full max-w-4xl mx-4 bg-card rounded-lg border border-primary/30 shadow-lg flex flex-col" style={{ height: "85vh" }} onClick={e => e.stopPropagation()}>
         {/* Header */}
-        <div className="flex items-center gap-3 px-5 py-3 border-b border-primary/15 shrink-0">
-          <div className="p-1.5 rounded-lg bg-primary/10 border border-primary/20">
+        <div className="flex items-center gap-3 px-5 py-3 border-b border-border shrink-0">
+          <div className="p-1.5 rounded-lg bg-primary/10 border border-border">
             <GitBranch className="w-4 h-4 text-primary" />
           </div>
           <span className="font-semibold text-sm">Mod Dependency Graph</span>
           <span className="text-xs text-muted-foreground opacity-60">{mods.length} mods</span>
           <div className="flex items-center gap-2 ml-auto">
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-background/60 border border-primary/20">
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-background/60 border border-border">
               <Search className="w-3.5 h-3.5 text-muted-foreground" />
               <input
                 className="w-36 bg-transparent outline-none text-xs placeholder:text-muted-foreground"
@@ -223,7 +223,7 @@ export function DependencyGraph({ onClose }: Props) {
             {/* Legend */}
             <div className="absolute bottom-3 left-3 flex flex-col gap-1 text-[10px] text-muted-foreground">
               <div className="flex items-center gap-1.5"><span className="w-4 h-0.5 bg-orange-400 inline-block rounded" />Required</div>
-              <div className="flex items-center gap-1.5"><span className="w-4 h-0.5 bg-indigo-400 inline-block rounded border-dashed border" style={{borderStyle:"dashed"}} />Optional</div>
+              <div className="flex items-center gap-1.5"><span className="w-4 h-0.5 bg-primary inline-block rounded border-dashed border" style={{borderStyle:"dashed"}} />Optional</div>
               <div className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-primary inline-block" />Installed</div>
               <div className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-neutral-500 inline-block" />Missing</div>
             </div>
@@ -231,7 +231,7 @@ export function DependencyGraph({ onClose }: Props) {
 
           {/* Side panel */}
           {selectedMod && (
-            <div className="w-56 border-l border-primary/15 p-4 shrink-0 overflow-y-auto">
+            <div className="w-56 border-l border-border p-4 shrink-0 overflow-y-auto">
               <div className="flex items-center gap-2 mb-3">
                 <Info className="w-3.5 h-3.5 text-primary shrink-0" />
                 <span className="text-xs font-semibold truncate">{selectedMod.name}</span>
