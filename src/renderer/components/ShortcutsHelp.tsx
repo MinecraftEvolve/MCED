@@ -8,6 +8,9 @@ const SECTIONS: { title: string; items: [string, string][] }[] = [
     items: [
       [`${mod}+K`, "Command palette"],
       [`${mod}+F`, "Search every setting of every mod"],
+      [`${mod}+Shift+P`, "Pack problems"],
+      [`${mod}+Shift+G`, "Pack changes (vs defaults)"],
+      [`${mod}+Shift+L`, "Config profiles"],
       ["?", "This help"],
     ],
   },

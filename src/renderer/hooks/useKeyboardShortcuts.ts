@@ -68,6 +68,15 @@ export function useKeyboardShortcuts(callbacks?: {
         callbacks?.onOpenSearch?.();
       }
 
+      // Ctrl+Shift+P/G/L - pack tools (problems / changes / profiles)
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && currentInstance) {
+        const tool = { P: "packValidator", G: "packChanges", L: "profiles" }[e.key.toUpperCase() as "P" | "G" | "L"];
+        if (tool) {
+          e.preventDefault();
+          window.dispatchEvent(new CustomEvent("mced:tool", { detail: tool }));
+        }
+      }
+
       // Ctrl+, - Open Settings
       if ((e.ctrlKey || e.metaKey) && e.key === ",") {
         e.preventDefault();

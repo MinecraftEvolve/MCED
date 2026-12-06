@@ -96,3 +96,12 @@ export function suggestionsFor(configs: ConfigFile[], recs: Recommendation[] | u
   }
   return out;
 }
+
+/** Remove one recommendation (by file + key) from a mod; drops the mod when it has none left. */
+export function removeRecommendation(map: RecommendationMap, modId: string, file: string | undefined, key: string): RecommendationMap {
+  const next: RecommendationMap = { ...map };
+  const left = (next[modId] ?? []).filter((r) => !(r.key === key && (r.file ?? "") === (file ?? "")));
+  if (left.length) next[modId] = left;
+  else delete next[modId];
+  return next;
+}

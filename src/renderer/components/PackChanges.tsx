@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { X, Loader2, Copy, Lightbulb } from "lucide-react";
+import { X, Loader2, Copy, Lightbulb, Download } from "lucide-react";
 import { useAppStore } from "@/store";
 import { enrichWithJarInfo } from "@/services/enrichMods";
 import { changesMarkdown, changesToRecommendations, collectChanges, PackChange } from "@/services/packChanges";
@@ -40,6 +40,15 @@ export function PackChanges({ onClose }: { onClose: () => void }) {
     } catch {
       notifyWarning("Copy failed", "Clipboard is not available");
     }
+  };
+
+  const saveFile = () => {
+    const md = changesMarkdown(visible, currentInstance?.name ? `${currentInstance.name}: configuration changes` : undefined);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([md], { type: "text/markdown" }));
+    a.download = "config-changes.md";
+    a.click();
+    URL.revokeObjectURL(a.href);
   };
 
   const saveRecommendations = async () => {
@@ -91,6 +100,9 @@ export function PackChanges({ onClose }: { onClose: () => void }) {
               <span className="text-xs text-muted-foreground">{visible.length} of {changes.length}</span>
               <button onClick={copy} disabled={visible.length === 0} className="inline-flex items-center gap-1.5 rounded border border-border px-2.5 py-1.5 text-xs hover:bg-muted disabled:opacity-40">
                 <Copy size={12} /> Copy as Markdown
+              </button>
+              <button onClick={saveFile} disabled={visible.length === 0} className="inline-flex items-center gap-1.5 rounded border border-border px-2.5 py-1.5 text-xs hover:bg-muted disabled:opacity-40">
+                <Download size={12} /> Save .md
               </button>
               <button onClick={saveRecommendations} disabled={visible.length === 0} title="Write these values to .mced/recommendations.json so the whole pack gets them suggested" className="inline-flex items-center gap-1.5 rounded border border-border px-2.5 py-1.5 text-xs hover:bg-muted disabled:opacity-40">
                 <Lightbulb size={12} /> Save as recommendations

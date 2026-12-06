@@ -1,7 +1,7 @@
 import { checkSyntax } from "../../../shared/syntaxCheck";
 import { monacoLanguageFor } from "../../../shared/configFormats";
 import { useEffect,useRef,useState } from "react";
-import { Settings,FileText,RotateCcw,BookmarkPlus,BookOpen,Search,ChevronRight,ChevronDown,X,Undo2,Redo2,ClipboardCheck,Keyboard,History,Copy,Lightbulb,GitCompare } from "lucide-react";
+import { Settings,FileText,RotateCcw,BookmarkPlus,BookOpen,Search,ChevronRight,ChevronDown,X,Undo2,Redo2,ClipboardCheck,Keyboard,History,Copy,Lightbulb,GitCompare,FolderOpen,ChevronsDownUp,ChevronsUpDown } from "lucide-react";
 import Editor, { DiffEditor } from "@monaco-editor/react";
 import { ConfigFile,ConfigSetting } from "@/types/config.types";
 import { configService, findBundled } from "@/services/ConfigService";
@@ -169,7 +169,8 @@ export function ConfigEditor({
   const [recMap, setRecMap] = useState<RecommendationMap>({});
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [bundled, setBundled] = useState<{ relativePath: string; content: string }[]>([]);
-  const [showDiff, setShowDiff] = useState(false);
+  const [diffSource, setDiffSource] = useState<null | "default" | "backup">(null);
+  const [backupText, setBackupText] = useState<string | null>(null);
   configsRef.current = configs;
   const diskRef = useRef<Map<string, string>>(new Map()); // what each file looked like when we last read/wrote it
   const [hasBak, setHasBak] = useState(false);
@@ -396,6 +397,16 @@ export function ConfigEditor({
     };
   }, [bakPath, isLoading]);
 
+  useEffect(() => {
+    let cancelled = false;
+    setBackupText(null);
+    if (!bakPath || !hasBak || diffSource !== "backup") return;
+    window.api.readFile(bakPath).then((r) => !cancelled && setBackupText(r.success && typeof r.content === "string" ? r.content : null));
+    return () => {
+      cancelled = true;
+    };
+  }, [bakPath, hasBak, diffSource]);
+
   const restoreBackup = async () => {
     if (!selectedConfig) return;
     if (!window.confirm(`Replace ${selectedConfig.name} with its backup (${selectedConfig.name}.bak)? Your current file will be overwritten.`)) return;
@@ -570,6 +581,7 @@ export function ConfigEditor({
     : [];
   const groupedSettings = groupSettingsByCategory(visibleSettings);
   const defaultText = selectedConfig ? findBundled(bundled, selectedConfig.name)?.content : undefined;
+  const baselineText = diffSource === "backup" ? (backupText ?? undefined) : diffSource === "default" ? defaultText : undefined;
   const monacoOptions = {
     minimap: { enabled: false },
     fontSize: 14,
@@ -604,6 +616,9 @@ export function ConfigEditor({
   const pinnedCount = selectedConfig ? selectedConfig.settings.filter((s) => pins.has(s.key)).length : 0;
   const problemCount = selectedConfig ? selectedConfig.settings.filter((s) => validateSetting(s).length > 0).length : 0;
   const pending = pendingChanges(originalConfigs, configs);
+  const resetSection = (list: ConfigSetting[]) => {
+    for (const st of list) if (isModified(st)) handleSettingChange(st.key, st.defaultValue);
+  };
   const toggleCategory = (c: string) =>
     setCollapsed((prev) => {
       const next = new Set(prev);
@@ -793,6 +808,20 @@ export function ConfigEditor({
               </button>
             )}
             <button
+              onClick={() => setCollapsed(collapsed.size ? new Set() : new Set(Object.keys(groupedSettings)))}
+              className="p-1.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted"
+              title={collapsed.size ? "Expand all sections" : "Collapse all sections"}
+            >
+              {collapsed.size ? <ChevronsUpDown size={14} /> : <ChevronsDownUp size={14} />}
+            </button>
+            <button
+              onClick={() => window.api.showInFolder(selectedConfig.path)}
+              className="p-1.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted"
+              title="Show this file in your file manager"
+            >
+              <FolderOpen size={14} />
+            </button>
+            <button
               onClick={saveAsRecommendations}
               disabled={modifiedCount === 0}
               className="p-1.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:pointer-events-none"
@@ -876,14 +905,25 @@ export function ConfigEditor({
               const isCollapsed = collapsed.has(category) && !query;
               return (
                 <div key={category} className="space-y-4">
-                  <button
-                    onClick={() => toggleCategory(category)}
-                    className="flex w-full items-center gap-2 text-sm font-semibold text-foreground border-b border-border pb-2 text-left"
-                  >
-                    {isCollapsed ? <ChevronRight size={16} /> : <ChevronDown size={16} />}
-                    {category}
-                    <span className="text-xs font-normal text-muted-foreground">{settings.length}</span>
-                  </button>
+                  <div className="flex items-center border-b border-border pb-2">
+                    <button
+                      onClick={() => toggleCategory(category)}
+                      className="flex flex-1 items-center gap-2 text-sm font-semibold text-foreground text-left"
+                    >
+                      {isCollapsed ? <ChevronRight size={16} /> : <ChevronDown size={16} />}
+                      {category}
+                      <span className="text-xs font-normal text-muted-foreground">{settings.length}</span>
+                    </button>
+                    {settings.some(isModified) && (
+                      <button
+                        onClick={() => resetSection(settings)}
+                        className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
+                        title="Set every changed setting in this section back to its default (undoable)"
+                      >
+                        <RotateCcw size={12} /> Reset section
+                      </button>
+                    )}
+                  </div>
                   {!isCollapsed &&
                     settings.map((setting, index) => (
                       <div key={`${setting.key}-${index}`} className="space-y-2">
@@ -922,29 +962,50 @@ export function ConfigEditor({
       {/* Raw Editor View */}
       {selectedConfig && currentViewMode === "raw" && (
         <div className="flex-1 flex flex-col p-4 gap-2">
-          <div className="flex items-center gap-2 text-xs">
-            <button
-              onClick={() => setShowDiff((v) => !v)}
-              disabled={!defaultText}
-              className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 border ${
-                showDiff && defaultText ? "border-primary/50 text-primary" : "border-border text-muted-foreground hover:text-foreground"
-              } disabled:opacity-40 disabled:pointer-events-none`}
-              title={
-                defaultText
-                  ? "Side-by-side view: the config this mod ships in its jar (left) against your file (right)"
-                  : "This mod's jar doesn't bundle a default for this file"
-              }
-            >
-              <GitCompare size={13} /> Compare with mod default
-            </button>
-            {showDiff && defaultText && <span className="text-muted-foreground">Left: jar default · Right: your file (editable, Ctrl+S saves)</span>}
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            {(
+              [
+                ["default", "Compare with mod default", defaultText, "Side-by-side view: the config this mod ships in its jar (left) against your file (right)", "This mod's jar doesn't bundle a default for this file"],
+                ["backup", "Compare with backup", hasBak ? "yes" : undefined, "Side-by-side view: the .bak made before your first save (left) against your file (right)", "No .bak backup exists for this file yet"],
+              ] as const
+            ).map(([id, label, available, hint, missing]) => (
+              <button
+                key={id}
+                onClick={() => setDiffSource((v) => (v === id ? null : id))}
+                disabled={!available}
+                className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 border ${
+                  diffSource === id && available ? "border-primary/50 text-primary" : "border-border text-muted-foreground hover:text-foreground"
+                } disabled:opacity-40 disabled:pointer-events-none`}
+                title={available ? hint : missing}
+              >
+                <GitCompare size={13} /> {label}
+              </button>
+            ))}
+            {defaultText && (
+              <button
+                onClick={() => {
+                  if (window.confirm(`Replace the editor text with the mod's default ${selectedConfig.name}? Nothing is written until you save.`)) {
+                    handleRawContentChange(defaultText);
+                  }
+                }}
+                className="rounded border border-border px-2.5 py-1 text-muted-foreground hover:text-foreground"
+                title="Put the jar's default config into the editor (not saved until you save)"
+              >
+                Use mod default
+              </button>
+            )}
+            {baselineText !== undefined && (
+              <span className="text-muted-foreground">
+                Left: {diffSource === "backup" ? ".bak backup" : "jar default"} · Right: your file (editable, Ctrl+S saves)
+              </span>
+            )}
           </div>
           <div className="h-[calc(100vh-232px)] border border-border rounded-lg overflow-hidden">
-            {showDiff && defaultText ? (
+            {baselineText !== undefined ? (
               <DiffEditor
                 height="100%"
                 language={monacoLanguageFor(selectedConfig.name)}
-                original={defaultText}
+                original={baselineText}
                 modified={rawContent}
                 theme="vs-dark"
                 keepCurrentOriginalModel

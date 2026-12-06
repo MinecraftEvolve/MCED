@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseRecommendations, serializeRecommendations, suggestionsFor, upsertRecommendations } from "../recommendations";
+import { removeRecommendation, parseRecommendations, serializeRecommendations, suggestionsFor, upsertRecommendations } from "../recommendations";
 import { ConfigFile } from "@/types/config.types";
 
 const cfg = (name: string, settings: Partial<ConfigFile["settings"][number]>[]): ConfigFile =>
@@ -42,5 +42,12 @@ describe("recommendations", () => {
   it("rejects files that are not recommendations and skips malformed entries", () => {
     expect(() => parseRecommendations("{}")).toThrow();
     expect(parseRecommendations('{"mods":{"m":[{"key":"a","value":1},{"nokey":1},"x"]}}').m).toHaveLength(1);
+  });
+
+  it("removes a recommendation and drops empty mods", () => {
+    let map = upsertRecommendations({}, "m", [{ file: "a.toml", key: "x", value: 1 }, { key: "y", value: 2 }]);
+    map = removeRecommendation(map, "m", "a.toml", "x");
+    expect(map.m.map((r) => r.key)).toEqual(["y"]);
+    expect(removeRecommendation(map, "m", undefined, "y")).toEqual({});
   });
 });

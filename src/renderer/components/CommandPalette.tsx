@@ -71,6 +71,7 @@ export function CommandPalette({ onClose, onOpenSettings }: Props) {
             ["profiles", "Config Profiles", "Save and apply named sets of settings"],
             ["pinned", "Pinned Settings", "All starred settings"],
             ["leftoverConfigs", "Leftover Configs", "Configs no installed mod claims"],
+            ["recommendations", "Recommendations", "Review shared recommended settings"],
             ["configPatch", "Config Patch", "Export or apply your changes as a file"],
           ].map(([id, label, sublabel]) => ({
             id: `tool:${id}`,

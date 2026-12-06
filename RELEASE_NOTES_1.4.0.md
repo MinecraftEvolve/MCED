@@ -33,6 +33,8 @@ The purple stays, but muted: gradients, glows and hover-zoom effects are gone in
 - **Modpack update assistant**: snapshot before updating, see what changed upstream afterwards, re-apply your changes.
 - **Compare with mod default** side-by-side in the raw editor.
 - **Config profiles**: save and switch between named sets of settings ("low-end", "server"), stored with the instance.
+- **Editor extras**: diff against the `.bak` or the mod default, reset a whole section, collapse all, show in folder, a problem dot in the mod list, and a warning before closing with unsaved edits.
+- **Recommendations manager**, **Save .md** for pack changes and `Ctrl+Shift+P/G/L` shortcuts.
 - **Profile preview** and a header **problems badge** that opens Pack problems.
 - **Leftover configs**: archive config files left behind by removed mods (copy kept in `.mced/archive/`).
 - The command palette opens all the pack tools.

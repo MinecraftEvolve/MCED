@@ -147,6 +147,7 @@ function App() {
     viewMode,
     setViewMode,
     setSelectedMod,
+    hasUnsavedChanges,
   } = useAppStore();
   const { settings } = useSettingsStore();
   const { changes } = useChangeTrackingStore();
@@ -334,7 +335,20 @@ function App() {
     }
   };
 
+  // closing the window with unsaved edits asks first (the main process shows the dialog)
+  useEffect(() => {
+    if (!hasUnsavedChanges) return;
+    const guard = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", guard);
+    return () => window.removeEventListener("beforeunload", guard);
+  }, [hasUnsavedChanges]);
+
   const handleCloseInstance = () => {
+    if (useAppStore.getState().hasUnsavedChanges && !window.confirm("You have unsaved changes. Close the instance and discard them?")) return;
+    useAppStore.getState().setHasUnsavedChanges(false);
     // End tracking sessions
     endSession();
 

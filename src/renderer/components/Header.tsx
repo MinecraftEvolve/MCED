@@ -31,6 +31,7 @@ import { ConfigPatch } from "./ConfigPatch";
 import { PackValidator } from "./PackValidator";
 import { PackChanges } from "./PackChanges";
 import { Profiles } from "./Profiles";
+import { RecommendationsManager } from "./RecommendationsManager";
 import { ProblemsBadge } from "./ProblemsBadge";
 import { LeftoverConfigs } from "./LeftoverConfigs";
 import { PinnedOverview } from "./PinnedOverview";
@@ -84,6 +85,7 @@ export function Header({
   const [showPackValidator, setShowPackValidator] = useState(false);
   const [showPackChanges, setShowPackChanges] = useState(false);
   const [showProfiles, setShowProfiles] = useState(false);
+  const [showRecs, setShowRecs] = useState(false);
   const [showLeftover, setShowLeftover] = useState(false);
   const [showPinned, setShowPinned] = useState(false);
   const [showUpdateAssistant, setShowUpdateAssistant] = useState(false);
@@ -165,7 +167,8 @@ export function Header({
           case "configReset": setShowConfigReset(true); break;
           case "configPatch": setShowConfigPatch(true); break;
           case "leftoverConfigs": setShowLeftover(true); break;
-          case "profiles": setShowProfiles(true); break;
+          case "recommendations": setShowRecs(true); break;
+    case "profiles": setShowProfiles(true); break;
           case "pinned": setShowPinned(true); break;
           case "packChanges": setShowPackChanges(true); break;
           case "packValidator": setShowPackValidator(true); break;
@@ -469,6 +472,7 @@ export function Header({
       {showConfigReset && <ConfigReset onClose={() => setShowConfigReset(false)} />}
       {showConfigPatch && <ConfigPatch onClose={() => setShowConfigPatch(false)} />}
       {showLeftover && <LeftoverConfigs onClose={() => setShowLeftover(false)} />}
+      {showRecs && <RecommendationsManager onClose={() => setShowRecs(false)} />}
       {showProfiles && <Profiles onClose={() => setShowProfiles(false)} />}
       {showPinned && <PinnedOverview onClose={() => setShowPinned(false)} />}
       {showPackChanges && <PackChanges onClose={() => setShowPackChanges(false)} />}

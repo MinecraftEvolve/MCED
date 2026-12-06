@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useMemo } from "react";
+import { scanPack } from "@/services/packValidation";
 import { ModInfo } from "@shared/types/mod.types";
 import { useSettingsStore } from "@/store/settingsStore";
 import { useUpdateStore } from "@/store/updateStore";
@@ -18,6 +19,10 @@ export const ModListItem = React.memo(function ModListItem({
   const isCompact = settings.compactMode;
   const getUpdate = useUpdateStore((s) => s.getUpdate);
   const hasUpdate = !!getUpdate(mod.modId);
+  const problems = useMemo(
+    () => scanPack([mod as unknown as Parameters<typeof scanPack>[0][number]]).filter((i) => i.severity === "error").length,
+    [mod]
+  );
 
   return (
     <div
@@ -62,6 +67,12 @@ export const ModListItem = React.memo(function ModListItem({
             >
               {mod.name}
             </h3>
+            {problems > 0 && (
+              <span
+                className="h-2 w-2 flex-shrink-0 rounded-full bg-amber-400"
+                title={`${problems} setting${problems === 1 ? " has" : "s have"} a value outside the allowed range`}
+              />
+            )}
             {hasUpdate && (
               <span
                 className="inline-flex flex-shrink-0 items-center rounded-full border border-orange-500/40 bg-orange-500/20 px-1.5 py-0.5 font-semibold leading-none text-orange-400"

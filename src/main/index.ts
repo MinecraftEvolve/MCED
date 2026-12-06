@@ -1,4 +1,4 @@
-import { app,BrowserWindow,ipcMain,shell } from "electron";
+import { app,BrowserWindow,dialog,ipcMain,shell } from "electron";
 import path from "path";
 import { promises as fs } from "fs";
 import { execFile } from "child_process";
@@ -84,6 +84,20 @@ const createWindow = () => {
       event.preventDefault();
       if (isSafeExternalUrl(url)) shell.openExternal(url);
     }
+  });
+
+  // The renderer blocks unload while there are unsaved edits; let the user decide.
+  mainWindow.webContents.on("will-prevent-unload", (event) => {
+    const choice = dialog.showMessageBoxSync(mainWindow!, {
+      type: "warning",
+      buttons: ["Keep editing", "Discard changes and close"],
+      defaultId: 0,
+      cancelId: 0,
+      title: "Unsaved changes",
+      message: "You have unsaved changes.",
+      detail: "If you close now, they will be lost.",
+    });
+    if (choice === 1) event.preventDefault(); // preventDefault here means: proceed with unloading
   });
 
   // Remove the menu bar completely
@@ -231,6 +245,17 @@ app.on("window-all-closed", () => {
   discordRPC.disconnect();
   if (process.platform !== "darwin") {
     app.quit();
+  }
+});
+
+// Reveal a file in the system file manager
+ipcMain.handle("show-in-folder", (_event, filePath: string) => {
+  try {
+    assertPathAllowed(filePath);
+    shell.showItemInFolder(filePath);
+    return { success: true };
+  } catch (error) {
+    return { success: false, error: error instanceof Error ? error.message : String(error) };
   }
 });
 

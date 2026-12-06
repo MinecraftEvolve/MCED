@@ -20,6 +20,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Leftover configs** (Tools menu): finds config files that no installed mod claims (typically left by removed mods). Selected files are archived to `.mced/archive/` before being removed from the config folder; nothing is selected by default.
 - **Profile preview**: see exactly which values a profile would change before applying it.
 - **Problems badge** in the header: shows how many out-of-range values are already visible in the loaded configs and opens Pack problems.
+- **Compare with backup**: the raw editor can diff your file against its `.bak`, and **Use mod default** loads the jar's default config into the editor (not saved until you save).
+- **Reset section** button on every section that has changed settings (undoable), **expand / collapse all** sections, and **show in folder** for the open config file.
+- **Problem dot** in the mod list for mods with out-of-range values.
+- **Unsaved-changes guard**: closing the window or the instance with unsaved edits now asks first.
+- **Recommendations manager** (Tools menu) to review and remove the pack's shared recommendations; **Save .md** in Pack changes writes the changelog to a file.
+- Shortcuts: `Ctrl+Shift+P` Pack problems, `Ctrl+Shift+G` Pack changes, `Ctrl+Shift+L` Config profiles.
 - **Command palette** now also opens the pack tools (update assistant, pack problems, pack changes, profiles, pinned, leftover configs, config patch).
 - **Auto-fix in Pack problems**: out-of-range numbers can be clamped to the nearest allowed value per setting or all at once (originals kept as `.bak`).
 - **Undo / redo** for setting edits (Ctrl+Z, Ctrl+Shift+Z or the toolbar); quick consecutive edits of one setting count as one step.
