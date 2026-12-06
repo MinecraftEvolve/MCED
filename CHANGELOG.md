@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Parsing, detection & matching
+- Config files are assigned to the best-matching mod via scoring (`create_enchantment_industry-common.toml` no longer lands on `create`), with one scan of config/defaultconfigs/serverconfig instead of one per mod.
+- Unmatched files appear under a new "Other Configs" entry; the detected `configFolder` is honored.
+- Per-format parsers/editors (cfg, properties, yaml, json/json5, toml, snbt) with in-place saves; fixes saves that silently did nothing.
+- Launcher/loader/version detection rewritten; NeoForge is no longer detected as Forge.
+
 ### Security
 - IPC file access is scoped to the opened instance; writes limited to config-like file types
 - Fixed command injection in "open in editor" (no shell is used any more)
