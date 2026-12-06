@@ -175,3 +175,26 @@ describe("user notes in yaml / json5", () => {
     expect(writeUserComments(j, "json5", "missing", [])).toBeNull();
   });
 });
+
+describe("user notes in toml / cfg / properties", () => {
+  const note = [{ id: "1", timestamp: "t", text: "n" }];
+  it("toml: respects tables", () => {
+    const t = "[a]\nx = 1\n[b]\nx = 2\n";
+    const out = writeUserComments(t, "toml", "b.x", note)!;
+    expect(out).toBe("[a]\nx = 1\n[b]\n#@MCED: t | n\nx = 2\n");
+    expect(readUserComments(out, "toml").get("b.x")?.[0].text).toBe("n");
+    expect(readUserComments(out, "toml").has("a.x")).toBe(false);
+    expect(writeUserComments(out, "toml", "b.x", [])).toBe(t);
+  });
+  it("properties", () => {
+    const p = "# c\na=1\nb=2\n";
+    const out = writeUserComments(p, "properties", "b", note)!;
+    expect(out).toBe("# c\na=1\n#@MCED: t | n\nb=2\n");
+    expect(readUserComments(out, "properties").get("b")?.[0].text).toBe("n");
+  });
+  it("cfg keeps indentation inside categories", () => {
+    const c = "general {\n    I:size=3\n}\n";
+    const keys = Array.from((() => { const m = writeUserComments(c, "cfg", "general.size", note); return m ? [m] : []; })());
+    expect(keys[0]).toContain("    #@MCED: t | n\n    I:size=3");
+  });
+});

@@ -62,7 +62,7 @@ function scan(content: string): { entries: Entry[]; lines: string[] } {
     }
     if (t.startsWith("#") || t.startsWith("!")) {
       const c = t.slice(1).trim();
-      if (c) comments.push(c);
+      if (c && !c.startsWith("@MCED:")) comments.push(c);
       continue;
     }
     // [section] headers in .ini-style files
@@ -139,4 +139,11 @@ export function setPropertiesValue(content: string, key: string, value: unknown)
   const first = lines[e.start];
   lines.splice(e.start, e.end - e.start + 1, first.slice(0, e.valueCol) + text);
   return lines.join(nl);
+}
+
+/** Line index (0-based) of each entry, for comment placement. */
+export function propertiesKeyLines(content: string): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const e of scan(content).entries) out.set(e.key, e.start);
+  return out;
 }

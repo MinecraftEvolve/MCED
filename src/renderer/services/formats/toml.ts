@@ -148,3 +148,16 @@ export function setTomlValue(content: string, key: string, value: unknown): stri
   if (text === null) return null;
   return content.slice(0, span.start) + text + content.slice(span.end);
 }
+
+/** Line index (0-based) of each key, for comment placement. */
+export function tomlKeyLines(content: string): Map<string, number> {
+  const out = new Map<string, number>();
+  try {
+    for (const [path, span] of collect(content)) {
+      out.set(path, content.slice(0, span.start).split("\n").length - 1);
+    }
+  } catch {
+    /* unparsable */
+  }
+  return out;
+}

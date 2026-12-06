@@ -43,7 +43,7 @@ function scan(content: string): { entries: Entry[]; lines: string[] } {
       continue;
     }
     if (t.startsWith("#")) {
-      comments.push(t.slice(1).trim());
+      if (!/^#\s*@MCED:/.test(t)) comments.push(t.slice(1).trim());
       continue;
     }
     let m: RegExpMatchArray | null;
@@ -162,4 +162,11 @@ export function setCfgValue(content: string, key: string, value: unknown): strin
   else text = String(value ?? "");
   lines[e.line] = original.slice(0, eq) + sep + text;
   return lines.join(nl);
+}
+
+/** Line index (0-based) of each entry, for comment placement. */
+export function cfgKeyLines(content: string): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const e of scan(content).entries) out.set(e.key, e.line);
+  return out;
 }

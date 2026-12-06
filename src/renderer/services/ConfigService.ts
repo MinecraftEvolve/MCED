@@ -9,7 +9,7 @@ import { parseYamlSettings,setYamlValue } from "./formats/yaml";
 import { setJsonValue } from "./formats/json";
 import { setTomlValue } from "./formats/toml";
 import { sameValue } from "./formats/common";
-import { readUserComments,writeUserComments,supportsUserComments } from "./formats/userComments";
+import { readUserComments, writeUserComments, supportsInlineNotes, readSidecarNotes, writeSidecarNotes, type InlineFormat } from "./formats/userComments";
 import { notifyWarning } from "../utils/notify";
 import { bestOwner } from "./configMatching";
 import { HintMap,normalizeKey } from "../../shared/langHints";
@@ -159,7 +159,7 @@ export class ConfigService {
     const format = this.detectFormat(fileName);
 
     try {
-      const settings = await this.parseSettings(content, format, fileName);
+      const settings = await this.parseSettings(content, format, fileName, filePath);
 
       return {
         name: fileName,
@@ -192,14 +192,20 @@ export class ConfigService {
   private async parseSettings(
     content: string,
     format: ConfigFile["format"],
-    fileName = ""
+    fileName = "",
+    filePath = ""
   ): Promise<ConfigSetting[]> {
+    const settings = await this.parseSettingsCore(content, format);
+    return this.withUserComments(settings, content, format, fileName, filePath);
+  }
+
+  private async parseSettingsCore(content: string, format: ConfigFile["format"]): Promise<ConfigSetting[]> {
     const settings: ConfigSetting[] = [];
 
     if (format === "toml") {
       return this.parseToml(content);
     } else if (format === "json5") {
-      return this.withUserComments(this.parseJson5(content), content, format, fileName);
+      return this.parseJson5(content);
     } else if (format === "json") {
       return this.parseJson(content);
     } else if (format === "properties") {
@@ -207,7 +213,7 @@ export class ConfigService {
     } else if (format === "cfg") {
       return parseCfg(content);
     } else if (format === "yaml") {
-      return this.withUserComments(parseYamlSettings(content), content, format, fileName);
+      return parseYamlSettings(content);
     } else if (format === "snbt") {
       return this.snbtParser.parse(content);
     }
@@ -216,15 +222,19 @@ export class ConfigService {
     return settings;
   }
 
-  /** Attach `@MCED:` notes found above each setting (yaml, json5/jsonc). */
+  /** Attach user notes (`@MCED:` lines in the file, or the sidecar store for comment-less formats). */
   private withUserComments(
     settings: ConfigSetting[],
     content: string,
     format: ConfigFile["format"],
-    fileName: string
+    fileName: string,
+    filePath: string
   ): ConfigSetting[] {
-    if (!supportsUserComments(format, fileName)) return settings;
-    const notes = readUserComments(content, format);
+    const notes = supportsInlineNotes(format, fileName)
+      ? readUserComments(content, format)
+      : filePath
+        ? readSidecarNotes(filePath)
+        : new Map();
     for (const s of settings) {
       const found = notes.get(s.key);
       if (found) s.userComments = found;
@@ -677,9 +687,10 @@ export class ConfigService {
     // Work out what actually changed by re-parsing the file as it is on disk, then patch just
     // those values in place (comments, ordering and formatting are left alone).
     const originals = new Map(
-      (await this.parseSettings(content, config.format, config.name)).map((s) => [s.key, s] as const)
+      (await this.parseSettings(content, config.format, config.name, config.path)).map((s) => [s.key, s] as const)
     );
-    const ownNotes = supportsUserComments(config.format, config.name);
+    const inline = supportsInlineNotes(config.format, config.name);
+    const sidecar: Record<string, UserComment[]> = {};
 
     // For each setting, update its value and comments
     for (const setting of config.settings) {
@@ -694,56 +705,20 @@ export class ConfigService {
         }
       }
 
-      // yaml / json5: notes live in `#@MCED:` / `//@MCED:` lines located by the format module
-      if (ownNotes && supportsUserComments(config.format, config.name)) {
+      // User notes: inline `@MCED:` lines where the format has comments, otherwise the sidecar store
+      if (inline) {
         const had = (original?.userComments?.length ?? 0) > 0;
         const has = (setting.userComments?.length ?? 0) > 0;
         if (had || has) {
-          const updated = writeUserComments(content, config.format as "yaml" | "json5", setting.key, setting.userComments ?? []);
+          const updated = writeUserComments(content, config.format as InlineFormat, setting.key, setting.userComments ?? []);
           if (updated !== null) content = updated;
           else if (has) failed.push(`${setting.key} (note)`);
         }
-        continue;
-      }
-
-      // Add/update user comments (recalculate line index after value update)
-      if (setting.userComments && setting.userComments.length > 0) {
-        const lines = content.split("\n");
-        let settingLineIndex = -1;
-
-        // Find the line with this setting
-        for (let i = 0; i < lines.length; i++) {
-          const line = lines[i].trim();
-          if (
-            line.startsWith(key + " =") ||
-            line.startsWith(key + "=") ||
-            line.startsWith(setting.key + " =") ||
-            line.startsWith(setting.key + "=")
-          ) {
-            settingLineIndex = i;
-            break;
-          }
-        }
-
-        if (settingLineIndex !== -1) {
-          // Remove old MCED comments for this setting
-          let insertIndex = settingLineIndex;
-          while (insertIndex > 0 && lines[insertIndex - 1].trim().startsWith("#@MCED:")) {
-            lines.splice(insertIndex - 1, 1);
-            insertIndex--;
-            settingLineIndex--;
-          }
-
-          // Add new MCED comments
-          const commentLines = setting.userComments.map(
-            (comment) => `#@MCED: ${comment.timestamp} | ${comment.text.replace(/\n/g, " ")}`
-          );
-
-          lines.splice(insertIndex, 0, ...commentLines);
-          content = lines.join("\n");
-        }
+      } else if (setting.userComments) {
+        sidecar[setting.key] = setting.userComments;
       }
     }
+    if (!inline) writeSidecarNotes(config.path, sidecar);
 
     return { content, failed };
   }
