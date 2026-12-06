@@ -2,6 +2,10 @@ import AdmZip from "adm-zip";
 import path from "path";
 import { promises as fs } from "fs";
 import { ModMetadata, ModInfo } from "../shared/types/mod.types";
+import { loaderFromJarEntries } from "./detection";
+import { parseModsToml, parseFabricModJson, parseQuiltModJson, parseMcmodInfo } from "./detection/modMetadata";
+
+const SCAN_CONCURRENCY = 12;
 
 export class JarScanner {
   async scanModsFolder(modsFolder: string): Promise<ModInfo[]> {
@@ -9,19 +13,22 @@ export class JarScanner {
 
     try {
       const files = await fs.readdir(modsFolder);
-      const jarFiles = files.filter((f) => f.endsWith(".jar"));
+      const jarFiles = files.filter((f) => f.toLowerCase().endsWith(".jar"));
 
-      // Parallel processing with Promise.all for faster loading
-      const modPromises = jarFiles.map(async (jarFile) => {
-        const jarPath = path.join(modsFolder, jarFile);
-        try {
-          return await this.extractModMetadata(jarPath);
-        } catch (error) {
-          return null;
+      // Bounded concurrency: AdmZip loads each jar into memory, so never open hundreds at once.
+      const results: (ModInfo | null)[] = new Array(jarFiles.length).fill(null);
+      let next = 0;
+      const worker = async () => {
+        while (next < jarFiles.length) {
+          const i = next++;
+          try {
+            results[i] = await this.extractModMetadata(path.join(modsFolder, jarFiles[i]));
+          } catch {
+            results[i] = null;
+          }
         }
-      });
-
-      const results = await Promise.all(modPromises);
+      };
+      await Promise.all(Array.from({ length: Math.min(SCAN_CONCURRENCY, jarFiles.length) }, worker));
       mods.push(...results.filter((mod: ModInfo | null): mod is ModInfo => mod !== null));
     } catch (error) {}
 
@@ -33,18 +40,23 @@ export class JarScanner {
       const zip = new AdmZip(jarPath);
       const zipEntries = zip.getEntries();
 
-      // Try Forge/NeoForge first
-      let metadata = await this.tryForgeMetadata(zip, zipEntries, jarPath);
+      const text = (name: string): string | undefined =>
+        zipEntries.find((e) => e.entryName === name)?.getData().toString("utf-8");
+      const fileName = path.basename(jarPath);
+      const manifest = text("META-INF/MANIFEST.MF");
 
-      // Try Fabric
-      if (!metadata) {
-        metadata = await this.tryFabricMetadata(zip, zipEntries);
-      }
-
-      // Try NeoForge
-      if (!metadata) {
-        metadata = await this.tryNeoForgeMetadata(zip, zipEntries, jarPath);
-      }
+      // NeoForge descriptor first (new name), then Forge mods.toml, Fabric, Quilt, legacy mcmod.info
+      let metadata: ModMetadata | null = null;
+      const neo = text("META-INF/neoforge.mods.toml");
+      if (neo) metadata = parseModsToml(neo, fileName, manifest);
+      const forge = text("META-INF/mods.toml");
+      if (!metadata && forge) metadata = parseModsToml(forge, fileName, manifest);
+      const fabric = text("fabric.mod.json");
+      if (!metadata && fabric) metadata = parseFabricModJson(fabric, fileName, manifest);
+      const quilt = text("quilt.mod.json");
+      if (!metadata && quilt) metadata = parseQuiltModJson(quilt, fileName, manifest);
+      const legacy = text("mcmod.info");
+      if (!metadata && legacy) metadata = parseMcmodInfo(legacy, fileName, manifest);
 
       if (!metadata) {
         return null;
@@ -69,213 +81,8 @@ export class JarScanner {
     }
   }
 
-  /** Normalize a string for mod ID comparison: lowercase, no dashes/underscores, no version suffixes */
-  private normalizeForMatch(s: string): string {
-    return s.toLowerCase().replace(/[-_]/g, "").replace(/\d+.*$/, "");
-  }
-
-  /**
-   * Pick the best mod entry from a mods.toml [[mods]] array.
-   * Filters system entries (forge, minecraft, fml, neoforge) and prefers
-   * the entry whose modId most closely matches the jar filename.
-   */
-  private pickBestModEntry(mods: any[], jarPath: string): any {
-    const SYSTEM_MODS = new Set(["forge", "minecraft", "fml", "neoforge", "javafml", "forge_version_check"]);
-    const realMods = mods.filter((m) => m.modId && !SYSTEM_MODS.has(m.modId.toLowerCase()));
-    const candidates = realMods.length > 0 ? realMods : mods;
-
-    if (candidates.length === 1) return candidates[0];
-
-    // Prefer the entry whose modId best matches the jar filename
-    const jarBase = this.normalizeForMatch(path.basename(jarPath, path.extname(jarPath)));
-    const bestMatch = candidates.find((m) => {
-      const modIdNorm = this.normalizeForMatch(m.modId || "");
-      return jarBase.startsWith(modIdNorm) || modIdNorm.startsWith(jarBase);
-    });
-
-    return bestMatch ?? candidates[0];
-  }
-
-  private async tryForgeMetadata(
-    zip: AdmZip,
-    entries: AdmZip.IZipEntry[],
-    jarPath: string
-  ): Promise<ModMetadata | null> {
-    // Try mods.toml (modern Forge)
-    const modsTomlEntry = entries.find((e) => e.entryName === "META-INF/mods.toml");
-    if (modsTomlEntry) {
-      try {
-        const toml = require("@iarna/toml");
-        const content = modsTomlEntry.getData().toString("utf-8");
-        const parsed = toml.parse(content);
-
-        if (parsed.mods && Array.isArray(parsed.mods) && parsed.mods.length > 0) {
-          const mod = this.pickBestModEntry(parsed.mods, jarPath);
-
-          // Resolve version placeholders
-          let version = mod.version || "0.0.0";
-          if (typeof version === "string" && version.includes("${")) {
-            // Try to get version from manifest
-            const manifestEntry = entries.find((e) => e.entryName === "META-INF/MANIFEST.MF");
-            if (manifestEntry) {
-              const manifestContent = manifestEntry.getData().toString("utf-8");
-              const versionMatch = manifestContent.match(/Implementation-Version:\s*(.+)/);
-              if (versionMatch) {
-                version = versionMatch[1].trim();
-              }
-            }
-            // If still a placeholder, try jar filename
-            if (version.includes("${")) {
-              version = "Unknown";
-            }
-          }
-
-          return {
-            modId: mod.modId || "unknown",
-            name: mod.displayName || mod.modId || "Unknown Mod",
-            version: version,
-            description: mod.description,
-            authors: mod.authors
-              ? typeof mod.authors === "string"
-                ? [mod.authors]
-                : mod.authors
-              : undefined,
-            homepage: mod.displayURL,
-            logoFile: mod.logoFile || "logo.png",
-            credits: mod.credits,
-            license: parsed.license,
-          };
-        }
-      } catch (error) {}
-    }
-
-    // Try mcmod.info (legacy Forge)
-    const mcmodInfoEntry = entries.find((e) => e.entryName === "mcmod.info");
-    if (mcmodInfoEntry) {
-      try {
-        const content = mcmodInfoEntry.getData().toString("utf-8");
-        const parsed = JSON.parse(content);
-        const modList = Array.isArray(parsed) ? parsed : parsed.modList || [];
-
-        if (modList.length > 0) {
-          const mod = modList[0];
-          return {
-            modId: mod.modid || "unknown",
-            name: mod.name || mod.modid || "Unknown Mod",
-            version: mod.version || "0.0.0",
-            description: mod.description,
-            authors: mod.authorList || (mod.authors ? [mod.authors] : undefined),
-            homepage: mod.url,
-            logoFile: mod.logoFile,
-            credits: mod.credits,
-          };
-        }
-      } catch (error) {}
-    }
-
-    return null;
-  }
-
-  private async tryFabricMetadata(
-    zip: AdmZip,
-    entries: AdmZip.IZipEntry[]
-  ): Promise<ModMetadata | null> {
-    const fabricModJsonEntry = entries.find((e) => e.entryName === "fabric.mod.json");
-    if (!fabricModJsonEntry) return null;
-
-    try {
-      const content = fabricModJsonEntry.getData().toString("utf-8");
-      const mod = JSON.parse(content);
-
-      return {
-        modId: mod.id || "unknown",
-        name: mod.name || mod.id || "Unknown Mod",
-        version: mod.version || "0.0.0",
-        description: mod.description,
-        authors: Array.isArray(mod.authors)
-          ? mod.authors.map((a: any) => (typeof a === "string" ? a : a.name))
-          : mod.authors
-            ? [mod.authors]
-            : undefined,
-        homepage: mod.contact?.homepage,
-        sources: mod.contact?.sources,
-        issueTracker: mod.contact?.issues,
-        license: mod.license,
-        logoFile: mod.icon,
-      };
-    } catch (error) {
-      return null;
-    }
-  }
-
-  private async tryNeoForgeMetadata(
-    zip: AdmZip,
-    entries: AdmZip.IZipEntry[],
-    jarPath: string
-  ): Promise<ModMetadata | null> {
-    const neoforgeModsTomlEntry = entries.find(
-      (e) => e.entryName === "META-INF/neoforge.mods.toml"
-    );
-    if (!neoforgeModsTomlEntry) return null;
-
-    try {
-      const toml = require("@iarna/toml");
-      const content = neoforgeModsTomlEntry.getData().toString("utf-8");
-      const parsed = toml.parse(content);
-
-      if (parsed.mods && Array.isArray(parsed.mods) && parsed.mods.length > 0) {
-        const mod = this.pickBestModEntry(parsed.mods, jarPath);
-
-        // Resolve version placeholders
-        let version = mod.version || "0.0.0";
-        if (typeof version === "string" && version.includes("${")) {
-          // Try to get version from manifest
-          const manifestEntry = entries.find((e) => e.entryName === "META-INF/MANIFEST.MF");
-          if (manifestEntry) {
-            const manifestContent = manifestEntry.getData().toString("utf-8");
-            const versionMatch = manifestContent.match(/Implementation-Version:\s*(.+)/);
-            if (versionMatch) {
-              version = versionMatch[1].trim();
-            }
-          }
-          // If still a placeholder, set to Unknown
-          if (version.includes("${")) {
-            version = "Unknown";
-          }
-        }
-
-        return {
-          modId: mod.modId || "unknown",
-          name: mod.displayName || mod.modId || "Unknown Mod",
-          version: version,
-          description: mod.description,
-          authors: mod.authors
-            ? typeof mod.authors === "string"
-              ? [mod.authors]
-              : mod.authors
-            : undefined,
-          homepage: mod.displayURL,
-          logoFile: mod.logoFile,
-          credits: mod.credits,
-          license: parsed.license,
-        };
-      }
-    } catch (error) {}
-
-    return null;
-  }
-
   private detectLoader(entries: AdmZip.IZipEntry[]): "forge" | "fabric" | "neoforge" | "quilt" {
-    if (entries.some((e) => e.entryName === "META-INF/neoforge.mods.toml")) {
-      return "neoforge";
-    }
-    if (entries.some((e) => e.entryName === "fabric.mod.json")) {
-      return "fabric";
-    }
-    if (entries.some((e) => e.entryName === "quilt.mod.json")) {
-      return "quilt";
-    }
-    return "forge";
+    return (loaderFromJarEntries(entries.map((e) => e.entryName)) as any) ?? "forge";
   }
 
   private async extractIconFromZip(zip: AdmZip, iconPath: string): Promise<string | null> {
