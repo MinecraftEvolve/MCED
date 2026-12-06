@@ -213,6 +213,14 @@ export function ConfigEditor({
         });
         loadedConfigs = modId === "__other_configs__" ? other : (byMod.get(modId) ?? []);
       }
+      if (selectedMod?.jarPath && !modId.startsWith("__")) {
+        try {
+          const res = await window.api.getConfigHints(selectedMod.jarPath, selectedMod.modId);
+          if (res?.success) configService.applyHints(loadedConfigs, res.hints);
+        } catch {
+          /* hints are optional */
+        }
+      }
       setConfigs(loadedConfigs);
       setOriginalConfigs(JSON.parse(JSON.stringify(loadedConfigs)));
       if (loadedConfigs.length > 0) {

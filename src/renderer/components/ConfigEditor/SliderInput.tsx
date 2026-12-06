@@ -44,7 +44,7 @@ export function SliderInput({ setting, onChange }: SliderInputProps) {
     <div className="py-3 border-b border-primary/20">
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
-          <label className="font-medium text-sm">{setting.key}</label>
+          <label className="font-medium text-sm" title={setting.label ? setting.key : undefined}>{setting.label ?? setting.key}</label>
           {setting.unit && (
             <span className="text-xs text-muted-foreground px-2 py-0.5 bg-secondary rounded">
               {setting.unit}

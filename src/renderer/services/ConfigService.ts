@@ -11,6 +11,7 @@ import { setTomlValue } from "./formats/toml";
 import { sameValue } from "./formats/common";
 import { notifyWarning } from "../utils/notify";
 import { bestOwner } from "./configMatching";
+import { HintMap, normalizeKey } from "../../shared/langHints";
 
 export class ConfigService {
   private tomlParser = new TomlParser();
@@ -44,6 +45,25 @@ export class ConfigService {
         if (config) configs.push(config);
       } catch {
         /* skip unreadable file */
+      }
+    }
+    return configs;
+  }
+
+  /**
+   * Fill in labels and (missing) descriptions from the mod's own language file.
+   * A setting's own comment from the config file always wins over the jar tooltip.
+   */
+  applyHints(configs: ConfigFile[], hints: HintMap): ConfigFile[] {
+    if (!hints || Object.keys(hints).length === 0) return configs;
+    for (const cfg of configs) {
+      for (const setting of cfg.settings) {
+        const last = setting.key.split(/[./]/).pop() ?? setting.key;
+        const hint = hints[normalizeKey(last)];
+        if (!hint) continue;
+        // ignore labels that are just the key again
+        if (hint.label && normalizeKey(hint.label) !== normalizeKey(last)) setting.label = hint.label;
+        if (hint.tooltip && !setting.description && !setting.comment) setting.description = hint.tooltip;
       }
     }
     return configs;

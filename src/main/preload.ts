@@ -30,6 +30,8 @@ contextBridge.exposeInMainWorld("api", {
   scanMods: (modsFolder: string) => ipcRenderer.invoke("mods:scan", modsFolder),
   extractIcon: (jarPath: string, iconPath: string) =>
     ipcRenderer.invoke("jar:extractIcon", jarPath, iconPath),
+  getConfigHints: (jarPath: string, modId: string) =>
+    ipcRenderer.invoke("jar:configHints", jarPath, modId),
 
   // App
   getAppPath: (name: string) => ipcRenderer.invoke("app:getPath", name),
@@ -256,6 +258,10 @@ declare global {
         jarPath: string,
         iconPath: string
       ) => Promise<{ success: boolean; iconData?: string; error?: string }>;
+      getConfigHints: (
+        jarPath: string,
+        modId: string
+      ) => Promise<{ success: boolean; hints: Record<string, { label?: string; tooltip?: string }>; error?: string }>;
       getAppPath: (name: string) => Promise<{ success: boolean; path?: string; error?: string }>;
       modrinthSearch: (query: string) => Promise<{ success: boolean; mod?: any; error?: string }>;
       modrinthGetProject: (

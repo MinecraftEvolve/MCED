@@ -3,6 +3,7 @@ import path from "path";
 import { promises as fs } from "fs";
 import { ModMetadata, ModInfo } from "../shared/types/mod.types";
 import { loaderFromJarEntries } from "./detection";
+import { buildHints, pickLangEntry, parseLangFile, HintMap } from "../shared/langHints";
 import { parseModsToml, parseFabricModJson, parseQuiltModJson, parseMcmodInfo } from "./detection/modMetadata";
 
 const SCAN_CONCURRENCY = 12;
@@ -115,6 +116,21 @@ export class JarScanner {
       return await this.extractIconFromZip(zip, iconPath);
     } catch (error) {
       return null;
+    }
+  }
+
+  /** Setting labels/tooltips from the mod's bundled language file (see shared/langHints). */
+  async extractConfigHints(jarPath: string, modId: string): Promise<HintMap> {
+    try {
+      const zip = new AdmZip(jarPath);
+      const names = zip.getEntries().map((e) => e.entryName);
+      const entry = pickLangEntry(names, modId);
+      if (!entry) return {};
+      const data = zip.getEntry(entry)?.getData();
+      if (!data || data.length > 4 * 1024 * 1024) return {};
+      return buildHints(modId, parseLangFile(data.toString("utf-8"), entry));
+    } catch {
+      return {};
     }
   }
 }

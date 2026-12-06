@@ -532,6 +532,17 @@ ipcMain.handle("jar:extractIcon", async (_event, jarPath: string, iconPath: stri
   }
 });
 
+ipcMain.handle("jar:configHints", async (_event, jarPath: string, modId: string) => {
+  try {
+    assertPathAllowed(jarPath);
+    if (typeof modId !== "string" || modId.length > 128) throw new Error("Invalid mod id");
+    const hints = await new JarScanner().extractConfigHints(jarPath, modId);
+    return { success: true, hints };
+  } catch (error) {
+    return { success: false, hints: {}, error: error instanceof Error ? error.message : String(error) };
+  }
+});
+
 ipcMain.handle("app:getPath", async (_event, name: string) => {
   try {
     if (!ALLOWED_APP_PATHS.has(name)) throw new Error(`Path "${name}" is not available`);

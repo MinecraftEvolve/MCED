@@ -18,6 +18,8 @@ export interface ConfigSetting {
   defaultValue?: ConfigValue;
   type: "string" | "integer" | "float" | "number" | "boolean" | "array" | "enum" | "list" | "range";
   description?: string;
+  /** Human-readable name from the mod's language file */
+  label?: string;
   comment?: string;
   section?: string;
   category?: string;

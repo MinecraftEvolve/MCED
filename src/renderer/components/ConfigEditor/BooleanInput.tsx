@@ -12,7 +12,7 @@ export function BooleanInput({ setting, onChange }: BooleanInputProps) {
   return (
     <div className="flex items-center justify-between py-3 border-b border-primary/20">
       <div className="flex-1">
-        <label className="font-medium text-sm">{setting.key}</label>
+        <label className="font-medium text-sm" title={setting.label ? setting.key : undefined}>{setting.label ?? setting.key}</label>
         {setting.description && (
           <p className="text-xs text-muted-foreground mt-1">{setting.description}</p>
         )}
